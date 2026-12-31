@@ -106,7 +106,8 @@ export async function readBoundedJsonBody(
   maxBytes: number = MAX_ANALYZE_BODY_BYTES,
 ): Promise<BoundedBody> {
   const contentType = request.headers.get("content-type");
-  if (!contentType || !contentType.toLowerCase().startsWith("application/json")) {
+  const mediaType = contentType?.split(";")[0]?.trim().toLowerCase();
+  if (mediaType !== "application/json") {
     throw new JobHttpError(400, "INVALID_REQUEST", "รูปแบบคำขอไม่ถูกต้อง");
   }
   const declaredLength = request.headers.get("content-length");
@@ -136,10 +137,8 @@ export async function readBoundedJsonBody(
         if (value) appendChunk(value);
       }
     } catch (error) {
-      if (error instanceof JobHttpError) {
-        await reader.cancel().catch(() => {});
-        throw error;
-      }
+      await reader.cancel().catch(() => {});
+      if (error instanceof JobHttpError) throw error;
       throw new JobHttpError(400, "INVALID_REQUEST", "รูปแบบคำขอไม่ถูกต้อง");
     }
   } else {

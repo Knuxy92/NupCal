@@ -102,15 +102,21 @@ export async function GET(request: Request, context: RouteContext) {
     return jsonResponse({ status: "running" }, 200);
   }
   if (status === "completed") {
+    let raw: unknown;
     try {
       const run = getRun(runId);
-      const raw = await run.returnValue;
-      const result = parseAnalysisResult(raw);
-      return jsonResponse({ status: "completed", result }, 200);
+      raw = await run.returnValue;
     } catch (error) {
       if (isMissingRunError(error)) {
         return errorResponse(404, "NOT_FOUND", NOT_FOUND_MESSAGE);
       }
+      logJobEvent("result_read_failed", { route: "GET" });
+      return errorResponse(503, "SERVICE_UNAVAILABLE", SERVICE_UNAVAILABLE_MESSAGE);
+    }
+    try {
+      const result = parseAnalysisResult(raw);
+      return jsonResponse({ status: "completed", result }, 200);
+    } catch {
       logJobEvent("result_invalid", { route: "GET" });
       return jsonResponse(
         { status: "failed", code: "INVALID_RESULT", message: FAILED_MESSAGE },

@@ -216,7 +216,12 @@ function resolveUpstashConfig(env: RateLimitEnv): UpstashConfig {
   } catch {
     return { status: "invalid" };
   }
-  if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+  const isLoopback =
+    parsed.hostname === "localhost" ||
+    parsed.hostname === "127.0.0.1" ||
+    parsed.hostname === "[::1]" ||
+    parsed.hostname === "::1";
+  if (parsed.protocol !== "https:" && !(parsed.protocol === "http:" && isLoopback)) {
     return { status: "invalid" };
   }
   return { status: "ok", url: url.replace(/\/+$/, ""), token };
