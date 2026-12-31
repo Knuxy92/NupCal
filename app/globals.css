@@ -1469,11 +1469,11 @@ button.stack:focus-visible { outline: 3px solid var(--color-focus); outline-offs
   position: relative;
   display: grid;
   grid-template-columns: repeat(var(--fan-cols, 5), minmax(0, 1fr));
-  gap: 4px;
+  gap: 3px;
   align-items: start;
-  width: min(calc(100vw - 16px), calc(var(--fan-cols, 5) * 4.5rem + 1.25rem));
+  width: min(calc(100vw - 16px), calc(var(--fan-cols, 5) * 4.5rem + 1.25rem), 232px);
   max-width: 420px;
-  padding: 18px 10px 14px;
+  padding: 16px 5px 12px;
   background: var(--color-cream);
   border: 1.5px solid var(--color-ink);
   border-radius: 24px;
@@ -1501,10 +1501,10 @@ button.stack:focus-visible { outline: 3px solid var(--color-focus); outline-offs
 }
 .fan-item { display: flex; flex-direction: column; align-items: center; gap: 5px; text-align: center; min-width: 0; width: 100%; }
 .fan-tile {
-  width: 46px;
-  height: 46px;
+  width: 38px;
+  height: 38px;
   flex: none;
-  border-radius: 14px;
+  border-radius: 11px;
   border: 1.5px solid var(--color-ink);
   box-shadow: 0 2px 0 rgba(33, 30, 24, 0.14);
   overflow: hidden;
@@ -1522,7 +1522,7 @@ button.stack:focus-visible { outline: 3px solid var(--color-focus); outline-offs
   max-width: 100%;
   min-height: 2.56em;
   max-height: 2.56em;
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 700;
   line-height: 1.28;
   display: -webkit-box;
@@ -1532,8 +1532,12 @@ button.stack:focus-visible { outline: 3px solid var(--color-focus); outline-offs
   overflow-wrap: anywhere;
   text-overflow: ellipsis;
 }
-.fan-kcal { font-size: 9.5px; color: var(--color-ink-soft); font-weight: 500; white-space: nowrap; }
+.fan-kcal { font-size: 9px; color: var(--color-ink-soft); font-weight: 500; white-space: nowrap; }
 .fan-tile--more { background: #DCD3C2; font-family: var(--font-display); font-size: 16px; font-weight: 800; }
+.fan-tray--five { gap: 2px; padding: 14px 4px 10px; }
+.fan-tray--five .fan-tile { width: 34px; height: 34px; border-radius: 10px; }
+.fan-tray--five .fan-name { font-size: 8.8px; }
+.fan-tray--five .fan-kcal { font-size: 8.4px; }
 
 @keyframes stack-fan-in {
   from { opacity: 0; transform: translateY(6px) scale(0.94); }
@@ -1548,11 +1552,6 @@ button.stack:focus-visible { outline: 3px solid var(--color-focus); outline-offs
   .stack-tile, .fan-tile { transition: none; }
   .stack-fan-pop { animation: none; }
 }
-@media (max-width: 660px) {
-  .fan-tray { padding-inline: 6px; }
-  .fan-tile { width: 40px; height: 40px; border-radius: 12px; }
-}
-
 /* ---------- Meal breakdown + history photo carousel ---------- */
 .capture-page .result-top--stack .result-title h2 {
   display: -webkit-box;

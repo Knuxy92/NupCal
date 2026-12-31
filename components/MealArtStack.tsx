@@ -316,7 +316,7 @@ export function MealArtStack({ items, size = "md", onActivate, holdable = true, 
             style={popoverStyle}
             aria-hidden="true"
           >
-            <div className="fan-tray" style={{ "--fan-cols": fanEntryCount } as CSSProperties}>
+            <div className={"fan-tray" + (fanEntryCount >= 5 ? " fan-tray--five" : "")} style={{ "--fan-cols": fanEntryCount } as CSSProperties}>
               {fanItems.map((item, index) => (
                 <FanItem key={`${index}-${item.name}`} item={item} />
               ))}
