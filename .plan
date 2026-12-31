@@ -2,7 +2,7 @@
 
 > เริ่ม 2026-12-31
 > Baseline: main @ `3815342 feat(ai): use gemini-helium with gemini-3.8-flash fallback`
-> สถานะรวม: ผู้ใช้ Approve แผนสุดท้ายแล้ว (2026-12-31) — กำลังทำเรื่อง 3–6 ต่อเนื่องจนจบ
+> สถานะรวม: เรื่อง 1–6 เสร็จและตรวจแล้ว (2026-12-31)
 > วิธีทำงาน: ทำเรื่อง 3–6 ต่อเนื่องจนจบ ใช้ subagent แบบขนานในไฟล์ที่ไม่ชนกัน แล้วรวม ตรวจ และ commit checkpoint
 > ไฟล์นี้ผู้ใช้เลือกให้ commit เข้า repo
 
@@ -169,7 +169,7 @@ Check
 - [2026-12-31] เรื่อง 2 เสร็จ: เพิ่ม schema `items` และ prompt แยกทุกรายการใน `lib/gemini.ts`; normalize ฝั่งเซิร์ฟเวอร์ (trim, clamp, max 12, recompute totals, description `" + "`, artId fallback/force label, text mismatch fallback); ตรวจ `items` ใน `lib/aiClient.ts`; `app/api/analyze/route.ts` และ README ไม่เปลี่ยน
 - [2026-12-31] หลักฐาน: normalize script ผ่านครบ (2 items, missing items, >12, negative, label force, invalid artId); live `analyzeText` 2 เมนูได้ 2 items รวม 690 kcal ผลบวกตรง; `bunx tsc --noEmit` ผ่าน, `bun run lint` ผ่าน (0 errors, 19 warnings เดิม)
 
-### เรื่อง 3: Storage
+### เรื่อง 3: Storage — [เสร็จแล้ว]
 
 งาน
 - เพิ่ม `items?: MealItem[]` ใน `Meal` ที่ `lib/storage.ts`
@@ -186,7 +186,7 @@ Check
 - record เก่าที่ไม่มี items และมีแค่ imageData ยังโหลดและแสดงผลได้
 - `bunx tsc --noEmit`, `bun run lint` ผ่าน
 
-### เรื่อง 4: `MealArtStack` component + CSS
+### เรื่อง 4: `MealArtStack` component + CSS — [เสร็จแล้ว]
 
 งาน
 - สร้าง `components/MealArtStack.tsx` รับ items/artIds, size, interactive
@@ -203,7 +203,7 @@ Check
 - Hold แล้วเห็น fan, ปล่อยยุบ, เลื่อนหน้าตอนแตะ stack ได้, ไม่มี console error
 - `bunx tsc --noEmit`, `bun run lint` ผ่าน
 
-### เรื่อง 5: ต่อ UI จริง
+### เรื่อง 5: ต่อ UI จริง — [เสร็จแล้ว]
 
 งาน
 - `components/CalorieResult.tsx`: ใช้ `MealArtStack` แทน SVG เดียว, แสดง breakdown 3 แถวแรก + ปุ่มดูทั้งหมดเมื่อเกิน, ชื่อมื้อ `A + B`
@@ -221,7 +221,7 @@ Check
 - ตรวจ mobile viewport ว่า layout ไม่แตกและ scroll ทำงาน
 - `bunx tsc --noEmit`, `bun run lint` ผ่าน
 
-### เรื่อง 6: ตรวจรวมและ commit
+### เรื่อง 6: ตรวจรวมและ commit — [เสร็จแล้ว]
 
 งาน
 - รัน `bun run lint`, `bunx tsc --noEmit`, `bun run build`
@@ -265,3 +265,6 @@ Check
 
 ## Progress log การ Approve
 - [2026-12-31] ผู้ใช้ Approve แผนสุดท้ายและสั่ง fanout subagents; เริ่มทำเรื่อง 3–6 ต่อเนื่องจนจบ
+- [2026-12-31] เรื่อง 3–4 เสร็จ: storage เก็บ items และ imageDatas ครบ, Camera ส่งรูปทุกใบ, เพิ่ม MealArtStack + CSS ตาม spec; tsc/lint ผ่าน; commit `a54fe8b`, `559f6dc`
+- [2026-12-31] เรื่อง 5 เสร็จ: CalorieResult และ home recent ใช้ stack + breakdown, PhotoHistory ใช้ stack การ์ดและ breakdown ใน detail, เพิ่ม carousel รูปทุกใบพร้อมปุ่ม `<>`, ตัวนับ `1/N`, wrap-around, คีย์บอร์ด และ reset รูปแรกเมื่อเปิดมื้อใหม่; มื้อเก่าไม่มี items แสดงแบบเดิม; tsc/lint/build ผ่าน
+- [2026-12-31] เรื่อง 6 ตรวจ browser ด้วย Chrome headless: home/history stack 1/2/4 รายการและมื้อเก่าถูกต้อง, carousel 2 รูปและ 8 รูปเลื่อนครบ/วนกลับ/เปิดมื้อใหม่เริ่ม 1/N, รูปเดียวไม่มีปุ่มลูกศร, text ไม่มีรูปใช้ SVG เดิม, breakdown 4 รายการใน detail ครบ, result ขยาย/ยุบรายการได้, Hold เปิด fan 4 รายการแล้วปล่อยยุบ, โหลดรูปจริง 2 รูปและ 8 รูปแล้ว IndexedDB เก็บ `imageDatas` ครบและ `imageData === imageDatas[0]`; viewport 360/390/412/430 ไม่มี horizontal overflow และไม่มี console error
