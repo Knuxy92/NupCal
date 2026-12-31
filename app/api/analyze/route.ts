@@ -1,101 +1,82 @@
-import { NextResponse } from "next/server";
-import { analyzeFood, analyzeNutritionLabel, analyzeText } from "@/lib/gemini";
+import { AnalyzeRequestError, parseLegacyAnalyzeRequest } from "@/lib/analyzeRequest";
+import { AnalyzeServiceError, runAnalyzeRequest } from "@/lib/analyzeService";
+import {
+  errorResponse,
+  getClientIp,
+  isSameOrigin,
+  JobHttpError,
+  jsonResponse,
+  logJobEvent,
+  methodNotAllowed,
+  rateLimitResponse,
+  readBoundedJsonBody,
+} from "@/lib/jobHttp";
+import { submitRateLimit } from "@/lib/rateLimit";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
-type AnalyzeBody = {
-  mode?: string;
-  images?: unknown;
-  base64?: string;
-  description?: string;
-  name?: string;
-  amount?: string;
-  items?: unknown;
-  details?: string;
-};
+const GENERIC_FAILURE = "วิเคราะห์ไม่สำเร็จ กรุณาลองใหม่อีกครั้ง";
 
-type MenuItemInput = {
-  name?: unknown;
-  amount?: unknown;
-};
-
-const MAX_IMAGE_LENGTH = 6_000_000;
-const MAX_TOTAL_IMAGE_LENGTH = 4_000_000;
-const MAX_IMAGES = 8;
-const MAX_TEXT_ITEMS = 12;
-
-function jsonError(message: string, status: number) {
-  return NextResponse.json({ error: message }, { status });
+function serviceErrorStatus(code: AnalyzeServiceError["code"]): number {
+  if (code === "RATE_LIMITED") return 429;
+  if (code === "INVALID_REQUEST") return 400;
+  return 502;
 }
 
 export async function POST(request: Request) {
-  let body: AnalyzeBody;
+  if (!isSameOrigin(request)) {
+    return errorResponse(403, "FORBIDDEN", "ไม่สามารถส่งคำขอจากต้นทางนี้ได้");
+  }
+
+  let parsedRequest;
+  let bodyBytes: number;
   try {
-    body = (await request.json()) as AnalyzeBody;
-  } catch {
-    return jsonError("รูปแบบคำขอไม่ถูกต้อง", 400);
+    const body = await readBoundedJsonBody(request);
+    bodyBytes = body.bytes;
+    parsedRequest = parseLegacyAnalyzeRequest(body.value);
+  } catch (error) {
+    if (error instanceof JobHttpError || error instanceof AnalyzeRequestError) {
+      return errorResponse(error.status, error.code, error.message);
+    }
+    return errorResponse(400, "INVALID_REQUEST", "รูปแบบคำขอไม่ถูกต้อง");
   }
 
   try {
-    switch (body.mode) {
-      case "food":
-      case "label": {
-        const rawImages = Array.isArray(body.images)
-          ? body.images
-          : typeof body.base64 === "string"
-            ? [body.base64]
-            : [];
-        if (rawImages.length === 0) {
-          return jsonError("ไม่พบรูปภาพสำหรับวิเคราะห์", 400);
-        }
-        if (rawImages.length > MAX_IMAGES) {
-          return jsonError(`เพิ่มรูปได้ไม่เกิน ${MAX_IMAGES} รูปต่อการวิเคราะห์`, 400);
-        }
-        if (rawImages.some((image) => typeof image !== "string" || image.length === 0)) {
-          return jsonError("รูปแบบรูปภาพไม่ถูกต้อง", 400);
-        }
-        const images = rawImages as string[];
-        if (images.some((image) => image.length > MAX_IMAGE_LENGTH)) {
-          return jsonError("รูปภาพมีขนาดใหญ่เกินไป", 413);
-        }
-        if (images.reduce((sum, image) => sum + image.length, 0) > MAX_TOTAL_IMAGE_LENGTH) {
-          return jsonError("รูปภาพรวมกันมีขนาดใหญ่เกินไป", 413);
-        }
-        const description = typeof body.description === "string" ? body.description : "";
-        if (body.mode === "food") {
-          return NextResponse.json(await analyzeFood(images, description));
-        }
-        return NextResponse.json(await analyzeNutritionLabel(images, description));
-      }
-      case "text": {
-        const rawItems: MenuItemInput[] = Array.isArray(body.items)
-          ? (body.items as MenuItemInput[])
-          : typeof body.name === "string"
-            ? [{ name: body.name, amount: body.amount }]
-            : [];
-        if (rawItems.length > MAX_TEXT_ITEMS) {
-          return jsonError(`เพิ่มเมนูได้ไม่เกิน ${MAX_TEXT_ITEMS} รายการต่อการวิเคราะห์`, 400);
-        }
-        const items = rawItems
-          .map((item) => ({
-            name: typeof item?.name === "string" ? item.name.trim() : "",
-            amount: typeof item?.amount === "string" ? item.amount.trim() : "",
-          }))
-          .filter((item) => item.name.length > 0);
-        if (items.length === 0) return jsonError("กรุณาระบุชื่ออาหาร", 400);
-        if (items.some((item) => item.name.length > 120 || item.amount.length > 80)) {
-          return jsonError("ชื่ออาหารหรือปริมาณยาวเกินไป", 400);
-        }
-        return NextResponse.json(
-          await analyzeText(items, typeof body.details === "string" ? body.details : "")
-        );
-      }
-      default:
-        return jsonError("โหมดวิเคราะห์ไม่ถูกต้อง", 400);
-    }
+    const limited = rateLimitResponse(
+      await submitRateLimit(getClientIp(request), bodyBytes),
+    );
+    if (limited) return limited;
+
+    const result = await runAnalyzeRequest(parsedRequest);
+    return jsonResponse(result, 200);
   } catch (error) {
-    const message = error instanceof Error ? error.message : "เกิดข้อผิดพลาดในการวิเคราะห์ กรุณาลองใหม่อีกครั้ง";
-    const status = /rate limit|ถี่เกินไป/i.test(message) ? 429 : /รูปภาพมีขนาดใหญ่/.test(message) ? 413 : 502;
-    return jsonError(message, status);
+    if (error instanceof AnalyzeServiceError) {
+      const status = serviceErrorStatus(error.code);
+      const headers = status === 429 ? { "Retry-After": "60" } : undefined;
+      return errorResponse(status, error.code, error.message, headers);
+    }
+    logJobEvent("analyze_failed", { route: "POST", mode: parsedRequest.mode });
+    return errorResponse(502, "ANALYSIS_FAILED", GENERIC_FAILURE);
   }
+}
+
+export function GET() {
+  return methodNotAllowed("POST");
+}
+
+export function PUT() {
+  return methodNotAllowed("POST");
+}
+
+export function PATCH() {
+  return methodNotAllowed("POST");
+}
+
+export function DELETE() {
+  return methodNotAllowed("POST");
+}
+
+export function OPTIONS() {
+  return methodNotAllowed("POST");
 }
