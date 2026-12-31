@@ -1,270 +1,390 @@
-# NupCal Meal Stack Implementation Plan
+# NupCal Background Analysis Jobs — Full Implementation Plan
 
-> เริ่ม 2026-12-31
-> Baseline: main @ `3815342 feat(ai): use gemini-helium with gemini-3.8-flash fallback`
-> สถานะรวม: เรื่อง 1–6 เสร็จและตรวจแล้ว (2026-12-31)
-> วิธีทำงาน: ทำเรื่อง 3–6 ต่อเนื่องจนจบ ใช้ subagent แบบขนานในไฟล์ที่ไม่ชนกัน แล้วรวม ตรวจ และ commit checkpoint
-> ไฟล์นี้ผู้ใช้เลือกให้ commit เข้า repo
+> วันที่ 2026-12-31
+> Baseline: `main @ b83b970 fix(ui): simplify photo analysis loading text and clamp hold fan names`
+> สถานะ: **อนุมัติแล้ว (2026-12-31) — กำลังลงมือทำต่อเนื่องตาม wave**
+> หน้าตา UI: อนุมัติแล้วจาก `mockups/pending-analysis-preview-v2.html` (gitignored)
+> เป้าหมาย ops: Vercel Hobby (ฟรี), ผู้ใช้คนเดียว ใช้งานเบา, ไม่มี deploy/rebuild APK จนกว่าจะสั่งแยก
 
-## แหล่งอ้างอิงหน้าตา (source of truth)
+## 1. เป้าหมาย
 
-- Handoff ในเครื่อง `C:\Users\xmalo\AppData\Local\Temp\opencode\nupcal-meal-stack-handoff.md`
-- Wiki summary `C:\Users\xmalo\global-wiki\wiki\nupcal\meal-stack-visual-spec.md`
-- Raw spec `C:\Users\xmalo\global-wiki\raw\nupcal\2026-12-31-meal-stack-visual-spec.md`
-- Mockup `mockups/meal-stack-preview.html` (gitignored อยู่เฉพาะในเครื่อง ห้าม commit)
-- ตัวสร้าง mockup `C:\Users\xmalo\AppData\Local\Temp\opencode\nupcal-stack\build.mjs` กับ `style.css`
-- ถ้าข้อมูลขัดกัน ให้ยึด wiki, raw และ mockup ล่าสุดก่อน ห้าม redesign หน้าตาเอง
+1. ผู้ใช้กดวิเคราะห์แล้วปิดแท็บ/ออกจากหน้าไปก่อน งานยังคิดต่อบน server และผลไม่หาย
+2. กลับมาเปิดแอปแล้วระบบดึงสถานะ/ผลต่อ บันทึกมื้อให้อัตโนมัติครั้งเดียว
+3. งานวิเคราะห์ต้องทำได้อย่างเดียวเท่านั้น: ห้าม client เลือก workflow/step/model/prompt/URL/webhook/เครื่องมืออื่น
+4. มี rate limit + งบรายวัน/รายเดือน + kill switch กันใช้ฟรีจนเกิน Hobby และกัน abuse
+5. UI pending cards มีเฉพาะหน้าแรก (Home) และ History ตาม mockup v2; หน้า Capture ไม่เปลี่ยนหน้าตา
 
-## เป้าหมาย
+## 2. ขอบเขต
 
-หนึ่งมื้อที่มีหลายรายการยังเป็น Meal record เดียว ยอด kcal และสารอาหารรวมเหมือนเดิม แต่แสดงเป็นกองการ์ดอาหารซ้อนกัน บอกจำนวนรายการที่ซ่อนได้ กดค้างเพื่อแยกรายการพร้อมชื่อกับ kcal และกดเปิดรายละเอียดเพื่อดูรายการย่อยครบทุกอย่าง
+### ทำ
+- Vercel Workflows + IndexedDB pending draft + provider polling/auto-save
+- Jobs API: สร้างงาน, เช็กสถานะ, ลบงาน พร้อม signed job token
+- Shared validator/analyzer service, hardening legacy `/api/analyze` เดิม และคงไว้เป็น fallback
+- Rate limit 2 ชั้น: Vercel WAF (Hobby 1 rule) + Upstash Redis ผ่าน Vercel Marketplace (free tier) สำหรับ quota/งบ
+- Pending cards ใน Home/History + interaction ตาม mockup v2
+- Tests ด้วย `bun test` (ไม่เพิ่ม test framework), env/Vercel setup docs, kill switch
 
-## ขอบเขต
+### ไม่ทำ
+- เปลี่ยนหน้าตา/ฟอร์ม/decor ของหน้า Capture (แค่ต่อ submit เข้ากับ provider; loading และ `CalorieResult` เดิมยังเหมือนเดิม)
+- Push notification ตอนแอปปิดสนิท (ผลจะรอและ auto-save ตอนเปิดแอปครั้งถัดไป)
+- Sync หลายอุปกรณ์ / login / บัญชีผู้ใช้
+- เปลี่ยนโมเดล Gemini (`gemini-helium` primary + `gemini-3.8-flash` fallback คงเดิม)
+- Deploy Vercel หรือ rebuild APK (ต้องสั่งแยก)
 
-ในขอบเขต
-- เพิ่มข้อมูลรายการย่อย `items` ในผลวิเคราะห์ ฝั่ง client และ IndexedDB
-- normalize รายการย่อยและคำนวณยอดรวมใหม่ฝั่งเซิร์ฟเวอร์
-- component กองการ์ด SVG ตาม spec ที่อนุมัติแล้ว
-- ต่อ UI ใน result card, recent หน้าแรก, การ์ดประวัติ และ detail dialog
-- breakdown รายการย่อยใน result และรายละเอียดมื้อ
-- เก็บรูปถ่ายทุกใบของมื้อไว้ใน IndexedDB และแสดงเป็น carousel ใน history detail
+## 3. สถาปัตยกรรม
 
-นอกขอบเขต
-- ไม่แยก 1 มื้อเป็นหลาย Meal record
-- ไม่เปลี่ยนสูตรสรุปยอดวัน จำนวนมื้อหลัก หรือการนับของว่าง
-- ไม่เปลี่ยน request payload ไป `/api/analyze`
-- ไม่เปลี่ยนโมเดล Gemini ที่ใช้อยู่
-- ไม่ bump IndexedDB version และไม่ย้ายข้อมูลเก่า
-- ไม่ commit `mockups/`
+```
+Capture (Camera)
+  └─ provider.submitAnalysis(request, mealType)
+       1) บันทึก draft ลง IndexedDB pendingAnalyses (ก่อนยิง network)
+       2) POST /api/analyze/jobs  { request }
+            strict validate + rate limit + budget
+            start(analyzeMealWorkflow, [request])   ← fixed workflow เดียว
+          ← 201 { jobId, runId, jobToken, expiresAt }
+       3) update draft = queued + เก็บ token/runId
 
-## สิ่งที่ตัดสินและล็อกแล้ว
+Vercel Workflow (Hobby, Fluid Compute ≤300s)
+  analyzeMealWorkflow  ('use workflow')  →  analyzeMealStep ('use step', maxRetries = 1)
+     └─ analyzeService.runAnalyzeRequest(request)
+          ├─ mode food  → analyzeFood(images, description)
+          ├─ mode label → analyzeNutritionLabel(images, description)
+          └─ mode text  → analyzeText(items, details)
+     (โมเดลfixใน lib/gemini.ts; step normalize ผลและคืน AIAnalysisResult)
 
-### สัญญาข้อมูล
+Provider (mounted ที่ app/layout.tsx)
+  poll GET /api/analyze/jobs/[runId]  Authorization: Bearer <jobToken>
+    pending/running → คงสถานะ รอ poll ต่อ (1.5s → 3s → 5s)
+    completed       → validate result → atomic finalize ลง meals + ลบ draft
+                      → toast + refresh Home/History → DELETE job แบบ best-effort
+    failed/expired  → การ์ดสถานะผิดพลาด ปุ่มลองอีกครั้ง/ยกเลิก
 
-- หนึ่งมื้อเป็น Meal record เดียว kcal และสารอาหารรวมอยู่ใน record เดิม
-- หัวข้อมื้อแสดงเป็น `A + B` จากชื่อรายการย่อยเรียงตามลำดับ
-- Request เดิมไม่เปลี่ยน ทั้ง food, label และ text
-- Response เพิ่ม `items: MealItem[]` สูงสุด 12 รายการ
-- รายการย่อยมี `{ name, amount?, calories, protein, carbs, fat, artId }`
-- Server normalize รายการย่อย คำนวณยอดรวมใหม่ และประกอบ description ให้ตรงกัน
-- Storage เพิ่ม `items?: MealItem[]` แบบไม่บังคับ ไม่ bump IndexedDB version
-- Storage เก็บรูปทุกใบของมื้อ: `imageData` ยังเป็นรูปแรกไว้ให้โค้ดเดิม และเพิ่ม `imageDatas?: string[]` สำหรับรูปทั้งหมด โดย index 0 คือรูปแรก
-- มื้อเก่าที่ไม่มี `items` แสดงผลเหมือนเดิมทุกจุด; มื้อเก่าที่มีแค่ `imageData` ใช้รูปนั้นรูปเดียว
-- รายการที่ได้ `artId` ซ้ำกันก็นับรวมในจำนวนทั้งหมด ไม่ยุบจำนวน
+Home / History
+  อ่าน pending drafts จาก provider → แสดง pending cards ก่อนรายการที่บันทึกแล้ว
+```
 
-### หน้าตากองการ์ด (ห้ามเปลี่ยนตัวเลขและตำแหน่ง)
+## 4. Data contracts
 
-- 1 รายการ แสดงการ์ดอาหาร 1 ใบ ไม่มี `+N`
-- 2 รายการ แสดงการ์ดอาหาร 2 ใบ (ซ้ายกับขวา) ไม่มี `+N`
-- 3 รายการ แสดงการ์ดอาหาร 3 ใบ (ซ้าย ขวา หน้า) ไม่มี `+N`
-- 4 รายการขึ้นไป แสดงการ์ดอาหารจริง 2 ใบ (ซ้ายกับหน้า) และการ์ดใบที่ 3 เป็น `.stack-tile--more` พื้นเขียวอ่อนเรียบ `#E4EEDB` ซ้อนด้านหลังฝั่งขวา
-  - ใบ more ใช้ขอบ เงา มุมโค้ง ขนาด และองศาเอียงเหมือนใบอื่น
-  - `--dx: calc(var(--tile) * 0.44)`, `--r: 13deg`, `z-index: 2`
-  - ห้ามใส่ภาพอาหาร ประกาย ฟิลเตอร์สีเทา หรือลด opacity
-- ตัวเลข `+N` โดย `N = total - 3` เช่น 4 รายการ `+1`, 5 รายการ `+2`, 12 รายการ `+9`, 15 รายการ `+12`
-  - สี `#4A3B30` ตัวหนา ไม่มีวงกลมหรือกรอบ
-  - อยู่กลางส่วนที่โผล่พ้นใบหน้า ตำแหน่งที่ตรวจแล้วคือ `left: calc(50% + 5px); top: 50%; transform: translate(-50%, -50%);`
-  - เลขสองหลักใช้ `.stack-more-count--wide` ขนาด `calc(var(--count-font) * 0.78)` และ `letter-spacing: -0.05em`
-  - ขนาด `sm` ใช้ 0.54rem และแบบ wide 0.42rem
-- ขนาดจาก mockup
-  - `sm`: tile 1.62rem, stack-w 2.15 x tile, stack-h 1.42 x tile, radius 0.5rem, count-font 0.58rem
-  - `md`: tile 2.75rem, radius 0.86rem, count-font 0.94rem
-  - `lg`: tile 3.5rem, radius 1.08rem, count-font 1.08rem
-  - `.stack--count`: stack-w 2.3 x tile
-- รูปแบบใบและองศา
-  - leaf: left dx `-0.34 * tile`, rotate `-12deg`, z-index 1
-  - right dx `+0.34 * tile`, rotate `13deg`, z-index 2
-  - front dx 0, rotate 0deg, z-index 4
-  - สำหรับ 2 ใบ: left dx `-0.27 * tile`, rotate `-9deg`, z-index 1; right dx `+0.27 * tile`, rotate `8deg`, z-index 4
-  - tile: absolute, border `1.5px solid var(--ink)`, shadow `0 2px 0 rgba(33, 30, 24, 0.14)`, `transform-origin: 50% 100%`, svg 112% x 112%
-- DOM ตาม mockup
-  - 1 ใบ: front(arr[0])
-  - 2 ใบ: left(arr[1]) + right(arr[0])
-  - 3 ใบ: left(arr[1]) + right(arr[2]) + front(arr[0])
-  - 4+ ใบ: left(arr[1]) + `.stack-tile--right.stack-tile--more` (`+N`) + front(arr[0])
-  - root `.stack.stack--{size}.stack--items-{min(total,3)}` และเพิ่ม `.stack--count` เมื่อ total > 3
-  - มี `.stack-fan` ครอบใบทั้งหมด
+### 4.1 Analyze request (canonical, ใช้กับ jobs route)
+```ts
+type AnalyzeJobRequest =
+  | { mode: "food";  images: string[]; description?: string }
+  | { mode: "label"; images: string[]; description?: string }
+  | { mode: "text";  items: { name: string; amount?: string }[]; details?: string };
+```
+- jobs route รับเฉพาะ canonical รูปนี้ ไม่รับ alias เก่า (`base64`, `name`, `amount` ชั้นบน)
+- legacy `/api/analyze` รับ canonical + alias เดิมต่อได้ แต่ใช้ validator/limits/rate limit ชุดเดียวกัน
+- ห้ามมี key อื่นนอกเหนือจากที่กำหนด (unknown key ทั้งชั้นบนและใน item → 400)
+- ข้อความ: `description ≤ 500`, `details ≤ 1000`; text items 1–12, `name` 1–120, `amount ≤ 80`; trim + ตัด item ชื่อว่างเหมือนเดิม
 
-### Interaction
+### 4.2 Pending draft (IndexedDB `pendingAnalyses`)
+```ts
+type PendingAnalysisStatus = "submitting" | "queued" | "running" | "failed" | "expired";
+interface PendingAnalysis {
+  id: string;                 // UUID ฝั่ง client
+  jobId?: string;             // "job_" + 8 hex จาก server (ใช้แสดง/คัดลอก)
+  runId?: string;             // Vercel runId
+  jobToken?: string;          // signed token (เก็บในเครื่องเท่านั้น)
+  mode: "food" | "label" | "text";
+  mealType: "meal" | "snack";
+  request: AnalyzeJobRequest; // เก็บไว้ retry/create run ใหม่
+  status: PendingAnalysisStatus;
+  errorCode?: string;
+  errorMessage?: string;      // ข้อความไทย generic เท่านั้น
+  createdAt: number;
+  updatedAt: number;
+  expiresAt?: number;         // token expiry (epoch ms)
+}
+```
+- `submitting` ที่ค้างหลัง reload → เปลี่ยนเป็น `failed` code `SUBMIT_INTERRUPTED` (ห้าม auto-resubmit เอง เพราะอาจมี run ถูกสร้างไปแล้ว)
+- จำกัด active drafts สูงสุด 3 รายการ (submitting/queued/running)
 
-- กดค้างนิ่งประมาณ 350ms เพื่อกางรายการพร้อมชื่อและ kcal
-- ปล่อยนิ้วเพื่อยุบกลับ
-- เลื่อน pointer เกินประมาณ 8px เพื่อยกเลิก
-- แตะสั้นเพื่อเปิด dialog รายละเอียดรายการ
-- รองรับคีย์บอร์ด Enter/Space
-- reduced motion เปิด-ปิดทันทีไม่ต้องมี animation
-- ไม่บล็อกการเลื่อนหน้าหรือ context menu ทั้งหน้า ทำเฉพาะ stack
-- Hold fan โชว์ได้สูงสุด 4 รายการ ถ้าเกินให้ใบที่ 5 เป็น tile `+N` (`N = total - 4`) พร้อมข้อความ `อีก N รายการ`
-- aria-label ตัวอย่าง `N รายการ ชื่อ1 ชื่อ2 ...`
+### 4.3 Jobs API responses
+- `POST /api/analyze/jobs` → `201 { jobId, runId, jobToken, expiresAt }`
+- `GET /api/analyze/jobs/[runId]` → `{ status: "queued" | "running" }` หรือ
+  `{ status: "completed", result: AIAnalysisResult }` หรือ
+  `{ status: "failed", code, message } ` (ข้อความไทย generic)
+- `DELETE /api/analyze/jobs/[runId]` → `204` (idempotent ถ้า run ถูกลบ/หมดอายุไปแล้ว)
+- error อื่น: `{ code, error }` + HTTP status ที่เหมาะสม (400/401/413/429/503) + `Cache-Control: no-store`
+- GET ต้องเช็ก `await run.status` ก่อนเสมอ ห้าม await `returnValue` ขณะ Run ยังไม่ completed
 
-### หน้าจอ
+### 4.4 Meal ที่บันทึกจากผลงาน
+- food/label: `imageData = request.images[0]`, `imageDatas = request.images` (ทุกใบตามลำดับ)
+- text: `imageData = ""`, ไม่มี `imageDatas`
+- metadata: `{ ...result, type: mealType }` (`description, calories, protein, carbs, fat, artId?, items?`)
+- ใช้ `Meal` เดิมใน `lib/storage.ts` ไม่ bump schema ของ `meals`
 
-- Result card: stack ขนาด md, ชื่อมื้อ `A + B` ตัด 2 บรรทัด, kcal ใหญ่พร้อมหมายเหตุ `รวมทั้งมื้อ`, breakdown หัวข้อ `ในมื้อนี้` + `N รายการ` แสดงไม่เกิน 3 แถว ถ้ามากกว่านั้นแสดงปุ่ม `ดูทั้งหมด N รายการ`
-- Breakdown แต่ละแถวมี SVG เล็ก 28px, ชื่อ (+ amount ถ้ามี), kcal ต่อรายการ
-- Home recent: stack ขนาด sm ใน `recent-thumb`
-- History meal card: stack ขนาด sm หรือ md ตามขนาดการ์ดเดิม
-- Detail dialog: แสดงรายการย่อยทั้งหมดพร้อม SVG, ชื่อ, amount, kcal, โปรตีน, คาร์บ, ไขมัน ต่อรายการ และยอดรวมของมื้อ
-- มื้อเก่าที่ไม่มี `items`: ใช้ `resolveMealArtId` แสดง SVG เดียวเหมือนเดิม ไม่มี stack และไม่มี breakdown
+### 4.5 Error handling และ retry matrix (ห้าม auto retry วนไม่จำกัด)
+| จุดที่ error | เกิดอะไรต่อ | ใคร retry | ผลกับผู้ใช้ |
+|---|---|---|---|
+| Gemini 5xx / 502 / 503 / 504 / timeout / เน็ตหลุดใน step | throw error ปกติให้ Workflow จัดการ | Vercel Workflows retry step `maxRetries = 1` → ยิง Gemini ทั้งหมด 2 ครั้ง | ถ้ายังไม่ผ่าน run เป็น `failed` → การ์ด `วิเคราะห์ไม่สำเร็จ` + `ลองอีกครั้ง` / `ยกเลิก` |
+| Gemini 400 / 401 / 403 / 429 quota / validation error | โยน `FatalError` | ไม่ retry เลย (กันเสีย quota และยิงซ้ำเปล่า) | run เป็น `failed` ทันที → การ์ด `วิเคราะห์ไม่สำเร็จ` + `ลองอีกครั้ง` / `ยกเลิก` |
+| Client poll `GET` โดนเน็ตหลุด / 5xx / 429 | ไม่เปลี่ยนสถานะ job | provider poll ต่อด้วย backoff สูงสุด 15 วิ (เคารพ `Retry-After`) ไม่มีการเรียก Gemini ใหม่ | การ์ดยังแสดง `กำลังคำนวณ...`; ถ้า token หมดอายุ/401/404 → `expired` + `ลองอีกครั้ง` / `ยกเลิก` |
+| `POST /api/analyze/jobs` ตอบ 4xx/429/503 ที่รู้ผลชัด | server ไม่สร้าง run | ไม่ retry อัตโนมัติ | draft เป็น `failed` + การ์ด `วิเคราะห์ไม่สำเร็จ`/`ส่งงานไม่สำเร็จ` + `ลองอีกครั้ง` / `ยกเลิก` (ถ้ายังอยู่ Capture แสดง error เดิมแล้วลบ failed draft) |
+| `POST` ได้ 502 / timeout / เน็ตหลุด ไม่รู้ว่า server รับงานหรือยัง | draft ถูกบันทึกใน IndexedDB ก่อนส่งแล้ว; server อาจสร้าง run ไปแล้วหรือไม่ก็ได้ | **ห้าม auto-resubmit**; ถ้า reload เจอ `submitting` → `failed` code `SUBMIT_INTERRUPTED` | การ์ด `ส่งงานไม่สำเร็จ` + `ลองอีกครั้ง` / `ยกเลิก`; กดลองเองจะสร้าง run ใหม่ (run เก่าถ้ามีจะจบเอง/หมดอายุใน 1 วัน) |
+| `DELETE` run หลังบันทึกมื้อสำเร็จล้มเหลว | meal บันทึกแล้ว ไม่ย้อนกลับ | best-effort | payload ของ run ถูกลบอัตโนมัติตาม TTL 1 วันของ Hobby |
+| Legacy `POST /api/analyze` error | ตอบ generic 502/429 ตามเดิม (ไม่ส่ง raw provider error) | ไม่มี auto retry | Capture แสดง error ให้ผู้ใช้กดวิเคราะห์ใหม่เอง |
 
-## สิ่งที่เจอจากโค้ดตอนนี้
+- การกด `ลองอีกครั้ง` คือการสร้าง job/run ใหม่จาก draft เดิมในเครื่อง (นับ quota ใหม่) ไม่ใช่การ retry อัตโนมัติของ client
+- Client ไม่มี loop สร้าง job ใหม่เองทุกกรณี; active drafts ยังจำกัด ≤ 3
 
-- `lib/config.ts` ยังมีแค่ `AIAnalysisResult` แบบรายการเดียว ยังไม่มี `MealItem`
-- `lib/gemini.ts` มี schema รายการเดียว, `normalizeResult` แบบรายการเดียว, prompt food/label/text ยังรวมทุกอย่างเป็นยอดเดียว
-- `lib/aiClient.ts` ตรวจ response แค่ว่ามี `calories` แล้ว cast เป็น `AIAnalysisResult`
-- `app/api/analyze/route.ts` ตรวจ request เดิม (food/label รูปสูงสุด 8 รูป, text สูงสุด 12 รายการ) และคืนผลวิเคราะห์ตรง ๆ จึงไม่ต้องเปลี่ยน request
-- `lib/storage.ts` มี `DB_VERSION = 1`, store `meals` keyPath `id`, `saveMeal(imageData, metadata?)` spread metadata ลง Meal
-- `components/Camera.tsx` เรียก `saveMeal(finalBase64, { ...finalData, type: mealType })` จึงส่ง `items` ต่อไปได้เมื่อ type รองรับ
-- `components/CalorieResult.tsx` ใช้ `resolveMealArtId` + `getArtBackground` + `MealArt` แสดง SVG เดียว
-- `app/page.tsx` recent list ใช้ `recent-thumb` แสดง `MealArt` เดียว
-- `components/PhotoHistory.tsx` การ์ดและ detail dialog ใช้ SVG เดียว/รูปอาหารเดิม ยังไม่มี breakdown
-- ปัจจุบัน `Camera.tsx` เก็บเฉพาะ `images[0]` เป็น `finalBase64` ส่งเข้า `saveMeal`; รูปที่เหลือไม่ได้บันทึก และ detail dialog แสดง `<img>` เดียวเฉพาะ `selectedMeal.imageData`
-- `components/MealArt.tsx` รับ `id` แล้ว render SVG ผ่าน `getArtEntry(id)`
-- `lib/art/index.ts` มี `resolveMealArtId`, `getArtBackground`, `getArtEntry`, `ART_CATALOG`; artId ที่มีจริงเช่น `rice-fried`, `drink-cola`, `fallback-label`, `fallback-meal`, `other`
-- `package.json` ใช้ Bun 1.5.0, สคริปต์ `bun run lint`, build `bun run build`
+## 5. Security plan
 
-## แผนลงมือ (ทำต่อเนื่องจนจบ)
+### 5.1 บังคับว่างานทำได้อย่างเดียว
+- Route import `analyzeMealWorkflow` แบบ static และเรียก `start(analyzeMealWorkflow, [validatedRequest])` เท่านั้น; ไม่มี endpoint รับชื่อ workflow/step/action
+- ไม่มี field ของ client สำหรับ model, prompt, tools, URL, webhook, callback, headers หรือ timeout; ค่าโมเดล fix ใน `lib/gemini.ts`
+- Workflow ทำได้แค่ส่ง request เข้า step เดียว ซึ่ง branch ตาม `mode` ไปฟังก์ชันเดิม 3 ตัว (`analyzeFood`/`analyzeNutritionLabel`/`analyzeText`) เท่านั้น
+- ไม่มี `"use server"` ใน module workflow; ไม่มี dynamic import/eval จาก input
+- Step คืนผลผ่าน `normalizeResult` เดิม (items สูงสุด 12 ตาม contract) และ step `maxRetries = 1`; error ที่ retry ไม่มีประโยชน์ (validation/4xx/429 provider) โยน `FatalError` เพื่อไม่ให้เสีย quota ซ้ำ
+- Workflow ทำงานไม่เกินกรอบ Hobby 300s ต่อ function; ใช้ step เดียวเพื่อลด event/data written
 
-### เรื่อง 1: Types — [เสร็จแล้ว]
+### 5.2 ตรวจ input เข้ม (server-side เท่านั้น)
+- Content-Type ต้องเป็น JSON, ตรวจ `Content-Length` และอ่าน body แบบจำกัด ≤ 4,500,000 bytes (เกิน → 413)
+- ตรวจ object แบบ allowlist ทุกชั้น; reject unknown key, key ผิดชนิด, ค่าเกิน bound, array ว่าง/เกินจำนวน
+- รูปภาพ: array 1–8, แต่ละอันเป็น string data URL รูปแบบ `data:image/(jpeg|png|webp);base64,...` เท่านั้น
+  - base64 ต่อรูป ≤ 6,000,000 chars และรวม ≤ 4,000,000 chars (ตามเดิม)
+  - decode แล้วเช็ก magic bytes ตรงกับ MIME ที่ประกาศ: JPEG `FF D8 FF`, PNG `89 50 4E 47`, WebP `RIFF....WEBP`
+  - reject `http(s)://`, `file://`, SVG, HTML, data URL ชนิดอื่น
+- **ไม่มีการ fetch URL ใด ๆ จาก input** → ตัด SSRF/redirect/callback ทั้งหมด; outbound มีเฉพาะเรียก Gemini ด้วยค่า model fix
+- Legacy `/api/analyze` ใช้ parser/limits/rate limit ชุดเดียวกัน (รองรับ alias เก่าเฉพาะ route นี้)
 
-งาน
-- เพิ่ม `MealItem` ใน `lib/config.ts`
-- เพิ่ม `items?: MealItem[]` ใน `AIAnalysisResult`
-- `artId` ใน `MealItem` เป็น string ตาม spec (server จะ normalize ให้มีค่าเสมอ)
+### 5.3 Job token (ไม่เชื่อ runId เปล่า ๆ)
+- `jobId = "job_" + randomBytes(4).toString("hex")` ใช้แสดง/คัดลอกเท่านั้น **ไม่ใช่ตัวยืนยันสิทธิ์**
+- `jobToken` = compact HMAC-SHA256 token (base64url payload.signature) claims `{ v:1, runId, jobId, mode, iat, exp }` อายุ 24 ชั่วโมง
+- Secret: `JOB_TOKEN_SECRET` อ่านฝั่ง server เท่านั้น, ยาว ≥ 32 chars; ถ้าไม่มี/สั้นเกินใน production → fail closed (503/500 โดยไม่เผยรายละเอียด)
+- ตรวจด้วย `crypto.timingSafeEqual`; ตรวจ signature + exp + runId ตรงกับ path; ใช้ token ผ่าน `Authorization: Bearer <jobToken>` เท่านั้น (ไม่อยู่ใน URL, ไม่ log)
+- GET/DELETE ต้องมี token valid ของ runId นั้น; token ผิด/หมดอายุ/ผูกกับ run อื่น → 401/404 แบบ generic ไม่บอกว่า run มีจริงหรือไม่
+- Token อายุ 24 ชม.; draft ที่ยังไม่จบและตรวจสถานะไม่ได้จะกลายเป็น `expired` ให้ผู้ใช้ retry (สร้าง run ใหม่จาก draft) หรือยกเลิก
+- ตอบกลับ error เป็น code + ข้อความไทย generic; ห้ามส่ง raw Gemini error, stack trace, ชื่อ model, prompt หรือรายละเอียด provider ให้ client
+- Log เฉพาะ metadata ที่จำเป็น (route, status code, jobId/runId ที่ไม่ใช่ token, duration, error code) ห้าม log body, ภาพ base64, ข้อความอาหาร, token หรือ secret
 
-Check
-- `bunx tsc --noEmit` ผ่าน
-- `bun run lint` ผ่าน
-- ยังไม่แตะ logic อื่น
+### 5.4 HTTP / headers
+- ตรวจ method allowlist (405), `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`
+- ไม่เปิด CORS (same-origin เท่านั้น); ไม่มี cookie auth จึงไม่เพิ่ม CSRF token แต่ตรวจ `Origin` ให้ตรงกับ host ของแอปถ้ามี header ( Capacitor WebView โหลดจาก origin เดียวกัน )
+- Response result ถูก validate ซ้ำด้วย parser กลางก่อนบันทึกลง IndexedDB
 
-#### Progress log
-- [2026-12-31] เริ่มเรื่อง 1: เขียนแผนและเพิ่ม type ใน `lib/config.ts`
-- [2026-12-31] เรื่อง 1 เสร็จ: เพิ่ม `MealItem` และ `AIAnalysisResult.items?`; `bunx tsc --noEmit` ผ่าน, `bun run lint` ผ่าน (0 errors, 19 warnings เดิม)
+### 5.5 Rate limiting + งบ (layered)
 
-### เรื่อง 2: AI schema, prompt และ normalize — [เสร็จแล้ว]
+| ชั้น | ขอบเขต | ค่าเริ่มต้น | key / หมายเหตุ |
+|---|---|---|---|
+| Vercel WAF (Hobby 1 rule) | `POST` path ขึ้นต้น `/api/analyze` | 10 req / 10 นาที ต่อ IP, fixed window | นับแยกตาม region; ตอบ 429; เป็นชั้นหน้า |
+| Upstash: POST jobs + legacy | ต่อ IP | 6 ครั้ง / 5 นาที | 429 + `Retry-After` |
+| Upstash: งบรวม | global | 40 งาน / วัน, 600 งาน / เดือน | นับทั้ง jobs และ legacy |
+| Upstash: งบข้อมูล | global | 10 MB / วัน, 250 MB / เดือน | นับ byte ของ request body (base64+ข้อความ) |
+| Upstash: GET status | ต่อ token (hash) / ต่อ IP | 90 / นาที ต่อ token, 180 / นาที ต่อ IP | poll ถี่เกิน → 429 |
+| Upstash: DELETE | ต่อ token / ต่อ IP | 20 / 5 นาที, 60 / นาที | กันยิงลบถี่ |
+| Upstash: auth ผิด/ไม่มี token | ต่อ IP | 60 / นาที | กันเดา/ยิงถล่ม |
+| Local | client | active drafts ≤ 3 | ป้องกันงานค้างเยอะ |
 
-งาน
-- เพิ่ม schema `items` แบบ array (max 12) ใน structured output ของ `lib/gemini.ts` โดยแต่ละรายการมี name, amount, calories, protein, carbs, fat, artId
-- แก้ prompt food: แยกอาหาร/เครื่องดื่มแต่ละอย่างเป็นรายการ, ไม่นับจานเดิมซ้ำจากหลายมุม, ภาพเดียวหลายอย่างแยกได้
-- แก้ prompt label: แต่ละผลิตภัณฑ์เป็น 1 รายการ ใช้ `artId = fallback-label`
-- แก้ prompt text: 1 แถวที่ผู้ใช้กรอกเป็น 1 รายการ เรียงตามลำดับ
-- ทำ normalize ฝั่งเซิร์ฟเวอร์
-  - trim ชื่อและ amount, ตัดรายการเกิน 12, ปัด kcal/macro เป็นจำนวนเต็มและไม่ติดลบ
-  - เติม artId สำรองเมื่อว่าง (label ใช้ `fallback-label`, อื่น ๆ ใช้ `other`)
-  - คำนวณยอดรวม kcal/protein/carbs/fat ใหม่จาก items
-  - ประกอบ `description` จากชื่อ items ด้วย `" + "`
-  - top-level `artId` ใช้ของรายการหลัก/รายการแรก
-  - ถ้า items ว่างหรือไม่มี ให้ fallback เป็นรายการเดียวจากยอดรวมเดิม
-  - text mode ถ้าจำนวน items ที่ AI คืนไม่ตรงกับจำนวนแถวที่ผู้ใช้กรอก ให้ fallback เป็นรายการเดียวจากยอดรวมเพื่อไม่ให้ breakdown ขาดรายการ
-- `lib/aiClient.ts` ตรวจ `items` เพิ่ม (ถ้า response เก่าไม่มี items ให้ใช้ต่อได้)
-- `app/api/analyze/route.ts` ไม่เปลี่ยน request; ตรวจว่า response ที่คืนมี items
-- อัปเดต README ส่วนที่เกี่ยวกับ response ถ้าจำเป็น
+- ใช้ Upstash Redis ผ่าน Vercel Marketplace (free tier 250MB / 500k commands/เดือน) โดยเรียก REST ด้วย Lua script แบบ atomic (ไม่เพิ่ม SDK dependency ถ้าไม่จำเป็น)
+- Production: ถ้าตั้งค่า Redis/token secret ไม่ครบ → **fail closed** (503) ไม่ยอมให้เรียก Gemini แบบไม่มีเพดาน
+- Development: ใช้ in-memory limiter ได้เฉพาะเมื่อ `NODE_ENV !== "production"` และไม่มี env (มี warning); ห้ามใช้ใน production
+- เกิน quota → 429 JSON generic + `Retry-After`; งบข้อมูลรายเดือนเกิน → 429/503 พร้อมข้อความไทยว่าใช้งานครบโควตาชั่วคราว
+- Kill switch: `BACKGROUND_ANALYSIS_ENABLED=false` → POST jobs ตอบ 503 (หยุดสร้างงานใหม่) แต่ GET/DELETE ของงานเดิมยังทำงานให้ drain; legacy route ปิดตาม option เดียวกัน? (legacy ยังใช้ rate limit/งบเดิม; เปิด/ปิดได้แยก)
+- ตัวเลขทั้งหมดปรับผ่าน env ได้: `ANALYZE_IP_LIMIT`, `ANALYZE_DAILY_JOBS`, `ANALYZE_MONTHLY_JOBS`, `ANALYZE_DAILY_BYTES`, `ANALYZE_MONTHLY_BYTES` (ค่า default ตามตาราง)
 
-Check
-- ทดสอบ normalize ด้วยข้อมูลจำลอง: items ว่าง, ค่าติดลบ, เกิน 12 รายการ, ชื่อมีช่องว่าง, artId ว่าง
-- เรียก `analyzeText` ด้วย 2 เมนู ได้ 2 items และยอดรวมเท่ากับผลบวก
-- เรียกด้วยรูป 2 รูป/2 ผลิตภัณฑ์ ได้ items แยกกัน
-- `bunx tsc --noEmit`, `bun run lint` ผ่าน
+### 5.6 เหตุผลที่เข้ากับ Hobby
+- Workflows Hobby: 50,000 events/เดือน, 1 GB data written/เดือน, เก็บ payload 1 วันหลังจบ
+- งบ input 250 MB/เดือน แม้ workflow เขียนซ้ำหลายรอบ (start/step/result) คาดว่าใช้ data written ไม่เกิน ~0.75–1 GB; งานจริงของผู้ใช้คนเดียวเบากว่านี้มาก
+- งบ 40 งาน/วัน + 10 MB/วัน ทำให้ทั้งเดือนอยู่ในกรอบ; Upstash commands ที่ใช้หลักหมื่น–หลักแสนต่ำกว่า 500k มาก
+- WAF 1M allowed requests/เดือน เหลือเฟือ; ข้อจำกัด Hobby คือ 1 rule / fixed window / per-region จึงต้องมี Upstash เป็นชั้นหลัก
 
-#### Progress log
-- [2026-12-31] เรื่อง 2 เสร็จ: เพิ่ม schema `items` และ prompt แยกทุกรายการใน `lib/gemini.ts`; normalize ฝั่งเซิร์ฟเวอร์ (trim, clamp, max 12, recompute totals, description `" + "`, artId fallback/force label, text mismatch fallback); ตรวจ `items` ใน `lib/aiClient.ts`; `app/api/analyze/route.ts` และ README ไม่เปลี่ยน
-- [2026-12-31] หลักฐาน: normalize script ผ่านครบ (2 items, missing items, >12, negative, label force, invalid artId); live `analyzeText` 2 เมนูได้ 2 items รวม 690 kcal ผลบวกตรง; `bunx tsc --noEmit` ผ่าน, `bun run lint` ผ่าน (0 errors, 19 warnings เดิม)
+## 6. UI Plan (ตาม mockup v2 ที่อนุมัติ)
 
-### เรื่อง 3: Storage — [เสร็จแล้ว]
+Reference (gitignored, ห้าม commit): `mockups/pending-analysis-preview-v2.html` + `.png`
+หลักการ: ใช้กรอบ/โทน/ฟอนต์เดียวกับกำร์ดเดิมทุกอย่าง; **Job ID ซ่อนไว้เป็นค่าเริ่มต้น** แสดงเฉพาะตอน hover/focus/hold; animation ต้องวนลื่นไม่ค้างที่มุม
 
-งาน
-- เพิ่ม `items?: MealItem[]` ใน `Meal` ที่ `lib/storage.ts`
-- `saveMeal` รับ `items` ใน metadata และบันทึกลง record
-- เพิ่ม `imageDatas?: string[]` ใน `Meal` และรับรูปทุกใบผ่าน `saveMeal`; `imageData` ยังเป็นรูปแรกเพื่อ backward compatibility
-- แก้ `components/Camera.tsx` โหมด food/label ให้ส่งรูปทุกใบจาก state `images` เข้า `saveMeal` (ไม่ใช่แค่ `images[0]`); โหมด text ไม่มีรูปเหมือนเดิม
-- ตรวจ call site ของ `saveMeal` ทั้งหมดก่อนเปลี่ยน signature
-- ไม่ bump `DB_VERSION`
-- ตรวจว่า `restoreMeal`/IndexedDB round-trip เก็บ items และรูปครบ
+### 6.1 Home (หน้าแรก)
+- แทรก pending rows ไว้บนสุดของ `.recent-list` เหนือมื้อที่บันทึกแล้ว
+- รวม pending + recent ที่แสดงใน Home สูงสุด 3 แถว (pending มาก่อน); ถ้ามี pending อย่างเดียวให้แสดง `.recent-list` ไม่ใช่ empty state
+- แต่ละแถวใช้กรอบ `.recent-item` เดิม (ไม่ใช่ Link): thumb เป็น pending animation, title `กำลังคำนวณ...`, meta `ทำงานอยู่เบื้องหลัง` + live dot, ไอคอน copy เล็ก ๆ
+- ไม่มีตัวเลข kcal ของ pending และ **pending ไม่ถูกนับในสรุปวันนี้/มาโคร**
+- สรุปยอดยังมาจาก `todayMeals` เดิมเท่านั้น
 
-Check
-- บันทึกเมนู 2 อย่างแล้วอ่านกลับได้ items ครบ
-- บันทึกมื้อ 2 รูปและ 8 รูปแล้วอ่านกลับได้ `imageDatas` ครบตามลำดับ, `imageData === imageDatas[0]`
-- record เก่าที่ไม่มี items และมีแค่ imageData ยังโหลดและแสดงผลได้
-- `bunx tsc --noEmit`, `bun run lint` ผ่าน
+### 6.2 History
+- Pending cards อยู่บนสุดของกลุ่ม `วันนี้` เหนือการ์ดมื้อที่บันทึกแล้ว ในการ์ดกรอบเดียวกับ `.meal-card` (2 คอลัมน์เหมือนเดิม)
+- รองรับ filter เดิม (`ทั้งหมด`/`วันนี้`/`สัปดาห์นี้`); pending มี `createdAt` วันนี้จึงแสดงในทุก filter ที่ครอบวันนี้
+- `PhotoHistory` ต้องแสดง pending cards ได้แม้ `meals.length === 0` (ไม่ติด empty state)
+- pending ไม่ถูกนับใน summary kcal/จำนวนมื้อ/ผลลัพธ์ `แสดง N รายการ` (นับเฉพาะที่บันทึกแล้ว; ถ้าต้องการบอกจำนวน pending ใช้ข้อความแยกเล็ก ๆ)
+- การ์ด pending: thumb animation + body title `กำลังคำนวณ...`, status `ทำงานอยู่เบื้องหลัง` + live dot, ปุ่ม copy/reveal; มีปุ่มยกเลิกแบบเดียวกับ `.meal-del` ของการ์ดเดิม (เฉพาะ History)
+- ไม่มีปุ่มเปิด detail dialog สำหรับ pending; การ์ดไม่ใช่ลิงก์หรือปุ่มที่ซ้อนปุ่มอื่น
 
-### เรื่อง 4: `MealArtStack` component + CSS — [เสร็จแล้ว]
+### 6.3 Job ID reveal / copy (ทั้ง Home และ History)
+- ค่าเริ่มต้น: ไม่แสดง Job ID และ popover (`opacity:0; visibility:hidden; pointer-events:none`) — ไม่มี layout shift
+- Desktop: hover บนการ์ด/แถว หรือ `:focus-within` → แสดง popover เล็ก ๆ ในกรอบการ์ด: `Job ID` + `job_7f3a9c2e` แบบ mono + ไอคอน/ข้อความ `คัดลอก`
+- Touch: กดค้าง 450ms (pointerdown) → เปิด popover ค้างไว้แม้ปล่อยนิ้ว; ขยับเกิน 8px / pointercancel / scroll → ยกเลิกโดยไม่เปิด (ไม่บล็อกการเลื่อนหน้า); แตะนอก/Esc → ปิด
+- ปุ่ม reveal/copy เล็ก ๆ (`aria-label="แสดง Job ID"`, `aria-expanded`) ใช้ได้ด้วย click/tap และ keyboard (Enter/Space); `:focus-visible` แสดง popover
+- คลิก popover หรือปุ่ม copy → `navigator.clipboard.writeText(jobId)` (fallback textarea + `execCommand("copy")`), เปลี่ยนสถานะเป็น `คัดลอกแล้ว` สีเขียว ~2 วินาที แล้วกลับปกติ; ล้มเหลว → `คัดลอกไม่สำเร็จ`
+- `aria-live="polite"` ประกาศผลคัดลอก; ระหว่าง `submitting` ที่ยังไม่มี jobId → popover แสดง `กำลังสร้างงาน...` และปิดการ copy
+- Popover ต้องอยู่ในขอบการ์ด/ไม่ล้นจอ 360–430px; บน History วางทับแถบ status ด้านล่าง; บน Home วางทับฝั่งขวาล่างของแถว
 
-งาน
-- สร้าง `components/MealArtStack.tsx` รับ items/artIds, size, interactive
-- ทำ DOM/CSS ตาม spec เป๊ะ: 1, 2, 3 ใบ; 4+ เป็น more tile `#E4EEDB`; `+N`; wide count; sm/md/lg
-- ทำ hold fan ~350ms, release, move > 8px cancel, tap เปิด detail, keyboard Enter/Space, reduced motion
-- หลีกเลี่ยงการชนกับ scroll และ context menu ของหน้า
-- ใช้ `getArtBackground`/`MealArt` เดิม ไม่แก้โครง SVG
-- เพิ่ม CSS ใน `app/globals.css` ตามตัวแปรสีของแอป
+### 6.4 Animation (แก้จากรอบก่อน)
+- เอา diagonal shimmer และ vertical scan line ที่ไถลแล้วไปค้างที่มุมออกทั้งหมด
+- ใช้เฉพาะอนิเมชันศูนย์กลางที่วนต่อเนื่องไม่มีจุดจบ:
+  - วง dashed รอบจานหมุน `rotate(0 → 360deg)` linear ~5.2s ไม่หยุด
+  - ripple 2 วงขยายจากกลาง `scale(0.55 → 1.45)` + opacity `0 → .45 → 0` ~3.2s สองจังหวะเหลื่อมกัน 1.6s
+  - จานหายใจ `scale(1 ↔ 1.03)` ~3.2s และจุด core pulse
+- ทุกอนิเมชันอยู่ใน thumb ที่ `overflow:hidden`; จุดเริ่ม/จบ keyframes ตรงกันและวนกลับจุดเริ่มต้นเสมอ ไม่มีองค์ประกอบค้างที่มุมจอ}
+- `@media (prefers-reduced-motion: reduce)` → ปิด animation ทั้งหมด เหลือภาพนิ่ง (วง dashed + ripple นิ่ง)
+- ห้ามใช้ blur หนัก/box-shadow กระเพื่อมที่ทำให้ jank
 
-Check
-- ทดสอบ 1, 2, 3, 4, 5, 12, 15 รายการ, รายการ artId ซ้ำ, มื้อเก่าไม่มี items
-- ตรวจว่าใบ more มีพื้น `#E4EEDB`, ตัวเลข `#4A3B30`, ไม่มี SVG ข้างใน
-- ตรวจ viewport 360, 390, 412, 430px ว่าไม่ล้นแนวนอน
-- Hold แล้วเห็น fan, ปล่อยยุบ, เลื่อนหน้าตอนแตะ stack ได้, ไม่มี console error
-- `bunx tsc --noEmit`, `bun run lint` ผ่าน
+### 6.5 States ของ pending
+- `submitting/queued/running`: การ์ด/animation ตามด้านบน, title `กำลังคำนวณ...`, status `ทำงานอยู่เบื้องหลัง`
+- `failed`: title `วิเคราะห์ไม่สำเร็จ`, ข้อความไทย generic, ปุ่ม `ลองอีกครั้ง` (สร้าง POST run ใหม่จาก draft เดิม) และ `ยกเลิก` (ลบ draft + ลบ run เดิมถ้ามี)
+- `expired`: title `งานหมดอายุ`, ข้อความ `ตรวจสอบสถานะไม่ทันแล้ว`, ปุ่ม `ลองอีกครั้ง` / `ยกเลิก`
+- `completed`: pending หายไป, meal ถูกบันทึก, มี toast `บันทึกมื้ออาหารแล้ว` (aria-live, หายเอง ~4s), Home/History รีเฟรชทันที
+- retry: ล้าง jobId/runId/token เดิม, status `submitting`, ยิง POST ใหม่ (นับ quota ตามจริง)
+- ยกเลิกจาก History: เรียก DELETE run แบบ best-effort แล้วลบ draft ทันที
 
-### เรื่อง 5: ต่อ UI จริง — [เสร็จแล้ว]
+### 6.6 Capture
+- ไม่เปลี่ยน layout/ข้อความ/loading ของ Capture
+- เปลี่ยนเฉพาะ flow ตอน submit: เรียก provider แทน `requestAnalysis + saveMeal` ตรง ๆ; ระหว่างรอปุ่มloading เดิม, สำเร็จแล้ว reset form + แสดง `CalorieResult` เดิม
+- ถ้าผู้ใช้อยู่หน้า Capture ตอน error: แสดง error เดิมและลบ failed draft ของงานนั้นเพื่อไม่ให้มีการ์ดซ้ำ; ถ้าออกจากหน้าไปก่อน error จะคงการ์ด failed ไว้ให้ retry/cancel ที่ Home/History
 
-งาน
-- `components/CalorieResult.tsx`: ใช้ `MealArtStack` แทน SVG เดียว, แสดง breakdown 3 แถวแรก + ปุ่มดูทั้งหมดเมื่อเกิน, ชื่อมื้อ `A + B`
-- `app/page.tsx`: recent list ใช้ stack ขนาด sm ใน `recent-thumb`
-- `components/PhotoHistory.tsx`: การ์ดใช้ stack, detail dialog แสดงรายการย่อยครบ (SVG, ชื่อ, amount, kcal, macro ต่อรายการ) + ยอดรวม
-- `components/PhotoHistory.tsx`: detail dialog hero เปลี่ยนเป็น carousel รูปอาหารทุกใบจาก `imageDatas` (fallback `[imageData]`) พร้อมปุ่มลูกศร `<>` และตัวนับ `1/N`; รูปเดียว/มื้อเก่าไม่มีลูกศร; โหมด text ที่ไม่มีรูปใช้ทางเดิม
-- Carousel reset เป็นรูปแรกทุกครั้งที่เปิดมื้อใหม่ รองรับคีย์บอร์ดและปุ่มaccessible; การ์ดใน history ยังเป็น thumbnail เดิม
-- มื้อเก่าที่ไม่มี `items` ใช้ทางเดิมทุกจุด
-- รักษาสูตร snack/ยอดรวมวันเดิม
+## 7. Client flow / storage เพิ่มเติม
 
-Check
-- จำลองมื้อ 1, 2, 4 รายการและมื้อเก่าใน result, home, history, detail
-- ทดสอบ carousel: มื้อ 2 รูปและ 8 รูปเลื่อน `<>` ครบทุกใบและวนกลับได้, รูปเดียวไม่มีลูกศร, มื้อเก่าใช้รูปเดียว, เปิดมื้อใหม่แล้วเริ่มที่รูปแรก
-- ทดสอบ flow จริง 1 มื้อ 2 รูป และ 1 มื้อพิมพ์หลายเมนู
-- ตรวจ mobile viewport ว่า layout ไม่แตกและ scroll ทำงาน
-- `bunx tsc --noEmit`, `bun run lint` ผ่าน
+### 7.1 IndexedDB v2
+- `DB_VERSION = 2`; `onupgradeneeded` สร้าง store `pendingAnalyses` (keyPath `id`, index `createdAt`) ถ้ายังไม่มี; **ไม่แตะ store `meals`** เดิม
+- helper ใหม่ใน `lib/storage.ts` (หรือ `lib/pendingAnalysis.ts`): list/get/put/update/delete draft; `finalizePendingAnalysis(draftId, result, request, mealType)`
+- `finalizePendingAnalysis` ทำใน **transaction เดียวครอบ `meals` + `pendingAnalyses`**: อ่าน draft → ถ้ามี สร้าง meal + put meals + delete draft → คืน meal; ถ้าไม่มี (อีกแท็บบันทึกไปแล้ว) คืน null
+  - ทำให้สองแท็บที่ poll พร้อมกันบันทึกได้แค่ครั้งเดียวแบบ atomic ไม่ต้องมี lease
+  - หลังสำเร็จค่อยยิง DELETE run แบบ best-effort; ถ้า DELETE ล้มเหลวไม่กระทบการบันทึก (run หมดอายุเองตาม Hobby)
+- ถ้า save ลง IndexedDB ล้มเหลว (เช่น quota) → mark failed `SAVE_FAILED` เก็บ draft ไว้ให้ retry (ผลยังดึงจาก run ได้จนกว่า token/run จะหมดอายุ)
 
-### เรื่อง 6: ตรวจรวมและ commit — [เสร็จแล้ว]
+### 7.2 Provider (`components/PendingAnalysisProvider.tsx`)
+- mount ครั้งเดียวใน `app/layout.tsx` ครอบ children + BottomNav; มี context ให้ Home/History/Camera ใช้
+- โหลด drafts จาก IDB ตอน mount; `submitting` ที่ค้าง → `failed/SUBMIT_INTERRUPTED`; drafts ที่มี runId/token → เริ่ม poll ทันที
+- `submitAnalysis(request, mealType)`: ตรวจ active drafts ≤ 3 → สร้าง draft UUID → put IDB → POST jobs → update เป็น queued + token → poll จนจบ/error; คืนผล/error ให้ Camera ผ่าน promise/waiter
+- polling: 1.5s → 3s → 5s (cap 5s) ต่อ draft; poll ทันทีเมื่อ `visibilitychange` เป็น visible หรือ `online`;  network error → poll ต่อแบบ backoff สูงสุด 15s (ไม่ mark failed); HTTP 401/403/404/410 หรือ token หมดอายุ → `expired`; HTTP 429 → เคารพ `Retry-After` แล้ว poll ต่อ
+- เมื่อได้ `completed`: validate result ด้วย shared parser → `finalizePendingAnalysis` → ถ้าได้ meal เพิ่ม `mealsVersion` + toast + notify waiters → ลบ draft ออกจาก state → DELETE run (best-effort)
+- เมื่อได้ `failed`: บันทึก errorCode/errorMessage ลง draft → อัปเดต state; waiters reject
+- `retryDraft(id)`, `cancelDraft(id)`, `dismissDraft(id)` (ใช้กรณี Camera แสดง error เอง)
+- ส่ง `mealsVersion` (หรือ event) ให้ Home/History reload รายการเมื่อ finalize/cancel; เพิ่ม event listener ของ provider ในหน้าเหล่านั้น
+- รองรับหลายแท็บ: atomic finalize ใน 7.1 กันบันทึกซ้ำ; ถ้าอีกแท็บ finalize ไปแล้ว draft จะหายและ state รีเฟรชเมื่อ focus
+- Toast container เล็ก ๆ ใน provider (aria-live, ไม่บัง bottom nav)
 
-งาน
-- รัน `bun run lint`, `bunx tsc --noEmit`, `bun run build`
-- ตรวจ diff ว่าไม่มี `mockups/` หรือ secret
-- commit แบบ conventional ทีละ logical unit
-- Deploy Vercel เฉพาะเมื่อผู้ใช้สั่ง (Android WebView ใช้เว็บ production ไม่ต้อง rebuild APK สำหรับเว็บ)
+### 7.3 หน้า Home / History
+- Home (`app/page.tsx`): ใช้ `usePendingAnalyses()` ดึง drafts; แทรก pending rows ก่อน recent; `recentMeals` + pending รวมไม่เกิน 3 แถว; ผูก `mealsVersion` ให้ reload `todayMeals`/`recentMeals`; รักษา skeleton/loadError เดิม
+- History (`app/history/page.tsx`): ใช้ drafts ที่ filter ตามช่วงเวลา; ส่ง `pendingDrafts` ให้ `PhotoHistory`; ผูก `mealsVersion` ให้ `getMeals()` ใหม่; summary/result count ยังใช้ meals ที่บันทึกแล้วเท่านั้น
+- `PhotoHistory.tsx`: เพิ่ม props pending; แสดง pending cards บนสุดของกลุ่มวันนี้; ถ้า meals ว่างแต่มี pending ต้องแสดงกลุ่มวันนี้ (ไม่ใช่ empty state); empty state เดิมใช้เมื่อไม่มีทั้ง meals และ pending; คง logic filter/deletion/detail/carousel เดิมทั้งหมด
 
-Check
-- ทั้งสามคำสั่งผ่าน
-- `git status` สะอาดและไม่มีไฟล์ต้องห้าม
-- รายงานผลและสิ่งที่ยังไม่ได้ทดสอบ
+## 8. ไฟล์ที่คาดว่าจะเพิ่ม/แก้
 
-## ความเสี่ยงและ rollback
+### เพิ่มใหม่
+- `workflows/analyzeMeal.ts` — workflow + step (fixed)
+- `lib/analyzeRequest.ts` — strict parser/validator/legacy alias adapter + constants
+- `lib/analyzeService.ts` — runAnalyzeRequest + safe error mapping
+- `lib/jobToken.ts` — sign/verify token (Node crypto)
+- `lib/rateLimit.ts` — Upstash REST atomic counter + in-memory dev fallback + budget helpers
+- `lib/analysisResult.ts` (หรือย้าย parser จาก `aiClient.ts`) — validate result ใช้ร่วม server/client
+- `app/api/analyze/jobs/route.ts` — POST create job
+- `app/api/analyze/jobs/[runId]/route.ts` — GET status / DELETE run
+- `components/PendingAnalysisProvider.tsx` — provider/context/toast/poll
+- `components/PendingAnalysisCard.tsx` — pending thumb + job reveal popover/copy/hold (ใช้ทั้ง Home row และ History card)
+- tests: `lib/__tests__/*.test.ts` หรือ `tests/*.test.ts` (bun test)
 
-- AI แยก/รวมรายการไม่คงที่ → prompt ชัด + server normalize + fallback เป็นรายการเดียว
-- ยอดรวมกับผลบวก items ไม่ตรง → คำนวณยอดรวมใหม่จาก items เสมอ
-- Hold ชนกับการเลื่อนหน้า → เริ่มจับเวลาบน stack เท่านั้น, ยกเลิกเมื่อขยับเกิน 8px, มี tap/detail เป็นทางสำรอง
-- SVG ซ้อนกันเล็กเกินใน thumb sm → ใช้ variant sm ตาม mockup ที่ตรวจแล้ว ไม่ยัดรายละเอียดเกิน
-- Rollback: แต่ละเรื่องเป็น commit แยก ย้อนด้วย `git revert` หรือ `git reset --soft` ได้; ไม่มี migration ฐานข้อมูลจึงย้อนโค้ดกลับได้ปลอดภัย
+### แก้
+- `package.json` / `bun.lock` — เพิ่ม `workflow` (SDK 5.x ตาม docs ปัจจุบัน; ตรวจ version ตอนลงมือ)
+- `next.config.ts` — wrap `withWorkflow(nextConfig)`
+- `.gitignore` — เพิ่ม `/.workflow-data/`
+- `app/layout.tsx` — ครอบ `PendingAnalysisProvider`
+- `lib/storage.ts` — v2 + pending store + atomic finalize
+- `lib/aiClient.ts` — ใช้ result parser กลาง; คง API เดิม
+- `app/api/analyze/route.ts` — ใช้ validator/service/rate limit/error generic
+- `components/Camera.tsx` — ต่อ provider
+- `app/page.tsx`, `app/history/page.tsx`, `components/PhotoHistory.tsx` — pending UI + refresh
+- `app/globals.css` — pending row/card/thumb animation/popover/error/retry/toast/reduced-motion (ตาม mockup v2)
+- `README.md` — env vars, Vercel setup, Hobby notes (ไม่อัปเดต secrets จริง)
+- `.plan` — บันทึกผล/หลักฐานทุกขั้น
 
-## เกณฑ์สำเร็จรวม
+## 9. Env vars และ Vercel setup (ทำตอน deploy/ตั้งค่า; ไม่ใช่ตอน implement local)
 
-- มื้อ 2 รายการได้ response มี `items` 2 รายการ และยอดรวมเท่ากับผลบวก
-- หน้าจอแสดงกองการ์ดถูกต้องตามจำนวน และ `+N` เฉพาะ 4 รายการขึ้นไป
-- Hold แล้วแยกรายการพร้อมชื่อและ kcal ปล่อยแล้วยุบ
-- กด detail เห็นรายการย่อยทั้งหมดพร้อม macro ต่อรายการ
-- มื้อเก่าแสดงเหมือนเดิม
-- lint, tsc, build ผ่าน
+### Env vars
+| ชื่อ | จำเป็น | หมายเหตุ |
+|---|---|---|
+| `JOB_TOKEN_SECRET` | production/local | random ≥ 32 chars; ตั้งใน Vercel env และ `.env.local`; fail closed ถ้าไม่มี |
+| `UPSTASH_REDIS_REST_URL` | production | จาก Vercel Marketplace → Upstash Redis (free) |
+| `UPSTASH_REDIS_REST_TOKEN` | production | จาก Marketplace เดียวกัน |
+| `BACKGROUND_ANALYSIS_ENABLED` | ไม่ | default `true`; `false` = หยุดสร้างงานใหม่ (kill switch) |
+| `ANALYZE_IP_LIMIT`, `ANALYZE_DAILY_JOBS`, `ANALYZE_MONTHLY_JOBS`, `ANALYZE_DAILY_BYTES`, `ANALYZE_MONTHLY_BYTES` | ไม่ | override ค่า default ในตาราง 5.5 |
 
-## การตัดสินใจเพิ่มจากผู้ใช้ (2026-12-31)
+- ห้าม hardcode secret หรือ print ค่าใน log/แชต; `.env.local` ผู้ใช้เป็นคนเพิ่มเอง; implementation จะไม่ commit secret
+- Local dev ต้องการ token secret + (ถ้าไม่มี Upstash) dev in-memory limiter; Workflow ใช้ Local World เขียน `.workflow-data/` (gitignored)
 
-- History ต้องแสดงรูปอาหารทุกใบของมื้อเป็น carousel แบบลูกศร `<>`; ยกเลิกสมมติฐานเดิมที่ไม่เก็บรูปใบที่ 2 ขึ้นไปลง IndexedDB
+### Vercel Dashboard (ทำเมื่อพร้อม deploy; ต้องสั่งแยก)
+1. เปิด **Fluid Compute** (Hobby function สูงสุด 300s)
+2. เปิด **System Environment Variables** เพื่อให้มี `VERCEL_DEPLOYMENT_ID` (Workflow ต้องใช้; ถ้าขาดจะ fallback เป็น Local World บน read-only prod)
+3. เพิ่ม Upstash Redis ผ่าน Marketplace (free tier) ให้ project แล้วตรวจชื่อ env
+4. ตั้ง `JOB_TOKEN_SECRET`
+5. เพิ่ม WAF Rate Limit 1 rule (Hobby): path starts with `/api/analyze` + POST → 10/10min/IP → 429 (per-region caveat; app-level Upstash เป็นชั้นหลัก)
+6. ถ้าอนาคตเพิ่ม proxy/middleware → exclude `.well-known/workflow/` จาก matcher (ตอนนี้ยังไม่มี proxy)
+7. ตรวจ quota Hobby: Workflows 50k events + 1 GB data written/เดือน, payload เก็บ 1 วันหลังจบ; Upstash 500k commands/เดือน
 
-## สมมติฐานที่ยังเปิดอยู่
+## 10. ลำดับลงมือ (หลังอนุมัติ)
 
-- Text mode: ถ้าจำนวน items จาก AI ไม่ตรงกับจำนวนแถวผู้ใช้ จะ fallback เป็นรายการเดียวจากยอดรวม
-- รายการที่ artId ซ้ำกันนับรวมในจำนวนทั้งหมดตาม spec ล่าสุด (ไม่ยุบจำนวน)
-- Carousel อยู่ใน detail dialog ของ history เท่านั้น; การ์ดมื้อใน history ยังเป็น thumbnail เดิม
-- ปุ่ม `<>` เลื่อนวนจากรูปสุดท้ายไปรูปแรกได้ และแสดงตัวนับ `1/N`; ยังไม่ทำ swipe gesture นอกจากการกดปุ่มและคีย์บอร์ด
+1. เพิ่ม dependency `workflow`, `withWorkflow`, gitignore `.workflow-data/`; ตรวจ build ว่างผ่าน
+2. เขียน security core + tests: `analyzeRequest`, `jobToken`, `rateLimit` (fake Redis), `analysisResult`; รัน `bun test`
+3. เขียน workflow + jobs routes + refactor legacy `/api/analyze` ให้ใช้ shared validator/service/rate limit; ทดสอบ Local World
+4. `storage.ts` v2 + pending store + atomic finalize; `PendingAnalysisProvider` + polling/auto-save/retry/cancel/toast
+5. `PendingAnalysisCard` + CSS ตาม mockup v2; ต่อ Home, History, PhotoHistory; ต่อ Camera submit เข้า provider
+6. ตรวจ `bun test`, `bunx tsc --noEmit`, `bun run lint`, `bun run build`; integration + headless Chrome (360/390/412/430)
+7. อัปเดต README + `.plan` progress พร้อมหลักฐาน; commit checkpoint ตามแบบเดิม (ยังไม่ deploy/APK)
 
+## 11. แผนตรวจ (Verification)
 
-## Progress log การ Approve
-- [2026-12-31] ผู้ใช้ Approve แผนสุดท้ายและสั่ง fanout subagents; เริ่มทำเรื่อง 3–6 ต่อเนื่องจนจบ
-- [2026-12-31] เรื่อง 3–4 เสร็จ: storage เก็บ items และ imageDatas ครบ, Camera ส่งรูปทุกใบ, เพิ่ม MealArtStack + CSS ตาม spec; tsc/lint ผ่าน; commit `a54fe8b`, `559f6dc`
-- [2026-12-31] เรื่อง 5 เสร็จ: CalorieResult และ home recent ใช้ stack + breakdown, PhotoHistory ใช้ stack การ์ดและ breakdown ใน detail, เพิ่ม carousel รูปทุกใบพร้อมปุ่ม `<>`, ตัวนับ `1/N`, wrap-around, คีย์บอร์ด และ reset รูปแรกเมื่อเปิดมื้อใหม่; มื้อเก่าไม่มี items แสดงแบบเดิม; tsc/lint/build ผ่าน
-- [2026-12-31] เรื่อง 6 ตรวจ browser ด้วย Chrome headless: home/history stack 1/2/4 รายการและมื้อเก่าถูกต้อง, carousel 2 รูปและ 8 รูปเลื่อนครบ/วนกลับ/เปิดมื้อใหม่เริ่ม 1/N, รูปเดียวไม่มีปุ่มลูกศร, text ไม่มีรูปใช้ SVG เดิม, breakdown 4 รายการใน detail ครบ, result ขยาย/ยุบรายการได้, Hold เปิด fan 4 รายการแล้วปล่อยยุบ, โหลดรูปจริง 2 รูปและ 8 รูปแล้ว IndexedDB เก็บ `imageDatas` ครบและ `imageData === imageDatas[0]`; viewport 360/390/412/430 ไม่มี horizontal overflow และไม่มี console error
+### Security/API (unit + integration)
+- unknown key ชั้นบน/ใน item, mode ผิด, images ว่าง/เกิน 8, data URL ไม่ใช่ jpeg/png/webp, MIME ไม่ตรง magic bytes, `http(s)://`/SVG/HTML, เกิน byte/limit → 400/413 ไม่มี Gemini call
+- token: tamper payload/signature, หมดอายุ, ใช้กับ runId อื่น, ไม่มี header → 401/404 generic; token ถูกต้องถึงได้ผล/ลบ
+- GET ขณะ running ไม่ hang; completed คืน result ผ่าน parser; failed คืน generic message ไม่มี raw provider error
+- rate limit: เกินต่อ IP/token, งบวัน/เดือน, งบ byte → 429/503 + `Retry-After`; fail closed เมื่อ env หาย; kill switch หยุด POST แต่ GET/DELETE งานเดิมได้
+- legacy `/api/analyze` ยังทำงานกับ payload เก่าและถูก rate limit เดียวกัน; ไม่มี regression กับการวิเคราะห์เดิม
+
+### Background behavior
+- เริ่มงาน 1 รูป / 8 รูป / label / text → ปิดแท็บระหว่างงาน → รอจบ → เปิดใหม่ → pending card แสดงระหว่างรอ → auto-save ครั้งเดียว → pending หาย → Home/History/สรุปอัปเดต
+- งานเสร็จก่อนปิดแท็บ เปิดใหม่แล้วได้ผลทันที; งานล้มเหลว/หมดอายุ → ปุ่ม retry/cancel ทำงาน; draft `submitting` ค้าง → เป็น failed ไม่ auto-resubmit
+- 2 แท็บเปิดพร้อมกัน → finalize สำเร็จครั้งเดียว (meals เพิ่ม 1, draft ถูกลบ)
+- legacy meals เดิม + DB v1→v2 migration ไม่หาย; text mode ไม่มีรูปใช้ SVG เดิม; food/label เก็บ `imageDatas` ครบ
+
+### UI
+- Home/History pending cards ตรง mockup v2: กรอบเดียวกับการ์ดอื่น, title `กำลังคำนวณ...`, status `ทำงานอยู่เบื้องหลัง`, Job ID ซ่อนค่าเริ่มต้น
+- hover/focus-visible แสดง popover; hold 450ms เปิดค้าง, ขยับ >8px ยกเลิก, ปล่อยนิ้วค้าง, แตะนอก/Esc ปิด; click/copy → `คัดลอกแล้ว` ~2s แล้วกลับ; keyboard Enter/Space ใช้ได้
+- animation วนลื่นไม่ค้างมุมจอ; reduced-motion เป็นภาพนิ่ง
+- pending ไม่ถูกนับในยอด kcal/มาโคร/จำนวนมื้อ/ผลลัพธ์; Home รวมแถวไม่เกิน 3; History แสดง pending ได้แม้ไม่มีมื้อที่บันทึก
+- Capture ไม่เปลี่ยนหน้าตา; result card/detail/carousel เดิมไม่ regression
+- viewport 360/390/412/430: ไม่มี horizontal overflow, ไม่มี console error, popover ไม่ล้นการ์ด/จอ
+
+## 12. ความเสี่ยง / rollback
+
+- **Workflow deploy ต้องมี Fluid Compute + System Env Vars**: ถ้าขาดจะรัน Local World บน read-only ไม่ได้ → ทำ checklist ก่อน deploy; jobs route ตรวจ config และตอบ 503 แทน crash
+- **Rollback UI**: สลับ Camera กลับไปเรียก legacy `/api/analyze` + `saveMeal` ได้ทันทีโดยไม่ต้องลบ workflow; คง jobs routes + workflow ไว้อย่างน้อย 1 วันหลังปิดรับงานใหม่เพื่อให้ run/pending clients เดิมจบ (payload retention 1 วัน)
+- **Kill switch**: `BACKGROUND_ANALYSIS_ENABLED=false` หยุดสร้างงานใหม่แต่ยังให้ GET/DELETE ทำงาน; legacy route ยังใช้ rate limit/งบเหมือนเดิม
+- **Upstash ล่ม/ตั้งค่าไม่ครบ**: fail closed (503) ไม่ยอมให้ใช้ Gemini แบบไม่มีเพดาน; ผู้ใช้เห็นข้อความไทย generic
+- **Token secret เปลี่ยน**: token เดิมทั้งหมดกลายเป็น expired → draft แสดง retry ได้
+- **Hobby quota**: งบรายวัน/เดือน + ตัวเลข payload cap ช่วยกัน; ตรวจ Usage ใน Vercel เป็นระยะ; ถ้าใกล้ 1 GB ลด `ANALYZE_DAILY_BYTES`/`ANALYZE_MONTHLY_BYTES`
+- **IndexedDB เพิ่มพื้นที่**: draft เก็บ base64 รูปได้สูงสุด 8 รูปเหมือน meal; ลบ draft ทันทีหลัง finalize/cancel; จำกัด 3 งาน
+- **Browser background tab**: timer ถูก throttle → resume poll ทันทีเมื่อกลับมา visible/online; ไม่มีการันตี polling ขณะปิดแท็บ (server run ทำงานต่อเอง)
+- **Clipboard บน Android WebView**: ใช้ Clipboard API + fallback `execCommand`; มีข้อความ error ถ้าคัดลอกไม่ได้
+- **Hold gesture ชนกับการเลื่อนหน้า**: เริ่มจับเวลาบนการ์ดเท่านั้น, ยกเลิกที่ >8px, `touch-action: pan-y`; ปุ่ม reveal เป็นทางสำรอง
+- **ไม่มี Push ตอนปิดแอป**: ผลรอใน server 1 วัน (ตาม Hobby retention); เกินนั้นต้อง retry จาก draft ในเครื่อง
+
+## 13. เกณฑ์สำเร็จรวม
+
+- ปิดแท็บระหว่างวิเคราะห์แล้วกลับมา ผลถูกบันทึกอัตโนมัติครั้งเดียวพร้อมรูป/items ครบ
+- Security tests ผ่านทั้งหมด: ไม่สามารถสั่งงานอื่นนอกจากวิเคราะห์, ไม่มี SSRF หรือ field แปลกปลอม, token ตรวจถูกต้อง, error ไม่หลุดข้อมูล provider
+- Rate limit/งบ/kill switch ทำงานตามตารางและ fail closed
+- UI ตรง mockup v2 และ interaction ครบ; animation ลื่นไม่ค้าง; reduced motion ผ่าน
+- tsc/lint/build/test ผ่าน; ไม่มี horizontal overflow/console error ที่ 360–430px
+- README/.plan อัปเดต; ไม่มี secret/ไฟล์ mockup ถูก commit; ไม่ได้ deploy/rebuild APK
+
+## 14. ค่าเริ่มต้นที่ล็อกไว้ในแผน (แก้ได้ก่อนอนุมัติ)
+
+1. ใช้ **Upstash Redis ผ่าน Vercel Marketplace (free)** เป็น app-level limiter ร่วมกับ WAF 1 rule
+2. Job ID ที่คัดลอกเป็นรหัสอ้างอิง `job_xxxxxxxx` (ไม่ใช่ token); token เต็มเก็บใน IndexedDB เท่านั้น
+3. จำนวน active pending สูงสุด 3 งาน; token อายุ 24 ชม.
+4. ค่า quota: WAF 10/10min/IP, POST 6/5min/IP, global 40/วัน + 600/เดือน, byte 10MB/วัน + 250MB/เดือน, GET 90/min/token + 180/min/IP, DELETE 20/5min/token, auth fail 60/min/IP
+5. การ์ด failed/expired มีปุ่ม retry/cancel; History pending มีปุ่มยกเลิกแบบ `.meal-del`; Home pending ไม่มีปุ่มยกเลิก
+6. คง legacy `/api/analyze` ไว้และ hardening ด้วย validator/rate limit ชุดเดียวกัน
+7. มี kill switch `BACKGROUND_ANALYSIS_ENABLED`; production fail closed ถ้า secret/Upstash ไม่ครบ
+
+## 15. Progress log (implementation)
+
+- [2026-12-31] ผู้ใช้อนุมัติ Full Plan และสั่งให้ใช้ boss-loop + git-checkpoint + fanout subagents; เริ่ม Wave 1 (dependency/config + security core)
