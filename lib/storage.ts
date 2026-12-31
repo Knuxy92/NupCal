@@ -7,7 +7,7 @@
  * - CRUD operations ครบ
  */
 
-import { STORAGE_CONFIG } from "@/lib/config";
+import { STORAGE_CONFIG, type MealItem } from "@/lib/config";
 
 const DB_NAME = "nupcal-db";
 const DB_VERSION = 1;
@@ -16,7 +16,8 @@ const STORE_NAME = "meals";
 // โครงสร้างข้อมูลมื้ออาหาร
 export interface Meal {
   id: string;
-  imageData: string; // base64 ของรูปที่บีบอัดแล้ว
+  imageData: string; // base64 ของรูปที่บีบอัดแล้ว (รูปแรก)
+  imageDatas?: string[]; // base64 ของทุกรูปตามลำดับ (index 0 = รูปแรก)
   createdAt: number; // timestamp
   calories?: number; // แคลอรี่
   type?: "meal" | "snack"; // ประเภทอาหาร (มื้อหลัก/ขนม)
@@ -25,6 +26,7 @@ export interface Meal {
   fat?: number; // ไขมัน (กรัม)
   description?: string; // ชื่อ/คำอธิบายอาหาร
   artId?: string; // id ของภาพวาด SVG จาก lib/art
+  items?: MealItem[]; // รายการอาหารที่วิเคราะห์ได้
 }
 
 /** เปิด IndexedDB connection */
@@ -57,6 +59,8 @@ export async function saveMeal(
     carbs?: number;
     fat?: number;
     artId?: string;
+    items?: MealItem[];
+    imageDatas?: string[];
   }
 ): Promise<Meal> {
   const db = await openDB();

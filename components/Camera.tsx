@@ -459,6 +459,7 @@ export default function CameraComponent({ initialMode = "food", onCapture }: Cam
     try {
       let finalData: AIAnalysisResult;
       let finalBase64 = "";
+      let finalImages: string[] | undefined;
 
       if (mode === "food" || mode === "label") {
         const current = photosRef.current;
@@ -480,6 +481,7 @@ export default function CameraComponent({ initialMode = "food", onCapture }: Cam
           throw new Error("รูปภาพรวมกันมีขนาดใหญ่เกินไป ลองลดจำนวนรูปหรือเลือกรูปที่เล็กลง");
         }
         finalBase64 = images[0];
+        finalImages = images;
         if (mode === "food") {
           setLoadingText(
             many ? `กำลังให้ AI วิเคราะห์ ${current.length} รูป...` : "กำลังให้ AI วิเคราะห์..."
@@ -520,7 +522,11 @@ export default function CameraComponent({ initialMode = "food", onCapture }: Cam
       }
 
       setLoadingText("กำลังบันทึกข้อมูล...");
-      const saved = await saveMeal(finalBase64, { ...finalData, type: mealType });
+      const saved = await saveMeal(finalBase64, {
+        ...finalData,
+        type: mealType,
+        ...(finalImages ? { imageDatas: finalImages } : {}),
+      });
 
       resetCapture();
       const freshItem: MenuDraft = { id: INITIAL_MENU_ID, name: "", amount: "" };
