@@ -2,8 +2,8 @@
 
 > เริ่ม 2026-12-31
 > Baseline: main @ `3815342 feat(ai): use gemini-helium with gemini-3.8-flash fallback`
-> สถานะรวม: เรื่อง 1 เสร็จแล้ว (รอผู้ใช้สั่งเรื่อง 2)
-> วิธีทำงาน: ทำทีละเรื่องตามลำดับ จบเรื่อง 1 แล้วหยุดรายงานรอผู้ใช้สั่งเรื่อง 2
+> สถานะรวม: เรื่อง 1–2 เสร็จแล้ว (รอผู้ใช้สั่งเรื่อง 3)
+> วิธีทำงาน: ทำทีละเรื่องตามลำดับ จบแต่ละเรื่องแล้วหยุดรายงานรอผู้ใช้สั่งเรื่องถัดไป
 > ไฟล์นี้ผู้ใช้เลือกให้ commit เข้า repo
 
 ## แหล่งอ้างอิงหน้าตา (source of truth)
@@ -138,7 +138,7 @@ Check
 - [2026-12-31] เริ่มเรื่อง 1: เขียนแผนและเพิ่ม type ใน `lib/config.ts`
 - [2026-12-31] เรื่อง 1 เสร็จ: เพิ่ม `MealItem` และ `AIAnalysisResult.items?`; `bunx tsc --noEmit` ผ่าน, `bun run lint` ผ่าน (0 errors, 19 warnings เดิม)
 
-### เรื่อง 2: AI schema, prompt และ normalize
+### เรื่อง 2: AI schema, prompt และ normalize — [เสร็จแล้ว]
 
 งาน
 - เพิ่ม schema `items` แบบ array (max 12) ใน structured output ของ `lib/gemini.ts` โดยแต่ละรายการมี name, amount, calories, protein, carbs, fat, artId
@@ -152,7 +152,7 @@ Check
   - ประกอบ `description` จากชื่อ items ด้วย `" + "`
   - top-level `artId` ใช้ของรายการหลัก/รายการแรก
   - ถ้า items ว่างหรือไม่มี ให้ fallback เป็นรายการเดียวจากยอดรวมเดิม
-  - text mode ถ้าจำนวน items ที่ AI คืนไม่ตรงกับจำนวนแถว 입력 ให้ fallback เป็นรายการเดียวจากยอดรวมเพื่อไม่ให้ breakdown ขาดรายการ
+  - text mode ถ้าจำนวน items ที่ AI คืนไม่ตรงกับจำนวนแถวที่ผู้ใช้กรอก ให้ fallback เป็นรายการเดียวจากยอดรวมเพื่อไม่ให้ breakdown ขาดรายการ
 - `lib/aiClient.ts` ตรวจ `items` เพิ่ม (ถ้า response เก่าไม่มี items ให้ใช้ต่อได้)
 - `app/api/analyze/route.ts` ไม่เปลี่ยน request; ตรวจว่า response ที่คืนมี items
 - อัปเดต README ส่วนที่เกี่ยวกับ response ถ้าจำเป็น
@@ -162,6 +162,10 @@ Check
 - เรียก `analyzeText` ด้วย 2 เมนู ได้ 2 items และยอดรวมเท่ากับผลบวก
 - เรียกด้วยรูป 2 รูป/2 ผลิตภัณฑ์ ได้ items แยกกัน
 - `bunx tsc --noEmit`, `bun run lint` ผ่าน
+
+#### Progress log
+- [2026-12-31] เรื่อง 2 เสร็จ: เพิ่ม schema `items` และ prompt แยกทุกรายการใน `lib/gemini.ts`; normalize ฝั่งเซิร์ฟเวอร์ (trim, clamp, max 12, recompute totals, description `" + "`, artId fallback/force label, text mismatch fallback); ตรวจ `items` ใน `lib/aiClient.ts`; `app/api/analyze/route.ts` และ README ไม่เปลี่ยน
+- [2026-12-31] หลักฐาน: normalize script ผ่านครบ (2 items, missing items, >12, negative, label force, invalid artId); live `analyzeText` 2 เมนูได้ 2 items รวม 690 kcal ผลบวกตรง; `bunx tsc --noEmit` ผ่าน, `bun run lint` ผ่าน (0 errors, 19 warnings เดิม)
 
 ### เรื่อง 3: Storage
 
