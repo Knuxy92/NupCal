@@ -3,10 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Clock, Trash2, UtensilsCrossed, X } from "lucide-react";
-import { Meal, deleteMeal, restoreMeal } from "@/lib/storage";
+import { Meal, PendingAnalysis, deleteMeal, restoreMeal } from "@/lib/storage";
 import { ROUTES } from "@/lib/routes";
 import { MealArt } from "@/components/MealArt";
 import { MealArtStack } from "@/components/MealArtStack";
+import { PendingAnalysisCard } from "@/components/PendingAnalysisCard";
 import { getArtBackground, resolveMealArtId } from "@/lib/art";
 import { DIALOG_CLOSE_MS, prefersReducedMotion } from "@/lib/motion";
 import {
@@ -22,8 +23,11 @@ import {
 
 interface PhotoHistoryProps {
   meals: Meal[];
+  pendingDrafts?: PendingAnalysis[];
   isLoaded: boolean;
   onUpdate: () => void | Promise<void>;
+  onRetryDraft?: (id: string) => void | Promise<void>;
+  onCancelDraft?: (id: string) => void | Promise<void>;
   viewKey?: string;
   initialMealId?: string | null;
 }
@@ -41,7 +45,7 @@ const GROUPS: { key: DayGroup; label: string }[] = [
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-function formatRangeDate(items: Meal[]): string {
+function formatRangeDate(items: { createdAt: number }[]): string {
   const dates = items.map((m) => m.createdAt).sort((a, b) => a - b);
   const first = new Date(dates[0]);
   const last = new Date(dates[dates.length - 1]);
@@ -55,7 +59,7 @@ function formatRangeDate(items: Meal[]): string {
   return `${a.day} ${a.month} – ${b.day} ${b.month} · ${b.year}`;
 }
 
-function formatGroupDate(group: DayGroup, items: Meal[]): string {
+function formatGroupDate(group: DayGroup, items: { createdAt: number }[]): string {
   if (group === "today") return formatThaiDateChip(new Date());
   if (group === "yesterday") return formatThaiDateChip(new Date(Date.now() - DAY_MS));
   return formatRangeDate(items);
@@ -63,8 +67,11 @@ function formatGroupDate(group: DayGroup, items: Meal[]): string {
 
 export default function PhotoHistory({
   meals,
+  pendingDrafts = [],
   isLoaded,
   onUpdate,
+  onRetryDraft,
+  onCancelDraft,
   viewKey,
   initialMealId,
 }: PhotoHistoryProps) {
@@ -214,7 +221,7 @@ export default function PhotoHistory({
         ))}
       </div>
     );
-  } else if (meals.length === 0) {
+  } else if (meals.length === 0 && pendingDrafts.length === 0) {
     content = (
       <section className="empty-state" id="emptyState">
         <div className="empty-icon" aria-hidden="true">
@@ -232,7 +239,10 @@ export default function PhotoHistory({
       <div className="history-list" key={viewKey}>
         {GROUPS.map(({ key, label }) => {
           const items = meals.filter((meal) => dayGroupOf(meal.createdAt) === key);
-          if (items.length === 0) return null;
+          const groupPending = pendingDrafts.filter(
+            (draft) => dayGroupOf(draft.createdAt) === key
+          );
+          if (items.length === 0 && groupPending.length === 0) return null;
 
           return (
             <section
@@ -245,10 +255,21 @@ export default function PhotoHistory({
                 <h2 className="group-title" id={`group-${key}`}>
                   {label}
                 </h2>
-                <p className="group-date">{formatGroupDate(key, items)}</p>
+                <p className="group-date">
+                  {formatGroupDate(key, [...items, ...groupPending])}
+                </p>
               </div>
 
               <div className="meal-grid">
+                {groupPending.map((draft) => (
+                  <PendingAnalysisCard
+                    key={draft.id}
+                    draft={draft}
+                    variant="history"
+                    onRetry={onRetryDraft}
+                    onCancel={onCancelDraft}
+                  />
+                ))}
                 {items.map((meal) => {
                   const artId = resolveMealArtId({
                     artId: meal.artId,

@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { Camera, ScanLine, Type, X, ArrowUpRight, ArrowRight } from "lucide-react";
 import { MealArt } from "@/components/MealArt";
 import { MealArtStack } from "@/components/MealArtStack";
+import { PendingAnalysisCard } from "@/components/PendingAnalysisCard";
+import { usePendingAnalyses } from "@/components/PendingAnalysisProvider";
 import { getMeals, getTodayMeals, cleanupExpired, Meal } from "@/lib/storage";
 import { ROUTES } from "@/lib/routes";
 import { getArtBackground, resolveMealArtId } from "@/lib/art";
@@ -64,6 +66,13 @@ function useCountUp(target: number, active: boolean, duration = 900) {
 }
 
 export default function DashboardPage() {
+  const {
+    drafts,
+    isLoaded: pendingLoaded,
+    mealsVersion,
+    retryDraft,
+    cancelDraft,
+  } = usePendingAnalyses();
   const [todayMeals, setTodayMeals] = useState<Meal[]>([]);
   const [recentMeals, setRecentMeals] = useState<Meal[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
@@ -83,11 +92,12 @@ export default function DashboardPage() {
 
     async function loadData() {
       try {
-        await cleanupExpired();
+        if (mealsVersion === 0) await cleanupExpired();
         const [today, all] = await Promise.all([getTodayMeals(), getMeals()]);
         if (cancelled) return;
         setTodayMeals(today);
         setRecentMeals(all.slice(0, 3));
+        setLoadError("");
       } catch (error) {
         console.error("โหลดข้อมูลมื้ออาหารไม่สำเร็จ:", error);
         if (!cancelled) setLoadError("โหลดข้อมูลจากเครื่องไม่สำเร็จ ลองรีเฟรชอีกครั้ง");
@@ -100,7 +110,7 @@ export default function DashboardPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [mealsVersion]);
 
   const todaySummary = {
     calories: todayMeals.reduce((sum, m) => sum + (m.calories || 0), 0),
@@ -281,7 +291,7 @@ export default function DashboardPage() {
               </Link>
             </div>
 
-            {!isLoaded ? (
+            {!isLoaded || !pendingLoaded ? (
               <div className="recent-list" aria-busy="true" aria-label="กำลังโหลดมื้อล่าสุด">
                 <div className="recent-item">
                   <div className="skeleton-line" style={{ width: "100%" }} />
@@ -294,13 +304,23 @@ export default function DashboardPage() {
               <div className="empty-recent" role="alert">
                 {loadError}
               </div>
-            ) : recentMeals.length === 0 ? (
+            ) : drafts.length === 0 && recentMeals.length === 0 ? (
               <div className="empty-recent">
                 ยังไม่มีมื้ออาหาร เริ่มบันทึกมื้อแรกได้เลย
               </div>
             ) : (
               <ul className="recent-list" id="recent-list">
-                {recentMeals.map((meal) => {
+                {drafts.map((draft) => (
+                  <li className="recent-entry" key={draft.id}>
+                    <PendingAnalysisCard
+                      draft={draft}
+                      variant="home"
+                      onRetry={retryDraft}
+                      onCancel={cancelDraft}
+                    />
+                  </li>
+                ))}
+                {recentMeals.slice(0, Math.max(0, 3 - drafts.length)).map((meal) => {
                   const artId = resolveMealArtId({
                     artId: meal.artId,
                     description: meal.description,

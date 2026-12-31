@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Clock } from "lucide-react";
 import PhotoHistory from "@/components/PhotoHistory";
+import { usePendingAnalyses } from "@/components/PendingAnalysisProvider";
 import { getMeals, cleanupExpired, Meal } from "@/lib/storage";
 import { ROUTES } from "@/lib/routes";
 import { STORAGE_CONFIG } from "@/lib/config";
@@ -14,6 +15,7 @@ type DateFilter = "all" | "today" | "week";
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export default function HistoryPage() {
+  const { drafts, mealsVersion, retryDraft, cancelDraft } = usePendingAnalyses();
   const [meals, setMeals] = useState<Meal[]>([]);
   const [filter, setFilter] = useState<DateFilter>("all");
   const [isLoaded, setIsLoaded] = useState(false);
@@ -54,6 +56,23 @@ export default function HistoryPage() {
     }
   }, []);
 
+  useEffect(() => {
+    if (mealsVersion === 0) return;
+    let cancelled = false;
+
+    getMeals()
+      .then((allMeals) => {
+        if (!cancelled) setMeals(allMeals);
+      })
+      .catch((error) => {
+        console.error("อัปเดตประวัติไม่สำเร็จ:", error);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [mealsVersion]);
+
   const now = new Date();
   const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
   const weekCutoff = now.getTime() - STORAGE_CONFIG.expiryDays * DAY_MS;
@@ -65,6 +84,12 @@ export default function HistoryPage() {
     if (filter === "all") return true;
     if (filter === "today") return meal.createdAt >= todayStart;
     return meal.createdAt >= weekCutoff;
+  });
+
+  const filteredDrafts = drafts.filter((draft) => {
+    if (filter === "all") return true;
+    if (filter === "today") return draft.createdAt >= todayStart;
+    return draft.createdAt >= weekCutoff;
   });
 
   const summaryCalories = filteredMeals.reduce((sum, meal) => sum + (meal.calories || 0), 0);
@@ -166,8 +191,11 @@ export default function HistoryPage() {
           ) : (
             <PhotoHistory
               meals={filteredMeals}
+              pendingDrafts={filteredDrafts}
               isLoaded={isLoaded}
               onUpdate={reloadMeals}
+              onRetryDraft={retryDraft}
+              onCancelDraft={cancelDraft}
               viewKey={filter}
               initialMealId={initialMealId}
             />

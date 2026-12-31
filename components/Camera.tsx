@@ -19,11 +19,14 @@ import {
   X,
 } from "lucide-react";
 import { compressImage, blobToBase64 } from "@/lib/imageUtils";
-import { getMeals, saveMeal, Meal } from "@/lib/storage";
+import { getMeals, Meal } from "@/lib/storage";
 import { ART_CATALOG, type ArtCategory } from "@/lib/art";
-import type { AIAnalysisResult } from "@/lib/config";
-import { requestAnalysis } from "@/lib/aiClient";
+import type { AnalyzeJobRequest } from "@/lib/analyzeRequest";
 import { MealArt } from "@/components/MealArt";
+import {
+  PendingAnalysisSubmitError,
+  usePendingAnalyses,
+} from "@/components/PendingAnalysisProvider";
 
 export type InputMode = "food" | "label" | "text";
 
@@ -173,6 +176,15 @@ function mergeQuickFoods(recent: string[]): string[] {
 }
 
 export default function CameraComponent({ initialMode = "food", onCapture }: CameraProps) {
+  const { submitAnalysis, dismissDraft } = usePendingAnalyses();
+  const isMountedRef = useRef(true);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
   const [mode, setMode] = useState<InputMode>(initialMode);
   const [mealType, setMealType] = useState<"meal" | "snack">("meal");
 
@@ -457,9 +469,7 @@ export default function CameraComponent({ initialMode = "food", onCapture }: Cam
     setLoadingText("กำลังประมวลผล...");
 
     try {
-      let finalData: AIAnalysisResult;
-      let finalBase64 = "";
-      let finalImages: string[] | undefined;
+      let request: AnalyzeJobRequest;
 
       if (mode === "food" || mode === "label") {
         const current = photosRef.current;
@@ -480,22 +490,20 @@ export default function CameraComponent({ initialMode = "food", onCapture }: Cam
         if (totalLength > MAX_TOTAL_BASE64_LENGTH) {
           throw new Error("รูปภาพรวมกันมีขนาดใหญ่เกินไป ลองลดจำนวนรูปหรือเลือกรูปที่เล็กลง");
         }
-        finalBase64 = images[0];
-        finalImages = images;
         if (mode === "food") {
           setLoadingText("กำลังให้ AI วิเคราะห์...");
-          finalData = await requestAnalysis({
+          request = {
             mode: "food",
             images,
             description: userDescription,
-          });
+          };
         } else {
           setLoadingText("กำลังอ่านฉลากโภชนาการ...");
-          finalData = await requestAnalysis({
+          request = {
             mode: "label",
             images,
             description: userDescription,
-          });
+          };
         }
       } else {
         const items = menuItems
@@ -510,19 +518,15 @@ export default function CameraComponent({ initialMode = "food", onCapture }: Cam
             ? `กำลังให้ AI คำนวณ ${items.length} เมนู...`
             : "กำลังให้ AI คำนวณแคลอรี่..."
         );
-        finalData = await requestAnalysis({
+        request = {
           mode: "text",
           items,
           details: textDesc.trim(),
-        });
+        };
       }
 
-      setLoadingText("กำลังบันทึกข้อมูล...");
-      const saved = await saveMeal(finalBase64, {
-        ...finalData,
-        type: mealType,
-        ...(finalImages ? { imageDatas: finalImages } : {}),
-      });
+      const saved = await submitAnalysis(request, mealType);
+      if (!isMountedRef.current) return;
 
       resetCapture();
       const freshItem: MenuDraft = { id: INITIAL_MENU_ID, name: "", amount: "" };
@@ -537,12 +541,27 @@ export default function CameraComponent({ initialMode = "food", onCapture }: Cam
       setMealType("meal");
       onCapture?.(saved);
     } catch (error) {
+      if (error instanceof PendingAnalysisSubmitError) {
+        if (error.dismissDraft && isMountedRef.current) {
+          try {
+            await dismissDraft(error.draftId);
+          } catch (dismissError) {
+            console.error("ล้างรายการวิเคราะห์ไม่สำเร็จ:", dismissError);
+          }
+        }
+        if (isMountedRef.current) {
+          setErrorMessage(error.message || "เกิดข้อผิดพลาดในการวิเคราะห์ แนะนำให้ลองใหม่ครับ");
+        }
+        return;
+      }
       console.error("บันทึกมื้ออาหารไม่สำเร็จ:", error);
-      setErrorMessage(
-        error instanceof Error ? error.message : "เกิดข้อผิดพลาดในการวิเคราะห์ แนะนำให้ลองใหม่ครับ"
-      );
+      if (isMountedRef.current) {
+        setErrorMessage(
+          error instanceof Error ? error.message : "เกิดข้อผิดพลาดในการวิเคราะห์ แนะนำให้ลองใหม่ครับ"
+        );
+      }
     } finally {
-      setIsLoading(false);
+      if (isMountedRef.current) setIsLoading(false);
     }
   };
 

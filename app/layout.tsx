@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, IBM_Plex_Sans_Thai } from "next/font/google";
 import BottomNav from "@/components/BottomNav";
+import { PendingAnalysisProvider } from "@/components/PendingAnalysisProvider";
 import InputMode from "@/components/InputMode";
 import "./globals.css";
 
@@ -56,9 +57,11 @@ export default function RootLayout({
   return (
     <html lang="th" className={`${displayFont.variable} ${bodyFont.variable}`}>
       <body className="antialiased">
-        <InputMode />
-        {children}
-        <BottomNav />
+        <PendingAnalysisProvider>
+          <InputMode />
+          {children}
+          <BottomNav />
+        </PendingAnalysisProvider>
       </body>
     </html>
   );
