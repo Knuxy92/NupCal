@@ -38,7 +38,8 @@ bun install
 
 ```env
 GEMINI_API_KEY=<YOUR_GEMINI_API_KEY>
-GEMINI_MODEL=gemini-3.1-flash-lite
+GEMINI_MODEL=gemini-helium
+GEMINI_FALLBACK_MODEL=gemini-3.8-flash
 ```
 
 ## วิธีใช้งาน
@@ -75,7 +76,8 @@ API รับ `mode` เป็น `food`, `label` หรือ `text` รูป�
 ## ตั้งค่า
 
 - `GEMINI_API_KEY` ต้องตั้งเสมอ เป็นคีย์ API ฝั่งเซิร์ฟเวอร์สำหรับ Gemini
-- `GEMINI_MODEL` ชื่อโมเดล Gemini ค่าเริ่มต้นคือ `gemini-3.1-flash-lite`
+- `GEMINI_MODEL` ชื่อโมเดลหลัก ค่าเริ่มต้นคือ `gemini-helium`
+- `GEMINI_FALLBACK_MODEL` ชื่อโมเดลสำรองเมื่อโมเดลหลักเรียกไม่สำเร็จ ค่าเริ่มต้นคือ `gemini-3.8-flash`
 - `GEMINI_THINKING_BUDGET` จำกัด thinking budget ของโมเดล ไม่บังคับต้องตั้ง
 - `NEXT_PUBLIC_APP_NAME` ชื่อแอป ค่าเริ่มต้นคือ `NupCal`
 - `NEXT_PUBLIC_IMAGE_MAX_SIZE_MB` ขนาดรูปสูงสุดหลังบีบอัด หน่วยเป็น MB ค่าเริ่มต้นคือ `0.5`

@@ -15,7 +15,8 @@ function readThinkingBudget(): number {
   return Number.isFinite(parsed) ? parsed : 0;
 }
 
-const AI_MODEL = process.env.GEMINI_MODEL || "gemini-3.1-flash-lite";
+const AI_MODEL = process.env.GEMINI_MODEL || "gemini-helium";
+const AI_FALLBACK_MODEL = process.env.GEMINI_FALLBACK_MODEL || "gemini-3.8-flash";
 const AI_KEY = process.env.GEMINI_API_KEY || process.env.NEXT_PUBLIC_AI_API_KEY || "";
 const AI_THINKING_BUDGET = readThinkingBudget();
 
@@ -78,12 +79,24 @@ function extractImage(dataUrl: string): { data: string; mimeType: string } {
 
 type InlineImage = { data: string; mimeType: string };
 
+function geminiErrorMessage(safeMessage: string): string {
+  if (/429|RESOURCE_EXHAUSTED|quota|rate limit/i.test(safeMessage)) {
+    return "เรียก Gemini ถี่เกินไป (rate limit) กรุณารอสักครู่แล้วลองอีกครั้ง";
+  }
+  if (/401|403|API_KEY_INVALID|PERMISSION_DENIED|invalid api key/i.test(safeMessage)) {
+    return "API Key ของ Gemini ไม่ถูกต้องหรือไม่มีสิทธิ์ใช้งาน";
+  }
+  if (/404|NOT_FOUND/i.test(safeMessage)) {
+    return "ไม่พบโมเดลที่ตั้งค่าไว้ ตรวจสอบ GEMINI_MODEL";
+  }
+  return "เกิดข้อผิดพลาดในการวิเคราะห์ กรุณาลองใหม่อีกครั้ง";
+}
+
 async function callGeminiAPI(
   systemPrompt: string,
   userText: string,
   images: InlineImage[] = []
 ): Promise<AIAnalysisResult> {
-  const model = AI_MODEL;
   const apiKey = AI_KEY;
   const thinkingBudget = AI_THINKING_BUDGET;
   if (!apiKey) {
@@ -96,41 +109,44 @@ async function callGeminiAPI(
   }
   parts.push({ text: userText });
 
-  try {
-    const ai = new GoogleGenAI({ apiKey });
-    const response = await ai.models.generateContent({
-      model,
-      contents: [{ role: "user", parts }],
-      config: {
-        systemInstruction: systemPrompt,
-        responseMimeType: "application/json",
-        responseJsonSchema,
-        ...(thinkingBudget !== undefined ? { thinkingConfig: { thinkingBudget } } : {}),
-      },
-    });
+  const candidates = Array.from(
+    new Set([AI_MODEL, AI_FALLBACK_MODEL].map((model) => model.trim()).filter(Boolean))
+  );
+  const ai = new GoogleGenAI({ apiKey });
+  let lastSafeMessage = "";
 
-    const resultText = response.text;
-    if (!resultText) {
-      throw new Error("ไม่ได้คำตอบจาก AI");
-    }
+  for (let index = 0; index < candidates.length; index += 1) {
+    const model = candidates[index];
+    try {
+      const response = await ai.models.generateContent({
+        model,
+        contents: [{ role: "user", parts }],
+        config: {
+          systemInstruction: systemPrompt,
+          responseMimeType: "application/json",
+          responseJsonSchema,
+          ...(thinkingBudget !== undefined ? { thinkingConfig: { thinkingBudget } } : {}),
+        },
+      });
 
-    return normalizeResult(JSON.parse(resultText));
-  } catch (error) {
-    const rawMessage = error instanceof Error ? error.message : String(error);
-    const safeMessage = apiKey ? rawMessage.split(apiKey).join("***") : rawMessage;
-    console.error("Gemini API Error:", safeMessage);
+      const resultText = response.text;
+      if (!resultText) {
+        throw new Error("ไม่ได้คำตอบจาก AI");
+      }
 
-    if (/429|RESOURCE_EXHAUSTED|quota|rate limit/i.test(safeMessage)) {
-      throw new Error("เรียก Gemini ถี่เกินไป (rate limit) กรุณารอสักครู่แล้วลองอีกครั้ง");
+      return normalizeResult(JSON.parse(resultText));
+    } catch (error) {
+      const rawMessage = error instanceof Error ? error.message : String(error);
+      const safeMessage = apiKey ? rawMessage.split(apiKey).join("***") : rawMessage;
+      lastSafeMessage = safeMessage;
+      console.error(`Gemini API Error (${model}):`, safeMessage);
+      if (index < candidates.length - 1) {
+        console.warn(`Gemini model ${model} failed, retrying with ${candidates[index + 1]}`);
+      }
     }
-    if (/401|403|API_KEY_INVALID|PERMISSION_DENIED|invalid api key/i.test(safeMessage)) {
-      throw new Error("API Key ของ Gemini ไม่ถูกต้องหรือไม่มีสิทธิ์ใช้งาน");
-    }
-    if (/404|NOT_FOUND/i.test(safeMessage)) {
-      throw new Error("ไม่พบโมเดลที่ตั้งค่าไว้ ตรวจสอบ GEMINI_MODEL");
-    }
-    throw new Error("เกิดข้อผิดพลาดในการวิเคราะห์ กรุณาลองใหม่อีกครั้ง");
   }
+
+  throw new Error(geminiErrorMessage(lastSafeMessage));
 }
 
 /** 1. โหมดถ่ายรูปอาหาร (สูงสุด 8 รูปต่อการวิเคราะห์ 1 ครั้ง) */
