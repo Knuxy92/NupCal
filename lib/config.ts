@@ -29,6 +29,16 @@ export const STORAGE_CONFIG = {
 } as const;
 
 
+export interface MealItem {
+  name: string;
+  amount?: string;
+  calories: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+  artId: string;
+}
+
 export interface AIAnalysisResult {
   description: string;
   calories: number;
@@ -37,4 +47,5 @@ export interface AIAnalysisResult {
   fat: number;
   /** Chosen illustration id from lib/art catalog, or "other" for fallback. */
   artId?: string;
+  items?: MealItem[];
 }
