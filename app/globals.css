@@ -1385,3 +1385,166 @@ button:disabled { cursor: not-allowed; }
   .capture-page .menu-item-remove { transition-duration: 0.01ms !important; }
   .capture-page .food-search-panel { animation: none !important; }
 }
+
+
+/* ---------- Meal art stack ---------- */
+.stack {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  height: var(--stack-h);
+  vertical-align: middle;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+button.stack { cursor: pointer; -webkit-appearance: none; appearance: none; }
+button.stack:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 4px; border-radius: 0.9rem; }
+.stack--sm { --tile: 1.62rem; --stack-w: calc(var(--tile) * 2.15); --stack-h: calc(var(--tile) * 1.42); --radius: 0.5rem; --count-font: 0.58rem; --spark: 0.38rem; }
+.stack--md { --tile: 2.75rem; --stack-w: calc(var(--tile) * 2.15); --stack-h: calc(var(--tile) * 1.42); --radius: 0.86rem; --count-font: 0.94rem; --spark: 0.55rem; }
+.stack--lg { --tile: 3.5rem; --stack-w: calc(var(--tile) * 2.15); --stack-h: calc(var(--tile) * 1.42); --radius: 1.08rem; --count-font: 1.08rem; --spark: 0.68rem; }
+.stack--count { --stack-w: calc(var(--tile) * 2.3); }
+.stack-fan { position: relative; width: var(--stack-w); height: var(--stack-h); flex: none; }
+.stack-tile {
+  position: absolute;
+  left: calc(50% - var(--tile) / 2 + var(--dx, 0px));
+  top: calc(50% - var(--tile) / 2);
+  width: var(--tile);
+  height: var(--tile);
+  border-radius: var(--radius);
+  border: 1.5px solid var(--color-ink);
+  box-shadow: 0 2px 0 rgba(33, 30, 24, 0.14);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  transform-origin: 50% 100%;
+  transform: rotate(var(--r, 0deg));
+}
+.stack .stack-fan .stack-tile > svg {
+  width: 112%;
+  height: 112%;
+  margin: 0;
+  filter: none;
+}
+.stack-tile--left { --dx: calc(var(--tile) * -0.34); --r: -12deg; z-index: 1; }
+.stack-tile--right { --dx: calc(var(--tile) * 0.34); --r: 13deg; z-index: 2; }
+.stack-tile--front { --dx: 0px; --r: 0deg; z-index: 4; }
+.stack--items-2 .stack-tile--left { --dx: calc(var(--tile) * -0.27); --r: -9deg; z-index: 1; }
+.stack--items-2 .stack-tile--right { --dx: calc(var(--tile) * 0.27); --r: 8deg; z-index: 4; }
+.stack-tile--more { --dx: calc(var(--tile) * 0.44); --r: 13deg; z-index: 2; background: #E4EEDB; }
+.stack-more-count {
+  position: absolute;
+  left: calc(50% + 5px);
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-display);
+  font-size: var(--count-font);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: #4A3B30;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.stack-more-count--wide { font-size: calc(var(--count-font) * 0.78); letter-spacing: -0.05em; }
+.stack--sm .stack-more-count { font-size: 0.54rem; }
+.stack--sm .stack-more-count--wide { font-size: 0.42rem; }
+
+.stack-fan-pop {
+  position: fixed;
+  z-index: 60;
+  width: max-content;
+  max-width: calc(100vw - 16px);
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.fan-tray {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--fan-cols, 5), minmax(0, 1fr));
+  gap: 4px;
+  align-items: start;
+  width: min(calc(100vw - 16px), calc(var(--fan-cols, 5) * 4.5rem + 1.25rem));
+  max-width: 420px;
+  padding: 18px 10px 14px;
+  background: var(--color-cream);
+  border: 1.5px solid var(--color-ink);
+  border-radius: 24px;
+  box-shadow: 0 10px 0 rgba(33, 30, 24, 0.12);
+}
+.fan-tray::after {
+  content: "";
+  position: absolute;
+  left: var(--fan-tail-x, 50%);
+  bottom: -9px;
+  width: 16px;
+  height: 16px;
+  background: var(--color-cream);
+  border-right: 1.5px solid var(--color-ink);
+  border-bottom: 1.5px solid var(--color-ink);
+  transform: translateX(-50%) rotate(45deg);
+}
+.stack-fan-pop--below .fan-tray::after {
+  bottom: auto;
+  top: -9px;
+  border-right: 0;
+  border-bottom: 0;
+  border-left: 1.5px solid var(--color-ink);
+  border-top: 1.5px solid var(--color-ink);
+}
+.fan-item { display: flex; flex-direction: column; align-items: center; gap: 5px; text-align: center; min-width: 0; }
+.fan-tile {
+  width: 46px;
+  height: 46px;
+  flex: none;
+  border-radius: 14px;
+  border: 1.5px solid var(--color-ink);
+  box-shadow: 0 2px 0 rgba(33, 30, 24, 0.14);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+.stack-fan-pop .fan-tile > svg { width: 112%; height: 112%; }
+.fan-item:nth-child(1) .fan-tile { transform: translateY(8px) rotate(-7deg); }
+.fan-item:nth-child(2) .fan-tile { transform: translateY(2px) rotate(-3deg); }
+.fan-item:nth-child(3) .fan-tile { transform: translateY(0) rotate(0deg); }
+.fan-item:nth-child(4) .fan-tile { transform: translateY(2px) rotate(3deg); }
+.fan-item:nth-child(5) .fan-tile { transform: translateY(8px) rotate(7deg); }
+.fan-name {
+  max-width: 100%;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.28;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.fan-kcal { font-size: 9.5px; color: var(--color-ink-soft); font-weight: 500; white-space: nowrap; }
+.fan-tile--more { background: #DCD3C2; font-family: var(--font-display); font-size: 16px; font-weight: 800; }
+
+@keyframes stack-fan-in {
+  from { opacity: 0; transform: translateY(6px) scale(0.94); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stack-tile, .fan-tile { transition: transform 180ms cubic-bezier(0.22, 0.8, 0.24, 1); }
+  .stack-fan-pop { animation: stack-fan-in 160ms var(--ease-out); transform-origin: center bottom; }
+  .stack-fan-pop--below { transform-origin: center top; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stack-tile, .fan-tile { transition: none; }
+  .stack-fan-pop { animation: none; }
+}
+@media (max-width: 660px) {
+  .fan-tray { padding-inline: 6px; }
+  .fan-tile { width: 40px; height: 40px; border-radius: 12px; }
+}
