@@ -12,7 +12,7 @@ const HOLD_MS = 350;
 const MOVE_CANCEL_PX = 8;
 const FAN_MAX_ITEMS = 4;
 const VIEWPORT_MARGIN = 8;
-const POPOVER_GAP = 14;
+const POPOVER_GAP = 34;
 const TAIL_INSET = 26;
 
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
