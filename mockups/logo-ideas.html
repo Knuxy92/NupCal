@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F4EDE1">
+<title>NupCal — ไอเดียไอคอนแอป · Bento Pastel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* NupCal · Bento Pastel launcher icon explorations — mockup only */
+:root {
+  --color-canvas: #F4EDE1;
+  --color-cream: #FFFDF7;
+  --color-cream-soft: #D9D0C0;
+  --color-ink: #211E18;
+  --color-ink-raised: #2D281F;
+  --color-ink-soft: #5B5449;
+  --color-butter: #F2D88C;
+  --color-butter-deep: #D9B55B;
+  --color-sky: #B9DAEE;
+  --color-sky-deep: #6F9FBE;
+  --color-peach: #F3C6B1;
+  --color-peach-deep: #D98E6C;
+  --color-mint: #C6E3D1;
+  --color-mint-deep: #4F8A67;
+  --color-line-soft: #E4D9C6;
+  --color-line-strong: #CFC2AA;
+  --color-focus: #211E18;
+  --color-shadow: rgba(33, 30, 24, 0.10);
+  --color-shadow-deep: rgba(33, 30, 24, 0.24);
+  --font-display: "Bricolage Grotesque", "IBM Plex Sans Thai", "Noto Sans Thai", "Leelawadee UI", Tahoma, sans-serif;
+  --font-body: "IBM Plex Sans Thai", "Noto Sans Thai", "Leelawadee UI", Tahoma, sans-serif;
+  --radius-sm: 0.875rem;
+  --radius-md: 1.25rem;
+  --radius-lg: 1.625rem;
+  --radius-xl: 1.75rem;
+  --radius-pill: 999px;
+  --ease-out: cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { overflow-x: clip; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-height: 100dvh;
+  overflow-x: clip;
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--color-ink);
+  background-color: var(--color-canvas);
+  background-image:
+    radial-gradient(58% 38% at 4% 0%, color-mix(in srgb, var(--color-sky) 42%, transparent), transparent 72%),
+    radial-gradient(52% 36% at 100% 8%, color-mix(in srgb, var(--color-peach) 38%, transparent), transparent 72%),
+    radial-gradient(64% 40% at 50% 104%, color-mix(in srgb, var(--color-butter) 36%, transparent), transparent 74%);
+  background-repeat: no-repeat;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+button, a { -webkit-tap-highlight-color: transparent; }
+button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+a { color: inherit; }
+h1, h2, h3, p, ul { margin: 0; }
+ul { padding: 0; list-style: none; }
+svg { display: block; }
+:where(a, button):focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.skip-link {
+  position: fixed; top: .75rem; left: .75rem; z-index: 100;
+  display: inline-flex; align-items: center; min-height: 2.75rem;
+  padding: .65rem 1rem; border-radius: var(--radius-sm);
+  background: var(--color-ink); color: var(--color-cream);
+  font-size: .875rem; font-weight: 600; text-decoration: none;
+  transform: translateY(-200%);
+}
+.skip-link:focus { transform: none; }
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.page { width: min(100% - 2rem, 75rem); margin-inline: auto; padding: 1rem 0 2.5rem; }
+
+/* ---------- Hero ---------- */
+.hero { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); gap: 1.15rem; align-items: end; padding: .45rem 0 1.25rem; }
+.hero-top { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem; margin-bottom: 1.25rem; }
+.wordmark {
+  display: inline-flex; align-items: center; flex: none;
+  font-family: var(--font-display); font-weight: 800; font-size: 1.45rem;
+  line-height: 1; letter-spacing: -.035em; color: var(--color-ink); white-space: nowrap;
+}
+.wordmark .slash {
+  display: inline-grid; place-items: center; width: 1.32em; height: 1.32em;
+  margin-inline: .1em; padding-bottom: .07em; border-radius: 42%;
+  background: var(--color-butter); font-size: .72em; font-weight: 700;
+  line-height: 1; letter-spacing: 0; transform: rotate(-7deg);
+}
+.hero-pill {
+  display: inline-flex; align-items: center; min-height: 2rem; padding: .28rem .72rem;
+  border: 1px solid var(--color-line-strong); border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-cream) 72%, transparent);
+  font-size: .72rem; font-weight: 600; color: var(--color-ink-soft); white-space: nowrap;
+}
+.kicker { margin-bottom: .55rem; font-size: .7rem; font-weight: 700; letter-spacing: .11em; text-transform: uppercase; color: var(--color-ink-soft); }
+h1 {
+  font-family: var(--font-display); font-weight: 800;
+  font-size: clamp(2.35rem, 6.2vw, 4rem); line-height: 1.05; letter-spacing: -.04em;
+  overflow-wrap: anywhere;
+}
+h1 .hl {
+  display: inline-block; margin-top: .12em; padding: 0 .3em .06em;
+  border-radius: .38em; background: var(--color-butter); color: var(--color-ink);
+  box-shadow: .09em .09em 0 var(--color-ink); transform: rotate(-1.6deg);
+}
+.lede { max-width: 34rem; margin-top: .95rem; font-size: .94rem; line-height: 1.7; color: var(--color-ink-soft); }
+.hero-pick {
+  position: relative; display: flex; align-items: center; gap: 1rem;
+  padding: 1rem 1.1rem; border-radius: var(--radius-xl);
+  background: var(--color-ink); color: var(--color-cream);
+  box-shadow: 0 1.25rem 2.2rem -1.4rem rgba(33, 30, 24, .55);
+  overflow: hidden;
+}
+.hero-pick::after {
+  content: ""; position: absolute; right: -2.2rem; top: -2.4rem; width: 7rem; height: 7rem;
+  border-radius: 50%; background: color-mix(in srgb, var(--color-butter) 22%, transparent); pointer-events: none;
+}
+.hero-pick-icon {
+  flex: none; width: clamp(4.6rem, 11vw, 6rem); aspect-ratio: 1; border-radius: 23%; overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(255, 253, 247, .18), 0 .7rem 1.2rem -.5rem rgba(0, 0, 0, .55);
+}
+.hero-pick-icon svg { width: 100%; height: 100%; }
+.hero-pick-copy { position: relative; z-index: 1; min-width: 0; }
+.pick-label { font-size: .68rem; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--color-butter); }
+.pick-title { margin-top: .12rem; font-family: var(--font-display); font-weight: 800; font-size: 1.3rem; letter-spacing: -.02em; line-height: 1.15; }
+.pick-note { margin-top: .3rem; font-size: .78rem; line-height: 1.55; color: color-mix(in srgb, var(--color-cream) 74%, transparent); }
+
+/* ---------- Spec bar + toolbar ---------- */
+.spec-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .6rem;
+  padding: .65rem .8rem; margin-bottom: .95rem;
+  border: 1px solid var(--color-line-soft); border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--color-cream) 78%, transparent);
+}
+.spec-item {
+  display: inline-flex; align-items: center; gap: .42rem;
+  padding: .28rem .55rem; border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-canvas) 72%, var(--color-cream));
+  font-size: .76rem; font-weight: 600; color: var(--color-ink-soft); line-height: 1.35;
+}
+.spec-dot { flex: none; width: .5rem; height: .5rem; border-radius: 50%; background: var(--color-mint-deep); box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-mint) 65%, transparent); }
+.spec-item:nth-child(2) .spec-dot { background: var(--color-butter-deep); box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-butter) 70%, transparent); }
+.spec-item:nth-child(3) .spec-dot { background: var(--color-sky-deep); box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-sky) 70%, transparent); }
+.toolbar { display: flex; align-items: center; justify-content: space-between; gap: .75rem 1rem; flex-wrap: wrap; margin: .2rem 0 .95rem; }
+.section-title { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.35rem, 3.2vw, 1.8rem); line-height: 1.1; letter-spacing: -.03em; }
+.section-note { margin-top: .25rem; font-size: .78rem; color: var(--color-ink-soft); }
+.mask-toggle {
+  display: inline-flex; align-items: center; gap: .25rem; padding: .3rem;
+  border: 1px solid var(--color-line-strong); border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-cream) 84%, transparent);
+  box-shadow: 0 .5rem 1rem -.8rem rgba(33, 30, 24, .45);
+}
+.mask-toggle-label { padding-inline: .55rem .35rem; font-size: .72rem; font-weight: 600; color: var(--color-ink-soft); white-space: nowrap; }
+.mask-btn {
+  min-height: 2.25rem; padding: .35rem .8rem; border: 0; border-radius: var(--radius-pill);
+  background: transparent; color: var(--color-ink-soft);
+  font-size: .78rem; font-weight: 600; white-space: nowrap;
+  transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out);
+}
+.mask-btn:hover { color: var(--color-ink); }
+.mask-btn[aria-pressed="true"] { background: var(--color-ink); color: var(--color-cream); }
+
+/* ---------- Concept cards ---------- */
+.concepts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.concept {
+  display: flex; flex-direction: column; gap: .9rem; min-width: 0;
+  padding: clamp(.9rem, 2.2vw, 1.25rem);
+  border: 1px solid color-mix(in srgb, var(--color-line-strong) 78%, transparent);
+  border-radius: var(--radius-xl);
+  background: var(--color-cream);
+  box-shadow: 0 1.35rem 2.6rem -2rem rgba(33, 30, 24, .35);
+}
+.concept--pick { border-color: var(--color-butter-deep); box-shadow: 0 1.35rem 2.6rem -1.8rem rgba(33, 30, 24, .42), inset 0 0 0 1px var(--color-butter); }
+.concept-head { display: flex; align-items: flex-start; justify-content: space-between; gap: .6rem; }
+.concept-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem .65rem; }
+.concept-no {
+  flex: none; display: inline-grid; place-items: center; width: 2.15rem; height: 2.15rem;
+  border-radius: 50%; background: var(--color-ink); color: var(--color-butter);
+  font-family: var(--font-display); font-weight: 800; font-size: .86rem; letter-spacing: -.02em;
+  line-height: 1;
+}
+.concept h2 { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.3rem, 3vw, 1.55rem); line-height: 1.1; letter-spacing: -.025em; }
+.concept h2 small { margin-left: .35rem; font-family: var(--font-body); font-weight: 600; font-size: .72rem; letter-spacing: 0; color: var(--color-ink-soft); white-space: nowrap; }
+.concept-desc { margin-top: .4rem; padding-left: 2.8rem; font-size: .84rem; line-height: 1.65; color: var(--color-ink-soft); }
+.concept-badge {
+  flex: none; display: inline-flex; align-items: center; min-height: 1.85rem; padding: .2rem .62rem;
+  border: 1px solid var(--color-line-strong); border-radius: var(--radius-pill);
+  background: var(--color-canvas); color: var(--color-ink-soft);
+  font-size: .68rem; font-weight: 700; white-space: nowrap;
+}
+.concept--pick .concept-badge { border-color: var(--color-ink); background: var(--color-butter); color: var(--color-ink); }
+
+.showcase { display: grid; grid-template-columns: minmax(0, 1fr) 5.8rem; gap: .6rem; align-items: stretch; }
+.hero-stage {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .65rem;
+  min-width: 0; min-height: 13.2rem; padding: .9rem .65rem .75rem;
+  border: 1px solid var(--color-line-soft); border-radius: var(--radius-md);
+  background-color: var(--color-canvas);
+  background-image:
+    radial-gradient(circle at 18% 14%, color-mix(in srgb, var(--stage-a, var(--color-sky)) 56%, transparent), transparent 58%),
+    radial-gradient(circle at 86% 88%, color-mix(in srgb, var(--stage-b, var(--color-butter)) 60%, transparent), transparent 60%),
+    radial-gradient(color-mix(in srgb, var(--color-line-strong) 52%, transparent) 1.1px, transparent 1.2px);
+  background-size: auto, auto, 14px 14px;
+  overflow: hidden;
+}
+.hero-icon {
+  width: clamp(8.6rem, 28vw, 11.4rem); aspect-ratio: 1; flex: none; overflow: hidden;
+  border-radius: 23%; background: var(--color-ink);
+  box-shadow: 0 1.15rem 1.9rem -.8rem rgba(33, 30, 24, .48), 0 0 0 1px rgba(33, 30, 24, .08);
+  transition: border-radius 280ms var(--ease-out), transform 220ms var(--ease-out);
+}
+.hero-icon svg { width: 100%; height: 100%; }
+#concepts[data-mask="circle"] .hero-icon { border-radius: 50%; }
+@media (hover: hover) {
+  .concept:hover .hero-icon { transform: translateY(-3px) rotate(-1.2deg); }
+}
+.mask-note {
+  display: inline-flex; align-items: center; min-height: 1.55rem; padding: .12rem .58rem;
+  border: 1px solid color-mix(in srgb, var(--color-line-strong) 70%, transparent); border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-cream) 80%, transparent);
+  font-size: .64rem; font-weight: 600; color: var(--color-ink-soft); white-space: nowrap;
+}
+.side-previews { display: grid; grid-template-rows: 1fr 1fr; gap: .55rem; min-width: 0; }
+.mask-tile {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .35rem;
+  min-width: 0; padding: .4rem .2rem; border: 1px solid var(--color-line-soft); border-radius: var(--radius-md);
+  background: var(--tile-bg, color-mix(in srgb, var(--color-sky) 32%, var(--color-cream)));
+}
+.mask-tile:nth-child(2) { --tile-bg: color-mix(in srgb, var(--color-butter) 36%, var(--color-cream)); }
+.mask-box {
+  width: clamp(2.9rem, 9vw, 3.6rem); aspect-ratio: 1; overflow: hidden; background: var(--color-ink);
+  box-shadow: 0 .45rem .7rem -.35rem rgba(33, 30, 24, .38);
+}
+.mask-box--circle { border-radius: 50%; }
+.mask-box--squircle { border-radius: 23%; }
+.mask-box svg { width: 100%; height: 100%; }
+.mask-tile span { font-size: .63rem; font-weight: 600; color: var(--color-ink-soft); white-space: nowrap; }
+
+.size-strips { display: grid; grid-template-columns: repeat(auto-fit, minmax(13.2rem, 1fr)); gap: .55rem; }
+.size-strip {
+  display: flex; flex-direction: column; gap: .5rem; min-width: 0;
+  padding: .62rem .72rem .7rem; border: 1px solid var(--color-line-soft); border-radius: var(--radius-md);
+}
+.size-strip--light { background: var(--color-canvas); color: var(--color-ink); }
+.size-strip--dark { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-cream); }
+.strip-head { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; }
+.strip-label { font-size: .66rem; font-weight: 700; letter-spacing: .02em; }
+.strip-px { font-family: var(--font-display); font-size: .6rem; font-weight: 600; letter-spacing: .02em; opacity: .58; white-space: nowrap; }
+.sizes { display: flex; align-items: flex-end; gap: .65rem; }
+.sz { flex: none; display: block; overflow: hidden; border-radius: 23%; background: var(--color-ink); box-shadow: 0 0 0 1px rgba(33, 30, 24, .08), 0 2px 5px rgba(33, 30, 24, .16); }
+.size-strip--dark .sz { box-shadow: 0 0 0 1px rgba(255, 253, 247, .16), 0 2px 5px rgba(0, 0, 0, .35); }
+.sz svg { width: 100%; height: 100%; }
+.sz-64 { width: 4rem; height: 4rem; }
+.sz-48 { width: 3rem; height: 3rem; }
+.sz-32 { width: 2rem; height: 2rem; }
+.sz-24 { width: 1.5rem; height: 1.5rem; }
+
+.notes { display: grid; grid-template-columns: minmax(0, 1fr); gap: .7rem .9rem; }
+.note { min-width: 0; padding-top: .62rem; border-top: 1px solid var(--color-line-soft); }
+.note h3 { display: flex; align-items: center; gap: .38rem; font-size: .7rem; font-weight: 700; color: var(--color-ink); }
+.note h3::before { content: ""; flex: none; width: .48rem; height: .48rem; border-radius: 50%; background: var(--color-mint-deep); }
+.note--cons h3::before { background: var(--color-peach-deep); }
+.note ul { display: grid; gap: .24rem; margin-top: .38rem; padding-left: .95rem; list-style: disc; }
+.note li { font-size: .78rem; line-height: 1.55; color: var(--color-ink-soft); }
+.note li::marker { color: var(--color-line-strong); }
+
+.card-foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .55rem .75rem; margin-top: auto; padding-top: .15rem; }
+.palette { display: flex; align-items: center; flex-wrap: wrap; gap: .3rem .38rem; min-width: 0; }
+.sw { flex: none; width: 1.02rem; height: 1.02rem; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgba(33, 30, 24, .16); }
+.pal-text { font-size: .68rem; font-weight: 500; color: var(--color-ink-soft); }
+.raw-link {
+  display: inline-flex; align-items: center; gap: .25rem; min-height: 2.25rem; padding: .35rem .78rem;
+  border: 1px solid var(--color-line-strong); border-radius: var(--radius-pill);
+  background: var(--color-canvas); color: var(--color-ink);
+  font-size: .72rem; font-weight: 600; text-decoration: none; white-space: nowrap;
+  transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out), border-color 140ms var(--ease-out), transform 140ms var(--ease-out);
+}
+.raw-link:hover { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-cream); transform: translateY(-1px); }
+
+/* ---------- Footer ---------- */
+.foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .6rem 1rem; margin-top: 1.35rem; padding: .85rem .25rem 0; border-top: 1px solid var(--color-line-soft); font-size: .76rem; color: var(--color-ink-soft); }
+.foot a { display: inline-flex; align-items: center; gap: .3rem; font-weight: 600; color: var(--color-ink); text-decoration: none; border-bottom: 1px solid var(--color-line-strong); padding-bottom: 1px; }
+.foot a:hover { border-color: var(--color-ink); }
+.foot-links { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
+
+/* ---------- Responsive ---------- */
+@media (min-width: 30rem) {
+  .notes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 62rem) {
+  .page { padding-top: 1.4rem; }
+  .hero { padding-bottom: 1.5rem; }
+  .concepts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem; }
+  .concept { padding: 1.25rem; }
+  .hero-stage { min-height: 14.6rem; }
+  .hero-icon { width: 12rem; }
+  .side-previews { grid-template-rows: 1fr 1fr; }
+}
+@media (max-width: 47.99rem) {
+  .hero { grid-template-columns: minmax(0, 1fr); align-items: stretch; gap: 1.05rem; }
+  .hero-pick { max-width: 28rem; }
+}
+@media (max-width: 30rem) {
+  .page { width: min(100% - 1.25rem, 75rem); padding-top: .8rem; }
+  .hero-top { margin-bottom: 1rem; }
+  .hero-pill { font-size: .66rem; padding-inline: .6rem; }
+  .lede { font-size: .88rem; }
+  .spec-bar { padding: .55rem .6rem; gap: .4rem; }
+  .spec-item { font-size: .7rem; padding: .25rem .48rem; }
+  .mask-toggle { width: 100%; justify-content: flex-start; }
+  .mask-toggle-label { margin-right: auto; }
+  .showcase { grid-template-columns: minmax(0, 1fr) 5.1rem; gap: .5rem; }
+  .hero-stage { min-height: 12.2rem; padding-inline: .45rem; }
+  .hero-icon { width: clamp(8rem, 36vw, 9.2rem); }
+  .mask-box { width: 2.85rem; }
+  .concept-desc { padding-left: 0; }
+  .sizes { gap: .55rem; }
+  .sz-64 { width: 3.5rem; height: 3.5rem; }
+  .sz-48 { width: 2.75rem; height: 2.75rem; }
+  .sz-32 { width: 1.85rem; height: 1.85rem; }
+  .sz-24 { width: 1.35rem; height: 1.35rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; scroll-behavior: auto !important; }
+  .concept:hover .hero-icon { transform: none; }
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#concepts">ข้ามไปที่ไอเดียไอคอน</a>
+
+<svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <!-- 01 Bowl Cam -->
+  <symbol id="icon-bowl-cam" viewBox="0 0 512 512">
+    <rect width="512" height="512" fill="#211E18"/>
+    <path d="M112 302H400C400 374 340 432 256 432C172 432 112 374 112 302Z" fill="#FFFDF7"/>
+    <circle cx="256" cy="194" r="108" fill="#F2D88C"/>
+    <circle cx="256" cy="194" r="68" fill="#211E18"/>
+    <circle cx="256" cy="194" r="42" fill="#B9DAEE"/>
+    <circle cx="281" cy="168" r="14" fill="#FFFDF7"/>
+    <rect x="96" y="270" width="320" height="58" rx="29" fill="#F2D88C"/>
+  </symbol>
+
+  <!-- 02 N/ -->
+  <symbol id="icon-n-slash" viewBox="0 0 512 512">
+    <rect width="512" height="512" fill="#211E18"/>
+    <path d="M102 382V134L260 382V134" fill="none" stroke="#FFFDF7" stroke-width="66" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M346 380L412 132" fill="none" stroke="#F2D88C" stroke-width="62" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- 03 Bento Tray -->
+  <symbol id="icon-bento-tray" viewBox="0 0 512 512">
+    <rect width="512" height="512" fill="#F2D88C"/>
+    <rect x="82" y="94" width="348" height="324" rx="74" fill="#211E18"/>
+    <rect x="114" y="126" width="156" height="260" rx="40" fill="#FFFDF7"/>
+    <rect x="286" y="126" width="116" height="118" rx="34" fill="#F3C6B1"/>
+    <rect x="286" y="260" width="116" height="126" rx="34" fill="#C6E3D1"/>
+    <circle cx="192" cy="214" r="30" fill="#F2D88C"/>
+    <path d="M118 348C142 332 166 332 186 348" fill="none" stroke="#211E18" stroke-width="10" stroke-linecap="round" opacity=".22"/>
+    <circle cx="314" cy="170" r="13" fill="#FFFDF7" opacity=".6"/>
+    <circle cx="372" cy="334" r="13" fill="#FFFDF7" opacity=".6"/>
+  </symbol>
+
+  <!-- 04 Bowl Buddy -->
+  <symbol id="icon-bowl-buddy" viewBox="0 0 512 512">
+    <rect width="512" height="512" fill="#B9DAEE"/>
+    <path d="M108 146C116 128 128 120 142 120" fill="none" stroke="#FFFDF7" stroke-width="10" stroke-linecap="round" opacity=".72"/>
+    <path d="M396 190C402 178 410 172 420 170" fill="none" stroke="#FFFDF7" stroke-width="10" stroke-linecap="round" opacity=".72"/>
+    <path d="M126 268C126 192 176 128 256 128C336 128 386 192 386 268Z" fill="#F2D88C" stroke="#211E18" stroke-width="14" stroke-linejoin="round"/>
+    <path d="M178 208C184 188 198 174 216 166" fill="none" stroke="#FFFDF7" stroke-width="12" stroke-linecap="round" opacity=".9"/>
+    <path d="M102 296H410C410 380 342 446 256 446C170 446 102 380 102 296Z" fill="#FFFDF7" stroke="#211E18" stroke-width="14" stroke-linejoin="round"/>
+    <rect x="82" y="266" width="348" height="58" rx="29" fill="#F2D88C" stroke="#211E18" stroke-width="14"/>
+    <circle cx="166" cy="382" r="22" fill="#F3C6B1"/>
+    <circle cx="346" cy="382" r="22" fill="#F3C6B1"/>
+    <ellipse cx="206" cy="360" rx="13" ry="17" fill="#211E18"/>
+    <ellipse cx="306" cy="360" rx="13" ry="17" fill="#211E18"/>
+    <path d="M232 388C240 402 272 402 280 388" fill="none" stroke="#211E18" stroke-width="12" stroke-linecap="round"/>
+  </symbol>
+</svg>
+
+<div class="page">
+  <header class="hero">
+    <div class="hero-main">
+      <div class="hero-top">
+        <span class="wordmark" lang="en" aria-label="NupCal">NUP<span class="slash" aria-hidden="true">/</span>CAL</span>
+        <span class="hero-pill">Launcher Icon · 4 Ideas</span>
+      </div>
+      <p class="kicker">Bento Pastel · Icon Exploration</p>
+      <h1>ไอคอนแอป<br><span class="hl">4 แนวทาง</span></h1>
+      <p class="lede">ลองวาดใหม่ 4 คาแรกเตอร์ ให้อ่านชัดตั้งแต่ขนาด 48 px และยังเป็น Bento Pastel อยู่ — เทียบทั้งภาพใหญ่ มาสก์วงกลม และขนาดจริงบนพื้นสว่างกับพื้นเข้มได้ในหน้าเดียว</p>
+    </div>
+
+    <aside class="hero-pick" aria-label="ทิศทางที่แนะนำ">
+      <div class="hero-pick-icon" aria-hidden="true">
+        <svg viewBox="0 0 512 512"><use href="#icon-n-slash"/></svg>
+      </div>
+      <div class="hero-pick-copy">
+        <p class="pick-label">แบบที่เลือก</p>
+        <p class="pick-title">N/ · Ink + Butter</p>
+        <p class="pick-note">ตัว N หนาและสแลชบัตเตอร์ยืนข้างกัน อ่านชัดที่ 48 px และต่อยอดจากเวิร์ดมาร์กโดยตรง</p>
+      </div>
+    </aside>
+  </header>
+
+  <section class="spec-bar" aria-label="เกณฑ์การออกแบบไอคอน">
+    <span class="spec-item"><i class="spec-dot" aria-hidden="true"></i>อ่านชัดที่ 48 px</span>
+    <span class="spec-item"><i class="spec-dot" aria-hidden="true"></i>รูปเดียว ไม่มีตัวอักษรยาว</span>
+    <span class="spec-item"><i class="spec-dot" aria-hidden="true"></i>คอนทราสต์ดีทั้งพื้นสว่างและพื้นเข้ม</span>
+  </section>
+
+  <div class="toolbar">
+    <div>
+      <h2 class="section-title">เทียบทั้ง 4 แบบ</h2>
+      <p class="section-note">สลับมาสก์ด้านขวาเพื่อดูว่าแบบไหนรอดทั้งจัตุรัสมนและวงกลม</p>
+    </div>
+    <div class="mask-toggle" role="group" aria-label="รูปทรงมาสก์ตัวอย่าง">
+      <span class="mask-toggle-label">พรีวิวมาสก์</span>
+      <button class="mask-btn" type="button" data-mask-btn="squircle" aria-pressed="true">จัตุรัสมน</button>
+      <button class="mask-btn" type="button" data-mask-btn="circle" aria-pressed="false">วงกลม</button>
+    </div>
+  </div>
+
+  <main class="concepts" id="concepts" data-mask="squircle">
+<article class="concept" id="concept-bowl-cam" style="--stage-a:#B9DAEE;--stage-b:#F3C6B1">
+  <header class="concept-head">
+    <div>
+      <div class="concept-title-row">
+        <span class="concept-no" aria-hidden="true">01</span>
+        <h2>Bowl Cam <small>ชามกล้อง</small></h2>
+      </div>
+      <p class="concept-desc">ชามข้าวผสมเลนส์กล้องในรูปเดียว — สื่อ "ถ่ายรูปแล้วได้แคลอรี่" ตรงที่สุด</p>
+    </div>
+    <span class="concept-badge">ตรงตัว</span>
+  </header>
+  <div class="showcase">
+    <div class="hero-stage">
+      <div class="hero-icon"><svg viewBox="0 0 512 512" aria-hidden="true"><use href="#icon-bowl-cam"/></svg></div>
+      <span class="mask-note">512 × 512 · จัตุรัสมน 23%</span>
+    </div>
+    <div class="side-previews" aria-label="ตัวอย่างมาสก์">
+      <div class="mask-tile"><div class="mask-box mask-box--circle"><svg viewBox="0 0 512 512" aria-hidden="true"><use href="#icon-bowl-cam"/></svg></div><span>วงกลม</span></div>
+      <div class="mask-tile"><div class="mask-box mask-box--squircle"><svg viewBox="0 0 512 512" aria-hidden="true"><use href="#icon-bowl-cam"/></svg></div><span>จัตุรัสมน</span></div>
+    </div>
+  </div>
+  <div class="size-strips"><div class="size-strip size-strip--light"><div class="strip-head"><span class="strip-label">พื้นสว่าง</span><span class="strip-px">64 · 48 · 32 · 24 px</span></div><div class="sizes"><span class="sz sz-64" title="64 px" role="img" aria-label="Bowl Cam 64 พิกเซล"><svg viewBox="0 0 512 512" aria-hidden="true"><use href="#icon-bowl-cam"/></svg></span><span class="sz sz-48" title="48 px" role="img" aria-label="Bowl Cam 48 พิกเซล"><svg viewBox="0 0 512 512" aria-hidden="true"><use href="#icon-bowl-cam"/></svg></span><span class="sz sz-32" title="32 px" role="img" aria-label="Bowl Cam 32 พิกเซล"><svg viewBox="0 0 512 512" aria-hidden="true"><use href="#icon-bowl-cam"/></svg></span><span class="sz sz-24" title="24 px" role="img" aria-label="Bowl Cam 24 พิกเซล"><svg viewBox="0 0 512 512" aria-hidden="true"><use href="#icon-bowl-cam"/></svg></span></div></div><div class="size-strip size-strip--dark"><div class="strip-head"><span class="strip-label">พื้นเข้ม</span><span class="strip-px">64 · 48 · 32 · 24 px</span></div><div class="sizes"><span class="sz sz-64" title="64 px" role="img" aria-label="Bowl Cam 64 พิกเซล"><svg viewBox="0 0 512 512" aria-hidden="true"><use href="#icon-bowl-cam"/></svg></span><span class="sz sz-48" title="48 px" role="img" aria-label="Bowl Cam 48 พิกเซล"><svg viewBox="0 0 512 512" aria-hidden="true"><use href="#icon-bowl-cam"/></svg></span><span class="sz sz-32" title="32 px" role="img" aria-label="Bowl Cam 32 พิกเซล"><svg viewBox="0 0 512 512" aria-hidden="true"><use href="#icon-bowl-cam"/></svg></span><span class="sz sz-24" title="24 px" role="img" aria-label="Bowl Cam 24 พิกเซล"><svg viewBox="0 0 512 512" aria-hidden="true"><use href="#icon-bowl-cam"/></svg></span></div></div></div>
+  <div class="notes">
+    <section class="note note--pros"><h3>จุดเด่น</h3><ul><li>สื่อความหมายตรงตัวที่สุดในบรรดา 4 แบบ</li><li>พื้นเข้มตัดกับวอลเปเปอร์ทุกสี อ่านชัดที่ 48 px</li></ul></section>
+    <section class="note note--cons"><h3>ต้องระวัง</h3><ul><li>รายละเอียดชามกับเลนส์เริ่มจมที่ 24 px</li><li>อาจดูคล้ายไอคอนกล้องทั่วไปถ้ามองผ่าน ๆ</li></ul></section>
+  </div>
+  <footer class="card-foot">
+    <div class="palette" aria-label="สีที่ใช้: Ink, Butter, Cream, Sky"><span class="sw" style="--c:#211E18" title="Ink #211E18"></span><span class="sw" style="--c:#F2D88C" title="Butter #F2D88C"></span><span class="sw" style="--c:#FFFDF7" title="Cream #FFFDF7"></span><span class="sw" style="--c:#B9DAEE" title="Sky #B9DAEE"></span><span class="pal-text">Ink · Butter · Cream · Sky</span></div>
+    <a class="raw-link" href="logo-bowl-cam.svg" target="_blank" rel="noopener">ดู SVG เต็ม <span aria-hidden="true">↗</span></a>
+  </footer>
+</article>
+<article class="concept concept--pick" id="concept-n-slash" style="--stage-a:#F2D88C;--stage-b:#B9DAEE">
+  <header class="concept-head">
+    <div>
+      <div class="concept-title-row">
+        <span class="concept-no" aria-hidden="true">02</span>
+        <h2>N/ <small>เอ็นสแลช</small></h2>
+      </div>
+      <p class="concept-desc">ต่อยอดจากเวิร์ดมาร์ก NUP/CAL — ตัว N หนา ๆ กับสแลชบัตเตอร์แท่งใหญ่ยืนข้างกัน ให้จังหวะ N/ ชัดตั้งแต่มองแวบแรก</p>
+    </div>
+    <span class="concept-badge">เลือกแล้ว</span>
+  </header>
+  <div class="showcase">
+    <div class="hero-stage">
+      <div class="hero-icon"><svg viewBox="0 0 512 512" aria-hidden="true"><use href="#icon-n-slash"/></svg></div>
+      <span class="mask-note">512 × 512 · จัตุรัสมน 23%</span>
+    </div>
+    <div class="side-previews" aria-label="ตัวอย่างมาสก์">
+      <div class="mask-tile"><div class="mask-box mask-box--circle"><svg viewBox="0 0 512 512" aria-hidden="true"><use href="#icon-n-slash"/></svg></div><span>วงกลม</span></div>
+      <div class="mask-tile"><div class="mask-box mask-box--squircle"><svg viewBox="0 0 512 512" aria-hidden="true"><use href="#icon-n-slash"/></svg></div><span>จัตุรัสมน</span></div>
+    </div>
+  </div>
+  <div class="size-strips"><div class="size-strip size-strip--light"><div class="strip-head"><span class="strip-label">พื้นสว่าง</span><span class="strip-px">64 · 48 · 32 · 24 px</span></div><div class="sizes"><span class="sz sz-64" title="64 px" role="img" aria-label="N/ 64 พิกเซล"><svg viewBox="0 0 512 512" aria-hidden="true"><use href="#icon-n-slash"/></svg></span><span class="sz sz-48" title="48 px" role="img" aria-label="N/ 48 พิกเซล"><svg viewBox="0 0 512 512" aria-hidden="true"><use href="#icon-n-slash"/></svg></span><span class="sz sz-32" title="32 px" role="img" aria-label="N/ 32 พิกเซล"><svg viewBox="0 0 512 512" aria-hidden="true"><use href="#icon-n-slash"/></svg></span><span class="sz sz-24" title="24 px" role="img" aria-label="N/ 24 พิกเซล"><svg viewBox="0 0 512 512" aria-hidden="true"><use href="#icon-n-slash"/></svg></span></div></div><div class="size-strip size-strip--dark"><div class="strip-head"><span class="strip-label">พื้นเข้ม</span><span class="strip-px">64 · 48 · 32 · 24 px</span></div><div class="sizes"><span class="sz sz-64" title="64 px" role="img" aria-label="N/ 64 พิกเซล"><svg viewBox="0 0 512 512" aria-hidden="true"><use href="#icon-n-slash"/></svg></span><span class="sz sz-48" title="48 px" role="img" aria-label="N/ 48 พิกเซล"><svg viewBox="0 0 512 512" aria-hidden="true"><use href="#icon-n-slash"/></svg></span><span class="sz sz-32" title="32 px" role="img" aria-label="N/ 32 พิกเซล"><svg viewBox="0 0 512 512" aria-hidden="true"><use href="#icon-n-slash"/></svg></span><span class="sz sz-24" title="24 px" role="img" aria-label="N/ 24 พิกเซล"><svg viewBox="0 0 512 512" aria-hidden="true"><use href="#icon-n-slash"/></svg></span></div></div></div>
+  <div class="notes">
+    <section class="note note--pros"><h3>จุดเด่น</h3><ul><li>อ่านเป็น N/ ชัดทั้งภาพใหญ่และ 48 px</li><li>ต่อยอดเวิร์ดมาร์กได้ตรง ไม่ต้องมีแผ่นรอง</li></ul></section>
+    <section class="note note--cons"><h3>ต้องระวัง</h3><ul><li>ไม่บอกใบ้ว่าเป็นแอปอาหาร</li><li>ต้องคุมช่องว่างระหว่าง N กับ / ไม่ให้ชิดหรือห่างเกิน</li></ul></section>
+  </div>
+  <footer class="card-foot">
+    <div class="palette" aria-label="สีที่ใช้: Ink, Cream, Butter"><span class="sw" style="--c:#211E18" title="Ink #211E18"></span><span class="sw" style="--c:#FFFDF7" title="Cream #FFFDF7"></span><span class="sw" style="--c:#F2D88C" title="Butter #F2D88C"></span><span class="pal-text">Ink · Cream · Butter</span></div>
+    <a class="raw-link" href="logo-n-slash.svg" target="_blank" rel="noopener">ดู SVG เต็ม <span aria-hidden="true">↗</span></a>
+  </footer>
+</article>
+<article class="concept" id="concept-bento-tray" style="--stage-a:#C6E3D1;--stage-b:#F3C6B1">
+  <header class="concept-head">
+    <div>
+      <div class="concept-title-row">
+        <span class="concept-no" aria-hidden="true">03</span>
+        <h2>Bento Tray <small>กล่องเบนโตะ</small></h2>
+      </div>
+      <p class="concept-desc">กล่องอาหารมุมมน 3 ช่องสีพาสเทล — เล่นกับชื่อ Bento Pastel และโครงสร้างมื้ออาหารโดยตรง</p>
+    </div>
+    <span class="concept-badge">สนุก</span>
+  </header>
+  <div class="showcase">
+    <div class="hero-stage">
+      <div class="hero-icon"><svg viewBox="0 0 512 512" aria-hidden="true"><use href="#icon-bento-tray"/></svg></div>
+      <span class="mask-note">512 × 512 · จัตุรัสมน 23%</span>
+    </div>
+    <div class="side-previews" aria-label="ตัวอย่างมาสก์">
+      <div class="mask-tile"><div class="mask-box mask-box--circle"><svg viewBox="0 0 512 512" aria-hidden="true"><use href="#icon-bento-tray"/></svg></div><span>วงกลม</span></div>
+      <div class="mask-tile"><div class="mask-box mask-box--squircle"><svg viewBox="0 0 512 512" aria-hidden="true"><use href="#icon-bento-tray"/></svg></div><span>จัตุรัสมน</span></div>
+    </div>
+  </div>
+  <div class="size-strips"><div class="size-strip size-strip--light"><div class="strip-head"><span class="strip-label">พื้นสว่าง</span><span class="strip-px">64 · 48 · 32 · 24 px</span></div><div class="sizes"><span class="sz sz-64" title="64 px" role="img" aria-label="Bento Tray 64 พิกเซล"><svg viewBox="0 0 512 512" aria-hidden="true"><use href="#icon-bento-tray"/></svg></span><span class="sz sz-48" title="48 px" role="img" aria-label="Bento Tray 48 พิกเซล"><svg viewBox="0 0 512 512" aria-hidden="true"><use href="#icon-bento-tray"/></svg></span><span class="sz sz-32" title="32 px" role="img" aria-label="Bento Tray 32 พิกเซล"><svg viewBox="0 0 512 512" aria-hidden="true"><use href="#icon-bento-tray"/></svg></span><span class="sz sz-24" title="24 px" role="img" aria-label="Bento Tray 24 พิกเซล"><svg viewBox="0 0 512 512" aria-hidden="true"><use href="#icon-bento-tray"/></svg></span></div></div><div class="size-strip size-strip--dark"><div class="strip-head"><span class="strip-label">พื้นเข้ม</span><span class="strip-px">64 · 48 · 32 · 24 px</span></div><div class="sizes"><span class="sz sz-64" title="64 px" role="img" aria-label="Bento Tray 64 พิกเซล"><svg viewBox="0 0 512 512" aria-hidden="true"><use href="#icon-bento-tray"/></svg></span><span class="sz sz-48" title="48 px" role="img" aria-label="Bento Tray 48 พิกเซล"><svg viewBox="0 0 512 512" aria-hidden="true"><use href="#icon-bento-tray"/></svg></span><span class="sz sz-32" title="32 px" role="img" aria-label="Bento Tray 32 พิกเซล"><svg viewBox="0 0 512 512" aria-hidden="true"><use href="#icon-bento-tray"/></svg></span><span class="sz sz-24" title="24 px" role="img" aria-label="Bento Tray 24 พิกเซล"><svg viewBox="0 0 512 512" aria-hidden="true"><use href="#icon-bento-tray"/></svg></span></div></div></div>
+  <div class="notes">
+    <section class="note note--pros"><h3>จุดเด่น</h3><ul><li>สีสันสดใส สะดุดตาบนพื้นสว่าง</li><li>โครงสร้างเบนโตะสื่อเรื่องอาหารและสัดส่วนมื้อ</li></ul></section>
+    <section class="note note--cons"><h3>ต้องระวัง</h3><ul><li>ไม่สื่อเรื่องการถ่ายรูปหรือแคลอรี่</li><li>ช่องสีเล็ก ๆ อาจรวมกันเป็นสีเดียวตอนย่อ</li></ul></section>
+  </div>
+  <footer class="card-foot">
+    <div class="palette" aria-label="สีที่ใช้: Butter, Ink, Cream, Peach, Mint"><span class="sw" style="--c:#F2D88C" title="Butter #F2D88C"></span><span class="sw" style="--c:#211E18" title="Ink #211E18"></span><span class="sw" style="--c:#FFFDF7" title="Cream #FFFDF7"></span><span class="sw" style="--c:#F3C6B1" title="Peach #F3C6B1"></span><span class="sw" style="--c:#C6E3D1" title="Mint #C6E3D1"></span><span class="pal-text">Butter · Ink · Cream · Peach · Mint</span></div>
+    <a class="raw-link" href="logo-bento-tray.svg" target="_blank" rel="noopener">ดู SVG เต็ม <span aria-hidden="true">↗</span></a>
+  </footer>
+</article>
+<article class="concept" id="concept-bowl-buddy" style="--stage-a:#F3C6B1;--stage-b:#B9DAEE">
+  <header class="concept-head">
+    <div>
+      <div class="concept-title-row">
+        <span class="concept-no" aria-hidden="true">04</span>
+        <h2>Bowl Buddy <small>ชามยิ้ม</small></h2>
+      </div>
+      <p class="concept-desc">ชามข้าวน้อยหน้ายิ้ม มีแก้มพีชกับข้าวโป่งบัตเตอร์ — เป็นมาสคอตประจำแบรนด์</p>
+    </div>
+    <span class="concept-badge">มาสคอต</span>
+  </header>
+  <div class="showcase">
+    <div class="hero-stage">
+      <div class="hero-icon"><svg viewBox="0 0 512 512" aria-hidden="true"><use href="#icon-bowl-buddy"/></svg></div>
+      <span class="mask-note">512 × 512 · จัตุรัสมน 23%</span>
+    </div>
+    <div class="side-previews" aria-label="ตัวอย่างมาสก์">
+      <div class="mask-tile"><div class="mask-box mask-box--circle"><svg viewBox="0 0 512 512" aria-hidden="true"><use href="#icon-bowl-buddy"/></svg></div><span>วงกลม</span></div>
+      <div class="mask-tile"><div class="mask-box mask-box--squircle"><svg viewBox="0 0 512 512" aria-hidden="true"><use href="#icon-bowl-buddy"/></svg></div><span>จัตุรัสมน</span></div>
+    </div>
+  </div>
+  <div class="size-strips"><div class="size-strip size-strip--light"><div class="strip-head"><span class="strip-label">พื้นสว่าง</span><span class="strip-px">64 · 48 · 32 · 24 px</span></div><div class="sizes"><span class="sz sz-64" title="64 px" role="img" aria-label="Bowl Buddy 64 พิกเซล"><svg viewBox="0 0 512 512" aria-hidden="true"><use href="#icon-bowl-buddy"/></svg></span><span class="sz sz-48" title="48 px" role="img" aria-label="Bowl Buddy 48 พิกเซล"><svg viewBox="0 0 512 512" aria-hidden="true"><use href="#icon-bowl-buddy"/></svg></span><span class="sz sz-32" title="32 px" role="img" aria-label="Bowl Buddy 32 พิกเซล"><svg viewBox="0 0 512 512" aria-hidden="true"><use href="#icon-bowl-buddy"/></svg></span><span class="sz sz-24" title="24 px" role="img" aria-label="Bowl Buddy 24 พิกเซล"><svg viewBox="0 0 512 512" aria-hidden="true"><use href="#icon-bowl-buddy"/></svg></span></div></div><div class="size-strip size-strip--dark"><div class="strip-head"><span class="strip-label">พื้นเข้ม</span><span class="strip-px">64 · 48 · 32 · 24 px</span></div><div class="sizes"><span class="sz sz-64" title="64 px" role="img" aria-label="Bowl Buddy 64 พิกเซล"><svg viewBox="0 0 512 512" aria-hidden="true"><use href="#icon-bowl-buddy"/></svg></span><span class="sz sz-48" title="48 px" role="img" aria-label="Bowl Buddy 48 พิกเซล"><svg viewBox="0 0 512 512" aria-hidden="true"><use href="#icon-bowl-buddy"/></svg></span><span class="sz sz-32" title="32 px" role="img" aria-label="Bowl Buddy 32 พิกเซล"><svg viewBox="0 0 512 512" aria-hidden="true"><use href="#icon-bowl-buddy"/></svg></span><span class="sz sz-24" title="24 px" role="img" aria-label="Bowl Buddy 24 พิกเซล"><svg viewBox="0 0 512 512" aria-hidden="true"><use href="#icon-bowl-buddy"/></svg></span></div></div></div>
+  <div class="notes">
+    <section class="note note--pros"><h3>จุดเด่น</h3><ul><li>เป็นมิตร จำง่าย และต่อยอดเป็นตัวการ์ตูนในแอปได้</li><li>สีสันสดใสแต่ยังอ่านง่ายที่ 48 px</li></ul></section>
+    <section class="note note--cons"><h3>ต้องระวัง</h3><ul><li>ดูเป็นแอปสำหรับเด็กหรือเกมมากกว่าแอปสุขภาพ</li><li>พื้นฟ้าสว่างกว่าสีหลักของแบรนด์</li></ul></section>
+  </div>
+  <footer class="card-foot">
+    <div class="palette" aria-label="สีที่ใช้: Sky, Cream, Butter, Ink, Peach"><span class="sw" style="--c:#B9DAEE" title="Sky #B9DAEE"></span><span class="sw" style="--c:#FFFDF7" title="Cream #FFFDF7"></span><span class="sw" style="--c:#F2D88C" title="Butter #F2D88C"></span><span class="sw" style="--c:#211E18" title="Ink #211E18"></span><span class="sw" style="--c:#F3C6B1" title="Peach #F3C6B1"></span><span class="pal-text">Sky · Cream · Butter · Ink · Peach</span></div>
+    <a class="raw-link" href="logo-bowl-buddy.svg" target="_blank" rel="noopener">ดู SVG เต็ม <span aria-hidden="true">↗</span></a>
+  </footer>
+</article>
+  </main>
+
+  <footer class="foot">
+    <span>Mockup เท่านั้น — ยังไม่แก้โค้ดแอปหรือไอคอนจริงใน Android</span>
+    <span class="foot-links">
+      <a href="three-styles.html">เทียบ 3 สไตล์ × 3 หน้า</a>
+      <a href="index.html">คลัง 20 สไตล์</a>
+    </span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var concepts = document.getElementById("concepts");
+  var buttons = Array.prototype.slice.call(document.querySelectorAll("[data-mask-btn]"));
+  var notes = Array.prototype.slice.call(document.querySelectorAll(".mask-note"));
+  if (!concepts) return;
+
+  function applyMask(mask) {
+    concepts.setAttribute("data-mask", mask);
+    buttons.forEach(function (button) {
+      button.setAttribute("aria-pressed", button.getAttribute("data-mask-btn") === mask ? "true" : "false");
+    });
+    notes.forEach(function (note) {
+      note.textContent = mask === "circle" ? "512 × 512 · มาสก์วงกลม" : "512 × 512 · จัตุรัสมน 23%";
+    });
+  }
+
+  buttons.forEach(function (button) {
+    button.addEventListener("click", function () {
+      applyMask(button.getAttribute("data-mask-btn"));
+    });
+  });
+})();
+</script>
+</body>
+</html>

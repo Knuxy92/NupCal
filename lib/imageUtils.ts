@@ -9,12 +9,17 @@
 import imageCompression from "browser-image-compression";
 import { IMAGE_CONFIG } from "@/lib/config";
 
+export interface CompressOptions {
+  maxSizeMB?: number;
+  maxDimension?: number;
+}
+
 /** บีบอัดรูปภาพ — return เป็น File ที่บีบอัดแล้ว */
-export async function compressImage(file: File): Promise<File> {
+export async function compressImage(file: File, options?: CompressOptions): Promise<File> {
   try {
     const compressedFile = await imageCompression(file, {
-      maxSizeMB: IMAGE_CONFIG.maxSizeMB,
-      maxWidthOrHeight: IMAGE_CONFIG.maxDimension,
+      maxSizeMB: options?.maxSizeMB ?? IMAGE_CONFIG.maxSizeMB,
+      maxWidthOrHeight: options?.maxDimension ?? IMAGE_CONFIG.maxDimension,
       useWebWorker: true,
       fileType: IMAGE_CONFIG.format as "image/webp",
     });

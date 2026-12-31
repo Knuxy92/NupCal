@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#A7DBFF" />
+  <meta name="description" content="NupCal หน้าหลัก — สรุปพลังงานและมื้อล่าสุดในวันนี้" />
+  <title>NupCal — หน้าหลัก · Y2K Chrome</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700;800&amp;family=Michroma&amp;display=swap" rel="stylesheet" />
+  <style>
+/* Hallmark · pre-emit critique: P5 H4 E5 S5 R4 V5 · macrostructure: Orb Gauge (Bubble Stat) · genre: playful · theme: Y2K Chrome Bubblegum · display: Michroma + Kanit · body: Kanit */
+:root {
+  --white: #FFFFFF;
+  --sky-050: #F7FCFF;
+  --sky-100: #E8F6FF;
+  --sky-200: #CDEBFF;
+  --sky-300: #A7DBFF;
+  --bg-top: #74C4FF;
+  --bg-mid: #BCE4FF;
+  --bg-low: #E8F6FF;
+  --glow-white: rgba(255, 255, 255, 0.62);
+
+  --ink: #0A2140;
+  --ink-soft: #315777;
+
+  --blue-500: #1E8FFF;
+  --cobalt-600: #1466CF;
+  --cobalt-700: #0F5FC9;
+  --cobalt-800: #0B4DA7;
+  --cobalt-900: #0A4396;
+  --cobalt-950: #073B86;
+  --blue-tint: rgba(30, 143, 255, 0.13);
+
+  --pink-300: #FFB3DC;
+  --pink-400: #FF9AD4;
+  --pink-500: #FF6FBE;
+  --pink-600: #F24DA9;
+  --pink-700: #A81F6E;
+  --pink-ink: #B01C79;
+  --lemon-400: #FFD447;
+  --lemon-500: #FFE066;
+  --lemon-600: #C99A00;
+
+  --chrome-0: #FFFFFF;
+  --chrome-2: #E9F4FD;
+  --chrome-3: #B8CFE4;
+  --chrome-4: #7F9DB8;
+  --chrome-shadow: #6C8CAB;
+  --card-fall: #8BB9DF;
+  --ring-shadow: rgba(7, 59, 134, 0.38);
+  --card-shadow-soft: rgba(11, 66, 124, 0.42);
+  --line-slate: rgba(10, 33, 64, 0.16);
+  --grid-line: rgba(255, 255, 255, 0.34);
+  --glass-top: #FFFFFF;
+  --glass-mid: #F0FAFF;
+  --glass-soft: rgba(255, 255, 255, 0.82);
+  --nav-glass-top: rgba(255, 255, 255, 0.95);
+  --nav-glass-bottom: rgba(225, 243, 255, 0.95);
+  --white-soft: rgba(255, 255, 255, 0.78);
+  --white-faint: rgba(255, 255, 255, 0.45);
+  --ink-faint: rgba(10, 33, 64, 0.28);
+  --pink-shadow: rgba(168, 31, 110, 0.5);
+  --cobalt-shade: rgba(4, 38, 90, 0.4);
+
+  --art-coffee: #B8744B;
+  --art-cream: #FFF8EA;
+  --art-leaf: #2FA790;
+  --art-leaf-deep: #1F7F73;
+  --art-tomato: #FF6A5C;
+  --teal-deep: #16837E;
+  --coral: #FF7D62;
+  --coral-deep: #E85A48;
+  --coral-hot: #FF5A76;
+  --apricot: #FFC06E;
+  --teal: #43E0CE;
+  --cream: #FFF2D9;
+  --cream-soft: #FFF8EA;
+
+  --font-display: "Kanit", "IBM Plex Sans Thai", "Noto Sans Thai", system-ui, sans-serif;
+  --font-body: "Kanit", "IBM Plex Sans Thai", "Noto Sans Thai", system-ui, sans-serif;
+  --font-tech: "Michroma", "Kanit", "IBM Plex Sans Thai", system-ui, sans-serif;
+
+  --space-2xs: 0.25rem;
+  --space-xs: 0.5rem;
+  --space-sm: 0.75rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+
+  --radius-sm: 12px;
+  --radius-md: 20px;
+  --radius-lg: 26px;
+  --radius-pill: 999px;
+
+  --shell-max: 30rem;
+  --shell-pad: clamp(0.75rem, 4.4vw, 1.375rem);
+  --dur-fast: 150ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --focus: #071D38;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { overflow-x: clip; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: clip;
+  position: relative;
+  background-color: var(--bg-mid);
+  background-image:
+    radial-gradient(circle at 12% 0%, var(--glow-white) 0%, rgba(255, 255, 255, 0) 30%),
+    linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 38%, var(--bg-low) 72%, var(--bg-mid) 100%);
+  background-repeat: no-repeat;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+::selection { background: var(--pink-500); color: var(--ink); }
+button, a { font: inherit; color: inherit; }
+svg { display: block; }
+a, button { -webkit-tap-highlight-color: transparent; }
+a:focus-visible, button:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+/* ---------- Backdrop: sky grid + bubblegum bubbles ---------- */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+.backdrop__grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 26px 26px;
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.7) 0%, transparent 40%, rgba(0, 0, 0, 0.35) 100%);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.7) 0%, transparent 40%, rgba(0, 0, 0, 0.35) 100%);
+}
+.backdrop__bubble { position: absolute; border-radius: 50%; }
+.backdrop__bubble--pink {
+  left: max(-7rem, calc(50% - 31rem));
+  top: 16vh;
+  width: clamp(11rem, 34vw, 26rem);
+  aspect-ratio: 1;
+  background: radial-gradient(circle at 34% 28%, var(--white) 0 5%, var(--pink-300) 16%, var(--pink-500) 52%, var(--pink-600) 100%);
+  box-shadow: inset -18px -24px 36px var(--pink-shadow), 0 22px 40px -18px var(--pink-shadow);
+  opacity: 0.78;
+}
+.backdrop__bubble--pink-sm {
+  display: none;
+  top: -1.5rem;
+  right: max(-2.5rem, calc(50% - 19.25rem));
+  width: clamp(6.5rem, 24vw, 12rem);
+  aspect-ratio: 1;
+  background: radial-gradient(circle at 34% 28%, var(--white) 0 5%, var(--pink-300) 16%, var(--pink-500) 52%, var(--pink-600) 100%);
+  box-shadow: inset -14px -18px 26px var(--pink-shadow), 0 18px 30px -18px var(--pink-shadow);
+  opacity: 0.92;
+}
+@media (min-width: 360px) {
+  .backdrop__bubble--pink-sm { display: block; }
+}
+.backdrop__bubble--blue {
+  right: max(-6rem, calc(50% - 30rem));
+  bottom: 13vh;
+  width: clamp(10rem, 30vw, 22rem);
+  aspect-ratio: 1;
+  background: radial-gradient(circle at 34% 28%, var(--white) 0 5%, var(--sky-300) 20%, var(--blue-500) 62%, var(--cobalt-600) 100%);
+  box-shadow: inset -16px -22px 32px var(--ring-shadow), 0 20px 36px -18px var(--ring-shadow);
+  opacity: 0.64;
+}
+.backdrop__star { display: none; position: absolute; aspect-ratio: 1; filter: drop-shadow(0 4px 0 var(--ink-faint)); }
+@media (min-width: 30rem) {
+  .backdrop__star { display: block; }
+  .backdrop__star--a {
+    top: 12vh;
+    right: max(1rem, calc(50% - 19.25rem));
+    width: clamp(2.25rem, 5vw, 3.4rem);
+    color: var(--lemon-400);
+    transform: rotate(8deg);
+  }
+  .backdrop__star--b {
+    bottom: 22vh;
+    left: max(1rem, calc(50% - 18.75rem));
+    width: clamp(1.65rem, 3.6vw, 2.3rem);
+    color: var(--pink-500);
+    transform: rotate(-12deg);
+  }
+}
+
+/* ---------- Shell ---------- */
+.shell {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: var(--shell-max);
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  padding-top: max(0.875rem, env(safe-area-inset-top));
+  padding-inline: var(--shell-pad);
+  padding-bottom: calc(7rem + env(safe-area-inset-bottom));
+}
+
+/* ---------- Masthead ---------- */
+.masthead {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42rem;
+  max-width: 100%;
+}
+.brand__star { flex: none; width: 21px; height: 21px; filter: drop-shadow(0 2px 0 var(--ink-faint)); }
+.brand__star--l { color: var(--lemon-400); transform: rotate(-8deg); }
+.brand__star--r { color: var(--pink-500); width: 17px; height: 17px; align-self: flex-start; margin-top: 3px; transform: rotate(10deg); }
+.brand__plate {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.45rem 1.35rem 0.5rem;
+  border: 2px solid var(--white);
+  border-radius: var(--radius-pill);
+  background:
+    linear-gradient(180deg, var(--white-soft) 0%, rgba(255, 255, 255, 0.12) 42%, rgba(120, 155, 190, 0.28) 50%, rgba(255, 255, 255, 0.35) 53%, rgba(255, 255, 255, 0.86) 100%),
+    linear-gradient(100deg, var(--chrome-0) 0%, var(--chrome-3) 20%, var(--white) 38%, var(--chrome-4) 56%, var(--chrome-2) 74%, var(--chrome-3) 100%);
+  color: var(--ink);
+  font-family: var(--font-tech);
+  font-size: clamp(1.2rem, 5.25vw, 1.55rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  text-shadow: 0 1px 0 var(--white);
+  white-space: nowrap;
+  box-shadow: inset 0 2px 0 var(--white), inset 0 -3px 0 rgba(69, 96, 128, 0.32), 0 4px 0 var(--chrome-4), 0 10px 20px -8px var(--ring-shadow);
+  transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+}
+.brand__plate:hover { transform: translateY(-2px); box-shadow: inset 0 2px 0 var(--white), inset 0 -3px 0 rgba(69, 96, 128, 0.32), 0 6px 0 var(--chrome-4), 0 14px 22px -8px var(--ring-shadow); }
+.brand__plate:active { transform: translateY(2px); box-shadow: inset 0 2px 0 var(--white), inset 0 -3px 0 rgba(69, 96, 128, 0.32), 0 2px 0 var(--chrome-4), 0 7px 12px -8px var(--ring-shadow); }
+.brand__slash {
+  color: var(--pink-ink);
+  text-shadow: 1px 0 0 var(--white), -1px 0 0 var(--white), 0 1px 0 var(--white), 0 -1px 0 var(--white);
+  margin-inline: 0.06em;
+}
+.date {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  min-height: 30px;
+  padding: 0.34rem 0.85rem 0.38rem;
+  border: 2px solid var(--white);
+  border-radius: var(--radius-pill);
+  background: var(--glass-soft);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(0.72rem, 3.1vw, 0.8rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  box-shadow: 0 3px 0 rgba(74, 130, 184, 0.28);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.date__dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--pink-500);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.85), 0 0 0 2px rgba(255, 111, 190, 0.22);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  min-width: 0;
+}
+
+/* ---------- Energy orb ---------- */
+.energy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.875rem;
+  min-width: 0;
+}
+.orb-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  max-width: 100%;
+  padding: 0.45rem 2rem 0.3rem;
+}
+.orb-bezel {
+  --ring-w: clamp(11px, 3.4vw, 14px);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  place-items: center;
+  width: clamp(13.75rem, 68vw, 16.5rem);
+  aspect-ratio: 1;
+  padding: clamp(8px, 2.4vw, 11px);
+  border-radius: 50%;
+  background: conic-gradient(from 205deg, var(--chrome-0) 0deg, var(--chrome-3) 52deg, var(--chrome-4) 92deg, var(--chrome-2) 146deg, var(--chrome-3) 200deg, var(--chrome-0) 252deg, var(--chrome-4) 304deg, var(--chrome-0) 360deg);
+  box-shadow: 0 6px 0 var(--chrome-shadow), 0 20px 28px -10px var(--ring-shadow), inset 0 2px 2px var(--white), inset 0 -3px 5px rgba(54, 82, 112, 0.55);
+}
+.orb-bezel::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  top: 16%;
+  left: 22%;
+  width: 33%;
+  height: 12%;
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0));
+  transform: rotate(-30deg);
+  filter: blur(1px);
+  pointer-events: none;
+}
+.orb-ring {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: conic-gradient(from -90deg, var(--pink-500) 0 21%, var(--white) 21% 21.8%, var(--blue-500) 21.8% 70%, var(--white) 70% 70.8%, var(--lemon-400) 70.8% 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+}
+.orb-core {
+  grid-area: 1 / 1;
+  position: relative;
+  z-index: 2;
+  width: calc(100% - 2 * var(--ring-w));
+  height: calc(100% - 2 * var(--ring-w));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 22%, var(--white) 0%, rgba(255, 255, 255, 0.86) 14%, rgba(255, 255, 255, 0) 42%),
+    radial-gradient(circle at 68% 82%, var(--sky-300) 0%, rgba(167, 219, 255, 0) 56%),
+    linear-gradient(160deg, var(--sky-050) 0%, var(--sky-200) 50%, var(--sky-300) 100%);
+  box-shadow: inset 0 3px 6px rgba(255, 255, 255, 0.95), inset 0 -10px 18px rgba(44, 137, 213, 0.26), 0 8px 18px -8px var(--ring-shadow);
+}
+.orb-title {
+  margin: 0 0 1px;
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+}
+.orb-total {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+.orb-num {
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 13.8vw, 4.35rem);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  text-shadow: 0 2px 0 var(--white);
+  white-space: nowrap;
+}
+.orb-unit {
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.1em;
+  color: var(--cobalt-950);
+}
+.orb-meals {
+  margin: 0.35rem 0 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.34rem;
+  padding: 0.25rem 0.65rem 0.3rem;
+  border-radius: var(--radius-pill);
+  background: var(--white);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.1;
+  white-space: nowrap;
+  box-shadow: 0 2px 0 rgba(11, 77, 167, 0.22), inset 0 1px 0 var(--white);
+}
+.orb-meals__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--pink-500);
+  box-shadow: 0 0 0 2px rgba(255, 111, 190, 0.22);
+}
+.orb-spark {
+  position: absolute;
+  z-index: 4;
+  aspect-ratio: 1;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 0 var(--ink-faint));
+}
+.orb-spark--a { top: 0.35rem; left: 0; width: clamp(1.55rem, 7vw, 2rem); color: var(--lemon-400); transform: rotate(-10deg); }
+.orb-spark--b { right: 0; bottom: 0.5rem; width: clamp(1.35rem, 6vw, 1.7rem); color: var(--pink-500); transform: rotate(12deg); }
+.orb-spark--c { top: 0.15rem; right: 0.55rem; width: clamp(0.8rem, 3.2vw, 1rem); color: var(--cobalt-600); transform: rotate(20deg); }
+
+/* ---------- Macros: glossy candy tiles ---------- */
+.macros {
+  width: 100%;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.macro {
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+  padding: 0.65rem 0.4rem 0.58rem;
+  border: 2px solid var(--white);
+  border-radius: var(--radius-md);
+  background: linear-gradient(180deg, var(--glass-top) 0%, var(--glass-mid) 46%, var(--sky-200) 100%);
+  text-align: center;
+  box-shadow: 0 4px 0 var(--card-fall), 0 12px 18px -12px var(--card-shadow-soft), inset 0 1px 0 var(--white);
+  --gem: var(--pink-500);
+}
+.macro::after {
+  content: "";
+  position: absolute;
+  left: 9px;
+  right: 9px;
+  top: 3px;
+  height: 42%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0));
+  pointer-events: none;
+}
+.macro > * { position: relative; z-index: 1; }
+.macro--carb { --gem: var(--blue-500); }
+.macro--fat { --gem: var(--lemon-400); }
+.macro__label {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.macro__gem {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--gem);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.85), 0 0 0 1.5px var(--ink-faint);
+}
+.macro__value {
+  margin: 0.25rem 0 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.15rem;
+  color: var(--ink);
+}
+.macro__value strong {
+  font-family: var(--font-display);
+  font-size: clamp(1.16rem, 5.4vw, 1.4rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+.macro__value span {
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--cobalt-900);
+}
+
+/* ---------- Primary CTA: glossy bubblegum pill ---------- */
+.cta {
+  position: relative;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 28px;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 72px;
+  padding: 10px 12px 10px 10px;
+  overflow: hidden;
+  border: 2px solid var(--white);
+  border-radius: var(--radius-pill);
+  background: linear-gradient(180deg, var(--pink-400) 0%, var(--pink-500) 38%, var(--pink-600) 100%);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 5px 0 var(--pink-700), 0 14px 24px -12px var(--pink-shadow), inset 0 2px 1px rgba(255, 255, 255, 0.78), inset 0 -4px 6px rgba(168, 31, 110, 0.24);
+  transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+}
+.cta::before {
+  content: "";
+  position: absolute;
+  inset: 3px 18px auto 18px;
+  height: 38%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.52), rgba(255, 255, 255, 0));
+  pointer-events: none;
+}
+.cta > * { position: relative; z-index: 1; }
+.cta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 0 var(--pink-700), 0 18px 26px -12px var(--pink-shadow), inset 0 2px 1px rgba(255, 255, 255, 0.78), inset 0 -4px 6px rgba(168, 31, 110, 0.24);
+}
+.cta:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 var(--pink-700), 0 8px 12px -10px var(--pink-shadow), inset 0 2px 1px rgba(255, 255, 255, 0.7), inset 0 -4px 6px rgba(168, 31, 110, 0.24);
+}
+.cta__icon {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--white);
+  border-radius: 50%;
+  background: linear-gradient(180deg, var(--white) 0%, var(--sky-100) 55%, var(--sky-200) 100%);
+  color: var(--ink);
+  box-shadow: 0 2px 0 rgba(120, 26, 84, 0.32), inset 0 -3px 0 rgba(120, 160, 195, 0.22);
+}
+.cta__icon svg { width: 21px; height: 21px; }
+.cta__copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cta__label {
+  font-family: var(--font-display);
+  font-size: clamp(1.02rem, 4.35vw, 1.18rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.003em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.cta__sub {
+  font-family: var(--font-display);
+  font-size: clamp(0.6875rem, 3.05vw, 0.78125rem);
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.cta__arrow {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--cobalt-900);
+  box-shadow: 0 2px 0 rgba(168, 31, 110, 0.35), inset 0 -2px 0 var(--sky-200);
+}
+.cta__arrow svg { width: 16px; height: 16px; transition: transform var(--dur-fast) var(--ease-out); }
+.cta:hover .cta__arrow svg { transform: translateX(2px); }
+
+/* ---------- Recent meals: puffy bubble cards ---------- */
+.meals { display: flex; flex-direction: column; gap: 0.6rem; min-width: 0; }
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-width: 0;
+  padding-inline: 0.125rem;
+}
+.section-head h2 {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.12rem, 4.8vw, 1.28rem);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.005em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.h-star {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--pink-500);
+  filter: drop-shadow(0 2px 0 var(--ink-faint));
+  transform: rotate(-8deg);
+}
+.more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.28rem;
+  min-height: 44px;
+  padding: 0 0.8rem 0 0.9rem;
+  border: 2px solid var(--white);
+  border-radius: var(--radius-pill);
+  background: linear-gradient(180deg, var(--white) 0%, var(--sky-100) 55%, var(--sky-200) 100%);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 0 3px 0 var(--card-fall), 0 8px 14px -8px var(--card-shadow-soft), inset 0 1px 0 var(--white);
+  transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+}
+.more svg { width: 14px; height: 14px; transition: transform var(--dur-fast) var(--ease-out); }
+.more:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 0 var(--card-fall), 0 12px 16px -8px var(--card-shadow-soft), inset 0 1px 0 var(--white);
+}
+.more:hover svg { transform: translateX(2px); }
+.more:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--card-fall), 0 6px 8px -8px var(--card-shadow-soft), inset 0 1px 0 var(--white);
+}
+.meal-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+.meal {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+  min-height: 72px;
+  padding: 8px 9px 8px 8px;
+  border: 2px solid var(--white);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, var(--glass-top) 0%, var(--glass-mid) 52%, var(--sky-100) 100%);
+  color: var(--ink);
+  text-decoration: none;
+  box-shadow: 0 4px 0 var(--card-fall), 0 14px 22px -14px var(--card-shadow-soft), inset 0 2px 0 var(--white);
+  transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+}
+.meal:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 var(--card-fall), 0 18px 26px -14px var(--card-shadow-soft), inset 0 2px 0 var(--white);
+}
+.meal:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--card-fall), 0 8px 12px -10px var(--card-shadow-soft), inset 0 2px 0 var(--white);
+}
+.meal__bubble {
+  position: relative;
+  flex: none;
+  width: 50px;
+  height: 50px;
+  overflow: hidden;
+  border: 3px solid var(--white);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--line-slate), 0 3px 0 rgba(90, 141, 190, 0.4);
+}
+.meal__bubble::after {
+  content: "";
+  position: absolute;
+  top: 7%;
+  left: 14%;
+  width: 52%;
+  height: 28%;
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0));
+  transform: rotate(-24deg);
+  pointer-events: none;
+}
+.meal__bubble svg { width: 100%; height: 100%; }
+.meal__body { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.meal__top { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.meal__name {
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: clamp(0.9rem, 4.05vw, 0.98rem);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0;
+  color: var(--ink);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.badge {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 7px 4px;
+  border: 1.5px solid var(--white);
+  border-radius: var(--radius-pill);
+  background: linear-gradient(180deg, var(--lemon-500) 0%, var(--lemon-400) 100%);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 0.66rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: 0 2px 0 var(--lemon-600);
+}
+.meal__meta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+.kcal {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px 4px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(180deg, var(--cobalt-700) 0%, var(--cobalt-900) 100%);
+  color: var(--white);
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 2px 0 var(--cobalt-950);
+}
+.meal__time {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+.meal__go {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--white);
+  border-radius: 50%;
+  background: linear-gradient(180deg, var(--white), var(--sky-200));
+  color: var(--cobalt-900);
+  box-shadow: 0 2px 0 var(--card-fall), inset 0 -1px 0 rgba(140, 180, 215, 0.25);
+}
+.meal__go svg { width: 14px; height: 14px; transition: transform var(--dur-fast) var(--ease-out); }
+.meal:hover .meal__go svg { transform: translateX(2px); }
+
+/* ---------- Bottom navigation: chrome capsule ---------- */
+.tabbar {
+  position: fixed;
+  left: 50%;
+  bottom: calc(10px + env(safe-area-inset-bottom));
+  z-index: 40;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  width: min(calc(100% - 1.5rem), calc(var(--shell-max) - 2 * var(--shell-pad)));
+  padding: 6px;
+  border: 2px solid transparent;
+  border-radius: var(--radius-pill);
+  background:
+    linear-gradient(180deg, var(--nav-glass-top) 0%, var(--nav-glass-bottom) 100%) padding-box,
+    conic-gradient(from 200deg, var(--chrome-0), var(--chrome-3), var(--chrome-0), var(--chrome-4), var(--chrome-0)) border-box;
+  box-shadow: 0 5px 0 var(--card-fall), 0 16px 28px -10px var(--ring-shadow), inset 0 2px 0 var(--white);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  transform: translateX(-50%);
+}
+.tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 56px;
+  padding: 4px 4px 5px;
+  border-radius: var(--radius-pill);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.15;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+}
+.tab__icon { width: 28px; height: 28px; display: grid; place-items: center; }
+.tab__icon svg { width: 22px; height: 22px; }
+.tab:hover { background: var(--blue-tint); }
+.tab:active { transform: scale(0.97); }
+.tab.is-active {
+  color: var(--white);
+  background: linear-gradient(180deg, var(--cobalt-600) 0%, var(--cobalt-950) 100%);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45), inset 0 -3px 0 var(--cobalt-shade), 0 3px 0 rgba(7, 49, 107, 0.28);
+}
+.tab.is-active:hover { background: linear-gradient(180deg, var(--cobalt-600) 0%, var(--cobalt-950) 100%); }
+.tab.is-active .tab__icon svg { width: 21px; height: 21px; }
+.tab--snap .tab__icon {
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--white);
+  border-radius: 50%;
+  background: linear-gradient(180deg, var(--pink-400) 0%, var(--pink-500) 55%, var(--pink-600) 100%);
+  color: var(--ink);
+  box-shadow: 0 2px 0 var(--pink-700), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+.tab--snap .tab__icon svg { width: 19px; height: 19px; }
+.tab--snap:hover { background: var(--blue-tint); }
+.tab:focus-visible { outline-offset: 2px; }
+
+/* ---------- Responsive refinements ---------- */
+@media (min-width: 360px) {
+  .meal__bubble { width: 54px; height: 54px; }
+}
+@media (max-width: 359px) {
+  .meal { gap: 8px; padding: 8px 8px 8px 7px; }
+  .meal__bubble { width: 48px; height: 48px; }
+  .meal__go { width: 24px; height: 24px; }
+  .meal__top { gap: 4px; }
+  .badge { padding: 3px 6px 4px; font-size: 0.64rem; }
+  .cta { gap: 8px; padding: 9px 10px 9px 9px; }
+  .cta__arrow { width: 26px; height: 26px; }
+}
+@media (min-width: 480px) {
+  .shell { padding-top: 1.25rem; }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .brand__plate:hover, .brand__plate:active, .cta:hover, .cta:active, .cta:hover .cta__arrow svg,
+  .more:hover, .more:active, .more:hover svg, .meal:hover, .meal:active, .meal:hover .meal__go svg,
+  .tab:active { transform: none; }
+}
+  </style>
+</head>
+<body>
+  <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+    <symbol id="px-star" viewBox="0 0 24 24">
+      <g fill="currentColor">
+        <rect x="10" y="0" width="4" height="8" />
+        <rect x="10" y="16" width="4" height="8" />
+        <rect x="0" y="10" width="8" height="4" />
+        <rect x="16" y="10" width="8" height="4" />
+        <rect x="8" y="8" width="8" height="8" />
+        <rect x="6" y="6" width="2" height="2" />
+        <rect x="16" y="6" width="2" height="2" />
+        <rect x="6" y="16" width="2" height="2" />
+        <rect x="16" y="16" width="2" height="2" />
+      </g>
+    </symbol>
+    <symbol id="sparkle" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M12 1.2c.8 6 4.2 9.4 10.2 10.2-6 .8-9.4 4.2-10.2 10.2-.8-6-4.2-9.4-10.2-10.2 6-.8 9.4-4.2 10.2-10.2Z" />
+    </symbol>
+  </svg>
+
+  <div class="backdrop" aria-hidden="true">
+    <div class="backdrop__grid"></div>
+    <span class="backdrop__bubble backdrop__bubble--pink"></span>
+    <span class="backdrop__bubble backdrop__bubble--pink-sm"></span>
+    <span class="backdrop__bubble backdrop__bubble--blue"></span>
+    <svg class="backdrop__star backdrop__star--a" viewBox="0 0 24 24"><use href="#px-star" /></svg>
+    <svg class="backdrop__star backdrop__star--b" viewBox="0 0 24 24"><use href="#sparkle" /></svg>
+  </div>
+
+  <div class="shell" id="home">
+    <header class="masthead">
+      <div class="brand">
+        <svg class="brand__star brand__star--l" viewBox="0 0 24 24" aria-hidden="true"><use href="#px-star" /></svg>
+        <a class="brand__plate" href="#home" aria-label="NUP/CAL หน้าหลัก">NUP<span class="brand__slash" aria-hidden="true">/</span>CAL</a>
+        <svg class="brand__star brand__star--r" viewBox="0 0 24 24" aria-hidden="true"><use href="#sparkle" /></svg>
+      </div>
+      <p class="date"><span class="date__dot" aria-hidden="true"></span>อ. 30 ธ.ค. · 2569</p>
+    </header>
+
+    <main class="stack">
+      <section class="energy" aria-labelledby="today-title">
+        <div class="orb-stage">
+          <svg class="orb-spark orb-spark--a" viewBox="0 0 24 24" aria-hidden="true"><use href="#sparkle" /></svg>
+          <svg class="orb-spark orb-spark--b" viewBox="0 0 24 24" aria-hidden="true"><use href="#px-star" /></svg>
+          <svg class="orb-spark orb-spark--c" viewBox="0 0 24 24" aria-hidden="true"><use href="#sparkle" /></svg>
+          <div class="orb-bezel">
+            <div class="orb-ring" role="img" aria-label="สัดส่วนพลังงาน: โปรตีน 21% คาร์บ 49% ไขมัน 30%"></div>
+            <div class="orb-core">
+              <h1 class="orb-title" id="today-title">วันนี้</h1>
+              <p class="orb-total">
+                <span class="orb-num">1,240</span>
+                <span class="orb-unit">kcal</span>
+              </p>
+              <p class="orb-meals"><span class="orb-meals__dot" aria-hidden="true"></span>3 มื้อ</p>
+            </div>
+          </div>
+        </div>
+
+        <dl class="macros" aria-label="สารอาหารหลัก">
+          <div class="macro macro--protein">
+            <dt class="macro__label"><span class="macro__gem" aria-hidden="true"></span>โปรตีน</dt>
+            <dd class="macro__value"><strong>62</strong><span>g</span></dd>
+          </div>
+          <div class="macro macro--carb">
+            <dt class="macro__label"><span class="macro__gem" aria-hidden="true"></span>คาร์บ</dt>
+            <dd class="macro__value"><strong>148</strong><span>g</span></dd>
+          </div>
+          <div class="macro macro--fat">
+            <dt class="macro__label"><span class="macro__gem" aria-hidden="true"></span>ไขมัน</dt>
+            <dd class="macro__value"><strong>41</strong><span>g</span></dd>
+          </div>
+        </dl>
+      </section>
+
+      <button class="cta" type="button">
+        <span class="cta__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 8.5h3l1.4-2.2h7.2L17 8.5h3a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1Z" />
+            <circle cx="12" cy="13.3" r="3.2" />
+          </svg>
+        </span>
+        <span class="cta__copy">
+          <span class="cta__label">บันทึกอาหารใหม่</span>
+          <span class="cta__sub">ถ่ายรูป · สแกนฉลาก · พิมพ์ชื่อ</span>
+        </span>
+        <span class="cta__arrow" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h13M13 6l6 6-6 6" />
+          </svg>
+        </span>
+      </button>
+
+      <section class="meals" id="meals" aria-labelledby="meals-title">
+        <div class="section-head">
+          <h2 id="meals-title">
+            <svg class="h-star" viewBox="0 0 24 24" aria-hidden="true"><use href="#sparkle" /></svg>มื้อล่าสุด
+          </h2>
+          <a class="more" href="#meals">ดูทั้งหมด
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h13M13 6l6 6-6 6" />
+            </svg>
+          </a>
+        </div>
+
+        <ul class="meal-list" role="list">
+          <li>
+            <a class="meal" href="#meal-khao-man-gai">
+              <span class="meal__bubble" aria-hidden="true">
+                <svg viewBox="0 0 64 64" focusable="false">
+                  <rect width="64" height="64" fill="var(--coral)" />
+                  <rect x="4" y="4" width="5" height="5" fill="var(--apricot)" opacity="0.85" />
+                  <rect x="55" y="55" width="5" height="5" fill="var(--teal)" opacity="0.8" />
+                  <circle cx="32" cy="35" r="22" fill="var(--cream)" opacity="0.3" />
+                  <circle cx="32" cy="34" r="20" fill="var(--cream)" />
+                  <ellipse cx="32" cy="37" rx="14" ry="11" fill="var(--art-cream)" />
+                  <path d="M21 29c4-4 17-4 22 0-4 5-18 5-22 0Z" fill="var(--apricot)" />
+                  <path d="M20 34c5-4 19-4 24 0-4 5-20 5-24 0Z" fill="var(--cream-soft)" />
+                  <path d="M21 39c4-4 18-4 22 0-4 4-18 4-22 0Z" fill="var(--apricot)" />
+                  <path d="M22 29c4-4 16-4 20 0" fill="none" stroke="var(--coral-deep)" stroke-width="1.2" opacity="0.5" />
+                  <g transform="rotate(-28 46 26)">
+                    <rect x="41" y="23" width="11" height="5" rx="2.5" fill="var(--teal)" />
+                    <rect x="42" y="24.3" width="9" height="2.4" rx="1.2" fill="var(--art-cream)" opacity="0.55" />
+                  </g>
+                  <path d="M16 37c-2 1-3 3-2 5 2 0 4-1 5-3Z" fill="var(--art-leaf)" />
+                  <circle cx="24" cy="45" r="2.3" fill="var(--coral-hot)" />
+                  <circle cx="39" cy="44" r="1.6" fill="var(--art-leaf-deep)" />
+                </svg>
+              </span>
+              <span class="meal__body">
+                <span class="meal__top">
+                  <span class="meal__name">ข้าวมันไก่ไม่เอาหนัง</span>
+                </span>
+                <span class="meal__meta">
+                  <span class="kcal">540 kcal</span>
+                  <span class="meal__time">12:42 · วันนี้</span>
+                </span>
+              </span>
+              <span class="meal__go" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 12h13M13 6l6 6-6 6" />
+                </svg>
+              </span>
+            </a>
+          </li>
+          <li>
+            <a class="meal" href="#meal-iced-latte">
+              <span class="meal__bubble" aria-hidden="true">
+                <svg viewBox="0 0 64 64" focusable="false">
+                  <rect width="64" height="64" fill="var(--teal-deep)" />
+                  <rect x="5" y="5" width="5" height="5" fill="var(--teal)" opacity="0.85" />
+                  <rect x="54" y="54" width="5" height="5" fill="var(--apricot)" opacity="0.85" />
+                  <path d="M42 6 36 21" stroke="var(--coral)" stroke-width="4.5" stroke-linecap="round" />
+                  <rect x="19" y="15" width="26" height="42" rx="9" fill="var(--cream)" opacity="0.24" />
+                  <rect x="19" y="15" width="26" height="42" rx="9" fill="none" stroke="var(--cream)" stroke-width="1.6" />
+                  <rect x="23" y="26" width="18" height="26" rx="5" fill="var(--art-coffee)" />
+                  <rect x="23" y="20" width="18" height="10" rx="4" fill="var(--art-cream)" />
+                  <rect x="23" y="28.5" width="18" height="5" fill="var(--art-coffee)" opacity="0.5" />
+                  <rect x="27" y="32" width="6" height="6" rx="1.5" fill="var(--cream)" opacity="0.36" transform="rotate(-12 27 32)" />
+                  <rect x="33" y="38" width="6" height="6" rx="1.5" fill="var(--cream)" opacity="0.28" transform="rotate(14 33 38)" />
+                  <rect x="22" y="16" width="20" height="4" rx="2" fill="var(--cream)" />
+                  <rect x="25" y="24" width="3" height="30" rx="1.5" fill="var(--cream)" opacity="0.28" />
+                </svg>
+              </span>
+              <span class="meal__body">
+                <span class="meal__top">
+                  <span class="meal__name">ลาเต้เย็นไม่หวาน</span>
+                  <span class="badge">ของว่าง</span>
+                </span>
+                <span class="meal__meta">
+                  <span class="kcal">120 kcal</span>
+                  <span class="meal__time">09:15 · วันนี้</span>
+                </span>
+              </span>
+              <span class="meal__go" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 12h13M13 6l6 6-6 6" />
+                </svg>
+              </span>
+            </a>
+          </li>
+          <li>
+            <a class="meal" href="#meal-grilled-chicken-salad">
+              <span class="meal__bubble" aria-hidden="true">
+                <svg viewBox="0 0 64 64" focusable="false">
+                  <rect width="64" height="64" fill="var(--cobalt-600)" />
+                  <rect x="5" y="5" width="5" height="5" fill="var(--pink-400)" opacity="0.9" />
+                  <rect x="54" y="54" width="5" height="5" fill="var(--lemon-400)" opacity="0.95" />
+                  <path d="M17 31c-2-5 1-8 4-9 1 4 1 6 3 8Z" fill="var(--art-leaf)" />
+                  <path d="M28 27c0-5 4-7 7-6-1 4-2 6-4 8Z" fill="var(--teal)" />
+                  <path d="M40 29c2-4 6-4 8-2-2 3-4 4-6 5Z" fill="var(--art-leaf)" />
+                  <path d="M11 32h42c0 12-8 20-21 20S11 44 11 32Z" fill="var(--cream)" />
+                  <path d="M15 36h34c-1 3-3 5-5 7H20c-2-2-4-4-5-7Z" fill="var(--art-cream)" opacity="0.8" />
+                  <ellipse cx="32" cy="33" rx="20" ry="5.5" fill="var(--art-leaf-deep)" />
+                  <ellipse cx="24" cy="32" rx="5" ry="2.6" fill="var(--teal)" />
+                  <ellipse cx="39" cy="32" rx="6" ry="2.8" fill="var(--art-leaf)" />
+                  <rect x="25" y="27" width="14" height="5" rx="2.5" fill="var(--apricot)" transform="rotate(-12 25 27)" />
+                  <rect x="29" y="32" width="14" height="5" rx="2.5" fill="var(--cream)" transform="rotate(9 29 32)" />
+                  <rect x="21" y="33" width="12" height="4.5" rx="2.2" fill="var(--apricot)" transform="rotate(18 21 33)" />
+                  <circle cx="41" cy="36" r="2.4" fill="var(--art-tomato)" />
+                  <circle cx="26" cy="38" r="2" fill="var(--art-tomato)" />
+                  <ellipse cx="32" cy="55" rx="10" ry="2.5" fill="var(--ink)" opacity="0.3" />
+                </svg>
+              </span>
+              <span class="meal__body">
+                <span class="meal__top">
+                  <span class="meal__name">สลัดอกไก่ย่าง</span>
+                </span>
+                <span class="meal__meta">
+                  <span class="kcal">580 kcal</span>
+                  <span class="meal__time">07:50 · วันนี้</span>
+                </span>
+              </span>
+              <span class="meal__go" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 12h13M13 6l6 6-6 6" />
+                </svg>
+              </span>
+            </a>
+          </li>
+        </ul>
+      </section>
+    </main>
+  </div>
+
+  <nav class="tabbar" aria-label="เมนูหลัก">
+    <a class="tab is-active" href="#home" aria-current="page">
+      <span class="tab__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 10.5 12 4l8 6.5V20H4v-9.5Z" />
+          <path d="M9.5 20v-5.25h5V20" />
+        </svg>
+      </span>
+      <span class="tab__label">หน้าหลัก</span>
+    </a>
+    <a class="tab tab--snap" href="#camera">
+      <span class="tab__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 8.5h3l1.4-2.2h7.2L17 8.5h3a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1Z" />
+          <circle cx="12" cy="13.3" r="3.2" />
+        </svg>
+      </span>
+      <span class="tab__label">ถ่ายรูป</span>
+    </a>
+    <a class="tab" href="#history">
+      <span class="tab__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 5v4h4" />
+          <path d="M5.2 9A8.3 8.3 0 1 1 6 16.7" />
+          <path d="M12 8v4.4l3 1.8" />
+        </svg>
+      </span>
+      <span class="tab__label">ประวัติ</span>
+    </a>
+  </nav>
+</body>
+</html>

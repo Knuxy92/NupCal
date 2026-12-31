@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#F4EDE1" />
+  <title>NupCal — ออฟไลน์</title>
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      display: grid;
+      place-items: center;
+      min-height: 100dvh;
+      padding: 1.5rem;
+      background: #F4EDE1;
+      color: #211E18;
+      font-family: "IBM Plex Sans Thai", "Leelawadee UI", "Segoe UI", system-ui, sans-serif;
+    }
+    main {
+      width: min(100%, 22rem);
+      padding: 1.5rem 1.25rem 1.35rem;
+      border: 1px solid #E4D9C6;
+      border-radius: 1.75rem;
+      background: #FFFDF7;
+      box-shadow: 0 1.25rem 2.5rem -1.5rem rgba(33, 30, 24, 0.35);
+      text-align: center;
+    }
+    .mark {
+      display: inline-grid;
+      place-items: center;
+      width: 4.25rem;
+      height: 4.25rem;
+      border-radius: 1.3rem;
+      background: #211E18;
+    }
+    .mark svg { width: 2.6rem; height: 2.6rem; display: block; }
+    h1 { margin: 1rem 0 0.35rem; font-size: 1.35rem; line-height: 1.25; }
+    p { margin: 0; color: #5B5449; font-size: 0.94rem; line-height: 1.55; }
+    button {
+      width: 100%;
+      min-height: 3rem;
+      margin-top: 1.25rem;
+      border: 0;
+      border-radius: 1rem;
+      background: #211E18;
+      color: #FFFDF7;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    button:active { transform: scale(0.985); }
+    .hint { margin-top: 0.85rem; font-size: 0.78rem; color: #8A7F70; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="mark" aria-hidden="true">
+      <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+        <path d="M102 382V134L260 382V134" fill="none" stroke="#FFFDF7" stroke-width="66" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M346 380L412 132" fill="none" stroke="#F2D88C" stroke-width="62" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <h1>ยังต่ออินเทอร์เน็ตไม่ได้</h1>
+    <p>NupCal ต้องใช้อินเทอร์เน็ตเพื่อวิเคราะห์อาหารและโหลดข้อมูลล่าสุด กรุณาตรวจสอบสัญญาณแล้วลองอีกครั้ง</p>
+    <button type="button" onclick="location.href='https://nup-cal.vercel.app/'">ลองอีกครั้ง</button>
+    <p class="hint">ประวัติในเครื่องยังอยู่ครบ ไม่ได้ถูกลบ</p>
+  </main>
+</body>
+</html>

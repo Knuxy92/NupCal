@@ -1,0 +1,1071 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F4F8F7">
+<meta name="description" content="NupCal หน้าหลัก — สรุปพลังงานและมื้ออาหารวันนี้">
+<title>NupCal — หน้าหลัก</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Sans+Thai:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+/* NupCal · Home mockup · Clinical Clean
+   pre-emit critique: P5 H4 E5 S4 R5 V5 */
+:root {
+  --paper: #E6EFEC;
+  --canvas: #F4F8F7;
+  --canvas-top: #EAF3F0;
+  --surface: #FFFFFF;
+  --surface-tint: #F8FBFA;
+  --accent-soft: #E4F1EE;
+  --ink: #102522;
+  --ink-2: #39524D;
+  --muted: #526661;
+  --line: #D6E4E0;
+  --line-soft: #E4EEEA;
+  --line-strong: #BED4CE;
+  --accent: #0A6B61;
+  --accent-strong: #07544C;
+  --cta-sub: #D8EEEA;
+  --focus: #07544C;
+  --protein: #0A6B61;
+  --carb: #3F6C86;
+  --fat: #7BA59A;
+  --font-sans: "IBM Plex Sans Thai", "Noto Sans Thai", "Sarabun", "Tahoma", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", "IBM Plex Sans Thai", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --gutter: clamp(1rem, 4.6vw, 1.5rem);
+  --radius-card: 15px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --nav-h: 66px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { overflow-x: clip; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-width: 0;
+  overflow-x: clip;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+body:has(dialog[open]) { overflow-y: hidden; }
+button, a { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
+button { cursor: pointer; }
+svg { display: block; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+.app {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 30rem;
+  min-height: 100dvh;
+  margin-inline: auto;
+  padding: 0 var(--gutter) calc(var(--nav-h) + 2.4rem + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, var(--canvas-top) 0, var(--canvas) 16rem);
+}
+
+/* ---------- Header ---------- */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 56px;
+  padding-top: calc(0.5rem + env(safe-area-inset-top));
+  padding-bottom: 0.25rem;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: none;
+  min-height: 44px;
+  border-radius: 8px;
+  text-decoration: none;
+}
+.brand-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+.brand-mark svg { width: 18px; height: 18px; }
+.wordmark {
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.065em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.wordmark .slash { color: var(--accent); margin-inline: 0.04em; }
+.date {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex: none;
+  height: 30px;
+  margin: 0;
+  padding: 0 clamp(0.45rem, 2vw, 0.625rem);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.84);
+  color: var(--ink-2);
+  font-size: clamp(0.68rem, 3.05vw, 0.78rem);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.date svg { width: 13px; height: 13px; flex: none; color: var(--accent); }
+
+/* ---------- Summary card ---------- */
+.summary { margin-top: 0.35rem; }
+.summary-card {
+  position: relative;
+  overflow: hidden;
+  padding: 1rem 1.05rem 1.05rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(16, 37, 34, 0.04), 0 12px 28px -20px rgba(16, 37, 34, 0.22);
+}
+.summary-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.summary-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.summary-label::before {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.meal-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  height: 27px;
+  padding: 0 0.6rem;
+  border: 1px solid #CFE4DF;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.meal-chip svg { width: 13px; height: 13px; }
+.total {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  margin-top: 0.5rem;
+}
+.total-num {
+  font-family: var(--font-mono);
+  font-size: clamp(3.3rem, 16.2vw, 4.4rem);
+  font-weight: 500;
+  line-height: 0.98;
+  letter-spacing: -0.055em;
+  color: var(--ink);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.total-unit {
+  font-family: var(--font-mono);
+  font-size: clamp(0.78rem, 3.4vw, 0.92rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: var(--accent);
+  white-space: nowrap;
+}
+.macro-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.9rem;
+  padding-top: 0.72rem;
+  border-top: 1px solid var(--line-soft);
+  color: var(--muted);
+  font-size: 0.6875rem;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.macro-head strong { font-weight: 600; color: var(--ink-2); letter-spacing: 0.01em; }
+.macro-head span { font-variant-numeric: tabular-nums; }
+.macros {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0.58rem 0 0;
+}
+.macro { min-width: 0; }
+.macro + .macro {
+  margin-left: clamp(0.55rem, 2.6vw, 0.85rem);
+  padding-left: clamp(0.55rem, 2.6vw, 0.85rem);
+  border-left: 1px solid var(--line-soft);
+}
+.macro dt {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem;
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.macro dt .pct {
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--muted);
+}
+.macro dd { margin: 0.12rem 0 0; }
+.macro-val {
+  display: block;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: clamp(1.2rem, 5.4vw, 1.45rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.macro-val .unit {
+  margin-left: 0.08em;
+  font-family: var(--font-sans);
+  font-size: 0.72em;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--ink-2);
+}
+.meter {
+  position: relative;
+  display: block;
+  height: 4px;
+  margin-top: 0.55rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #E5EEEC;
+}
+.meter i {
+  display: block;
+  width: var(--v);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--meter, var(--accent));
+}
+.macro.is-protein { --meter: var(--protein); }
+.macro.is-carb { --meter: var(--carb); }
+.macro.is-fat { --meter: var(--fat); }
+
+/* ---------- Primary CTA ---------- */
+.cta {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 74px;
+  margin-top: 0.95rem;
+  padding: 0.75rem 0.8rem;
+  border: 1px solid rgba(7, 84, 76, 0.28);
+  border-radius: 14px;
+  background: var(--accent);
+  color: #fff;
+  text-align: left;
+  box-shadow: 0 12px 22px -16px rgba(10, 107, 97, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  transition: background 0.18s var(--ease), transform 0.18s var(--ease), box-shadow 0.18s var(--ease);
+}
+.cta:hover { background: var(--accent-strong); }
+.cta:active { transform: translateY(1px) scale(0.995); box-shadow: 0 5px 10px -8px rgba(10, 107, 97, 0.7); }
+.cta:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.cta-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+.cta-icon svg { width: 22px; height: 22px; }
+.cta-copy { display: flex; flex-direction: column; justify-content: center; gap: 0.15rem; flex: 1; min-width: 0; }
+.cta-title {
+  color: #fff;
+  font-size: clamp(1rem, 4.3vw, 1.1rem);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+}
+.cta-sub {
+  color: var(--cta-sub);
+  font-size: clamp(0.7rem, 3.02vw, 0.78rem);
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.cta-go { display: grid; place-items: center; flex: none; width: 24px; height: 24px; color: #fff; }
+.cta-go svg { width: 20px; height: 20px; }
+
+/* ---------- Recent meals ---------- */
+.meals { margin-top: 1.4rem; }
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 44px;
+  margin-bottom: 0.3rem;
+}
+.section-title {
+  margin: 0;
+  color: var(--ink);
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+}
+.all-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  min-height: 44px;
+  margin-right: -0.4rem;
+  padding: 0 0.4rem;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  transition: background 0.16s var(--ease), color 0.16s var(--ease);
+}
+.all-link:hover { background: var(--accent-soft); color: var(--accent-strong); }
+.all-link:active { background: #D7EAE5; }
+.all-link svg { width: 15px; height: 15px; }
+.meals-card {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(16, 37, 34, 0.03);
+}
+.meal-list { list-style: none; margin: 0; padding: 0; }
+.meal {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
+  padding: 0.78rem 0.8rem;
+}
+.meal + .meal { border-top: 1px solid var(--line-soft); }
+.meal-thumb {
+  flex: none;
+  width: 50px;
+  height: 50px;
+  overflow: hidden;
+  border: 1px solid #D4E5E0;
+  border-radius: 11px;
+  background: #E8F2EF;
+}
+.meal-thumb svg { width: 100%; height: 100%; }
+.meal-body { flex: 1; min-width: 0; }
+.meal-name {
+  margin: 0;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: clamp(0.9rem, 3.95vw, 0.98rem);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.003em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.meal-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 0 0.28rem;
+  margin: 0.22rem 0 0;
+  color: var(--muted);
+  font-size: clamp(0.68rem, 2.95vw, 0.74rem);
+  line-height: 1.4;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.meal-meta time { font-family: var(--font-mono); font-size: 0.94em; letter-spacing: -0.01em; }
+.meal-meta .kcal { color: var(--ink-2); font-weight: 600; }
+.meal-meta .sep { color: #6F8781; }
+.tag {
+  display: inline-flex;
+  align-items: center;
+  height: 19px;
+  padding: 0 0.38rem;
+  border: 1px solid #C6DCD6;
+  border-radius: 5px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-size: 0.64rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* ---------- Bottom navigation ---------- */
+.bottom-nav {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 40;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.nav-inner {
+  pointer-events: auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+  max-width: 30rem;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: 0 -10px 26px -22px rgba(16, 37, 34, 0.4);
+}
+.nav-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.22rem;
+  min-width: 0;
+  min-height: var(--nav-h);
+  padding: 0.35rem 0.25rem;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.16s var(--ease);
+}
+.nav-ico {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 27px;
+  border-radius: 8px;
+  transition: background 0.18s var(--ease), color 0.18s var(--ease);
+}
+.nav-ico svg { width: 21px; height: 21px; }
+.nav-item:hover { color: var(--ink); }
+.nav-item[aria-current="page"] { color: var(--accent); }
+.nav-item[aria-current="page"] .nav-ico { background: var(--accent-soft); color: var(--accent); }
+.nav-item[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 50%;
+  width: 30px;
+  height: 3px;
+  margin-left: -15px;
+  border-radius: 0 0 3px 3px;
+  background: var(--accent);
+}
+.nav-item:focus-visible { outline: 3px solid var(--focus); outline-offset: -4px; border-radius: 4px; }
+
+/* ---------- Bottom sheets ---------- */
+dialog.sheet {
+  position: fixed;
+  inset: auto 0 0 0;
+  width: 100%;
+  max-width: 30rem;
+  max-height: none;
+  margin: 0 auto;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+}
+dialog.sheet::backdrop { background: rgba(8, 26, 23, 0.48); }
+.sheet-panel {
+  max-height: 88dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.55rem var(--gutter) calc(1.25rem + env(safe-area-inset-bottom));
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  border-radius: 20px 20px 0 0;
+  background: var(--surface);
+  box-shadow: 0 -18px 50px rgba(8, 26, 23, 0.22);
+}
+.sheet-grip { width: 36px; height: 4px; margin: 0 auto 0.85rem; border-radius: 999px; background: #D2E1DD; }
+.sheet-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.85rem;
+}
+.sheet-kicker {
+  margin: 0 0 0.2rem;
+  color: var(--accent);
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.06em;
+}
+.sheet-title {
+  margin: 0;
+  color: var(--ink);
+  font-size: 1.22rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+.close-btn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: -0.35rem -0.45rem 0 0;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--surface);
+  color: var(--ink-2);
+  transition: background 0.16s var(--ease), border-color 0.16s var(--ease);
+}
+.close-btn:hover { background: var(--surface-tint); border-color: var(--line-strong); }
+.close-btn svg { width: 19px; height: 19px; }
+.options { display: flex; flex-direction: column; gap: 0.5rem; }
+.option {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  width: 100%;
+  min-height: 64px;
+  padding: 0.62rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-tint);
+  text-align: left;
+  transition: background 0.16s var(--ease), border-color 0.16s var(--ease), transform 0.12s var(--ease);
+}
+.option:hover { background: #F1F8F6; border-color: var(--line-strong); }
+.option:active { transform: scale(0.995); }
+.option:focus-visible { outline-offset: 2px; }
+.option-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.option-icon svg { width: 20px; height: 20px; }
+.option-copy { display: flex; flex-direction: column; gap: 0.1rem; flex: 1; min-width: 0; }
+.option-copy strong {
+  color: var(--ink);
+  font-size: 0.94rem;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.option-copy small {
+  color: var(--muted);
+  font-size: clamp(0.68rem, 2.95vw, 0.75rem);
+  font-weight: 400;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.option-go { flex: none; width: 17px; height: 17px; color: #647C76; }
+.sheet-meals {
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-tint);
+  list-style: none;
+}
+.sheet-meal {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+  padding: 0.7rem 0.75rem;
+}
+.sheet-meal + .sheet-meal { border-top: 1px solid var(--line-soft); }
+.sheet-idx {
+  color: #5E7570;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+}
+.sheet-meal-body { min-width: 0; }
+.sheet-meal-name {
+  display: block;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.sheet-meal-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0.15rem 0 0;
+  color: var(--muted);
+  font-size: 0.7rem;
+  line-height: 1.4;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.sheet-meal-kcal {
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.sheet-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.65rem;
+  padding: 0.75rem 0.8rem;
+  border: 1px solid #CFE4DF;
+  border-radius: 11px;
+  background: var(--accent-soft);
+}
+.sheet-total span { color: var(--ink-2); font-size: 0.78rem; font-weight: 500; white-space: nowrap; }
+.sheet-total strong {
+  color: var(--accent-strong);
+  font-family: var(--font-mono);
+  font-size: 0.94rem;
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Motion & desktop column ---------- */
+@keyframes enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes sheet-in { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .topbar { animation: enter 0.34s var(--ease) both; }
+  .summary { animation: enter 0.4s 0.04s var(--ease) both; }
+  .cta { animation: enter 0.4s 0.09s var(--ease) both; }
+  .meals { animation: enter 0.42s 0.14s var(--ease) both; }
+  dialog.sheet[open] .sheet-panel { animation: sheet-in 0.26s var(--ease) both; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media (min-width: 25rem) {
+  .summary-card { padding: 1.12rem 1.25rem 1.18rem; }
+}
+@media (min-width: 40rem) {
+  body { background: radial-gradient(circle at 50% 0, #F0F6F4 0, #E2ECE9 46rem) fixed; }
+  .app { border-inline: 1px solid rgba(16, 37, 34, 0.09); box-shadow: 0 0 60px rgba(16, 37, 34, 0.07); }
+  .nav-inner { border-inline: 1px solid var(--line); }
+}
+</style>
+</head>
+<body>
+<div class="app" id="top">
+
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="NupCal กลับขึ้นด้านบน">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M2.8 12.2h4.1l2.2-5.4 4.1 10.4 2.2-5h4.9"/></svg>
+      </span>
+      <span class="wordmark">NUP<span class="slash">/</span>CAL</span>
+    </a>
+    <p class="date">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>
+      <span>อ. 30 ธ.ค. · 2569</span>
+    </p>
+  </header>
+
+  <main id="main">
+    <section class="summary" aria-labelledby="today-title">
+      <div class="summary-card">
+        <div class="summary-top">
+          <h1 class="summary-label" id="today-title">สรุปวันนี้</h1>
+          <span class="meal-chip">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 3v5.5a2.5 2.5 0 0 0 5 0V3M7.5 3v18M16.5 3c-1.8 1.7-2.5 4.3-2.5 7h2.5m0 0V3m0 7v11"/></svg>
+            <span>3 มื้อ</span>
+          </span>
+        </div>
+
+        <p class="total">
+          <span class="total-num">1,240</span>
+          <span class="total-unit">kcal</span>
+        </p>
+
+        <div class="macro-head">
+          <strong>สารอาหารหลัก</strong>
+          <span>สัดส่วนโดยมวล · 251 ก.</span>
+        </div>
+
+        <dl class="macros" aria-label="สารอาหารหลัก">
+          <div class="macro is-protein">
+            <dt>โปรตีน <span class="pct">25%</span></dt>
+            <dd>
+              <span class="macro-val">62<span class="unit">g</span></span>
+              <span class="meter" aria-hidden="true"><i style="--v:25%"></i></span>
+            </dd>
+          </div>
+          <div class="macro is-carb">
+            <dt>คาร์บ <span class="pct">59%</span></dt>
+            <dd>
+              <span class="macro-val">148<span class="unit">g</span></span>
+              <span class="meter" aria-hidden="true"><i style="--v:59%"></i></span>
+            </dd>
+          </div>
+          <div class="macro is-fat">
+            <dt>ไขมัน <span class="pct">16%</span></dt>
+            <dd>
+              <span class="macro-val">41<span class="unit">g</span></span>
+              <span class="meter" aria-hidden="true"><i style="--v:16%"></i></span>
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <button class="cta" type="button" data-open="addSheet">
+      <span class="cta-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13.5" r="3.5"/></svg>
+      </span>
+      <span class="cta-copy">
+        <span class="cta-title">บันทึกอาหารใหม่</span>
+        <span class="cta-sub">ถ่ายรูป · สแกนฉลาก · พิมพ์ชื่อ</span>
+      </span>
+      <span class="cta-go" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </span>
+    </button>
+
+    <section class="meals" id="meals" aria-labelledby="meals-title">
+      <div class="section-head">
+        <h2 class="section-title" id="meals-title">มื้อล่าสุด</h2>
+        <button class="all-link" type="button" data-open="allMeals">
+          <span>ดูทั้งหมด</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg>
+        </button>
+      </div>
+
+      <div class="meals-card">
+        <ul class="meal-list">
+          <li class="meal">
+            <span class="meal-thumb" aria-hidden="true">
+              <svg viewBox="0 0 64 64" focusable="false">
+                <rect width="64" height="64" fill="#E8F2EF"/>
+                <circle cx="32" cy="33" r="21" fill="#FFFFFF" stroke="#C9DDD7" stroke-width="1.5"/>
+                <path d="M27 21c5-2 10 0 12 5 2 5 0 9-5 11-5 2-9 0-10-4-1-5 0-9 3-12Z" fill="#F3EAD7" stroke="#E7D9BF" stroke-width="1"/>
+                <path d="M16 31c4-3 8-3 12-1l-3 8c-3 2-7 3-10 1-2-2-1-5 1-8Z" fill="#D9B78A"/>
+                <path d="M18 31c2 2 4 3 6 4M22 28c1 2 3 4 4 6" stroke="#B88F5E" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+                <circle cx="42" cy="40" r="4.3" fill="#2F806F"/>
+                <circle cx="42" cy="40" r="1.4" fill="#9CC7BD"/>
+                <circle cx="23" cy="42" r="1.5" fill="#8CAF7A"/>
+                <circle cx="26" cy="45" r="1.2" fill="#8CAF7A"/>
+              </svg>
+            </span>
+            <div class="meal-body">
+              <p class="meal-name">ข้าวมันไก่ไม่เอาหนัง</p>
+              <p class="meal-meta">
+                <span class="kcal">540 kcal</span>
+                <span class="sep" aria-hidden="true">·</span>
+                <time datetime="12:42">12:42</time>
+                <span class="sep" aria-hidden="true">·</span>
+                <span>วันนี้</span>
+              </p>
+            </div>
+          </li>
+
+          <li class="meal">
+            <span class="meal-thumb" aria-hidden="true">
+              <svg viewBox="0 0 64 64" focusable="false">
+                <rect width="64" height="64" fill="#E8F2EF"/>
+                <ellipse cx="32" cy="54.5" rx="13" ry="2.6" fill="#CFE2DD"/>
+                <path d="M25 12h16l-2 38a3 3 0 0 1-3 2.5h-6A3 3 0 0 1 27 50Z" fill="#FFFFFF" stroke="#BCD4CE" stroke-width="1.5"/>
+                <path d="M26 25h14l-1.2 25.5a2.5 2.5 0 0 1-2.5 2.3h-6.6a2.5 2.5 0 0 1-2.5-2.3Z" fill="#D7B58D"/>
+                <path d="M26 35h14l-.7 15.5a2 2 0 0 1-2 1.8h-8.6a2 2 0 0 1-2-1.8Z" fill="#B78A60"/>
+                <rect x="28.5" y="14" width="6.5" height="6.5" rx="1.4" fill="#EDF6F4"/>
+                <rect x="29" y="26" width="5.5" height="5.5" rx="1.3" fill="#F6EDE0" opacity="0.8" transform="rotate(12 32 29)"/>
+                <path d="M36 7.5 40 17" stroke="#0A6B61" stroke-width="2.2" stroke-linecap="round"/>
+                <path d="M23 12h20" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
+              </svg>
+            </span>
+            <div class="meal-body">
+              <p class="meal-name">ลาเต้เย็นไม่หวาน</p>
+              <p class="meal-meta">
+                <span class="tag">ของว่าง</span>
+                <span class="kcal">120 kcal</span>
+                <span class="sep" aria-hidden="true">·</span>
+                <time datetime="09:15">09:15</time>
+                <span class="sep" aria-hidden="true">·</span>
+                <span>วันนี้</span>
+              </p>
+            </div>
+          </li>
+
+          <li class="meal">
+            <span class="meal-thumb" aria-hidden="true">
+              <svg viewBox="0 0 64 64" focusable="false">
+                <rect width="64" height="64" fill="#E8F2EF"/>
+                <circle cx="19" cy="28" r="5" fill="#6C9E84"/>
+                <circle cx="27" cy="22" r="5.5" fill="#8CB39B"/>
+                <circle cx="37" cy="21" r="5" fill="#5E917C"/>
+                <circle cx="45" cy="28" r="5" fill="#8CB39B"/>
+                <path d="M15 32h34a17 17 0 0 1-34 0Z" fill="#FFFFFF" stroke="#C1D8D1" stroke-width="1.5"/>
+                <path d="M20 34c2-4 6-5 10-3l-2 7c-4 1-7 0-8-4Z" fill="#D9B78A"/>
+                <path d="M32 34c4-3 9-2 11 2-3 3-7 4-11 2Z" fill="#E3C8A4"/>
+                <circle cx="26" cy="40" r="2.6" fill="#2F806F"/>
+                <circle cx="38" cy="42" r="2.4" fill="#C97B62"/>
+                <path d="M30 46c2 1 4 1 6 0" stroke="#B7D2CA" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <div class="meal-body">
+              <p class="meal-name">สลัดอกไก่ย่าง</p>
+              <p class="meal-meta">
+                <span class="kcal">580 kcal</span>
+                <span class="sep" aria-hidden="true">·</span>
+                <time datetime="07:50">07:50</time>
+                <span class="sep" aria-hidden="true">·</span>
+                <span>วันนี้</span>
+              </p>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </main>
+</div>
+
+<nav class="bottom-nav" aria-label="การนำทางหลัก">
+  <div class="nav-inner">
+    <a class="nav-item" href="#top" aria-current="page">
+      <span class="nav-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M3.5 10.8 12 3.5l8.5 7.3"/><path d="M5.5 9.6V20h13V9.6"/><path d="M9.8 20v-5.4h4.4V20"/></svg>
+      </span>
+      <span>หน้าหลัก</span>
+    </a>
+    <button class="nav-item" type="button" data-open="addSheet">
+      <span class="nav-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13.5" r="3.5"/></svg>
+      </span>
+      <span>ถ่ายรูป</span>
+    </button>
+    <button class="nav-item" type="button" data-open="allMeals">
+      <span class="nav-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M3.8 12a8.2 8.2 0 1 0 2.5-5.9"/><path d="M3.8 4.6v4.2H8"/><path d="M12 8v4.3l2.8 1.7"/></svg>
+      </span>
+      <span>ประวัติ</span>
+    </button>
+  </div>
+</nav>
+
+<dialog class="sheet" id="addSheet" aria-labelledby="addTitle">
+  <div class="sheet-panel">
+    <div class="sheet-grip" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <div>
+        <p class="sheet-kicker">บันทึกอาหาร</p>
+        <h2 class="sheet-title" id="addTitle">เลือกวิธีบันทึก</h2>
+      </div>
+      <button class="close-btn" type="button" data-close aria-label="ปิดหน้าต่างบันทึกอาหาร">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="options">
+      <button class="option" type="button" data-close data-autofocus>
+        <span class="option-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13.5" r="3.5"/></svg>
+        </span>
+        <span class="option-copy">
+          <strong>ถ่ายรูปอาหาร</strong>
+          <small>เปิดกล้องเพื่อถ่ายมื้ออาหาร</small>
+        </span>
+        <svg class="option-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg>
+      </button>
+      <button class="option" type="button" data-close>
+        <span class="option-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M4 7V5.5A1.5 1.5 0 0 1 5.5 4H7M17 4h1.5A1.5 1.5 0 0 1 20 5.5V7M20 17v1.5a1.5 1.5 0 0 1-1.5 1.5H17M7 20H5.5A1.5 1.5 0 0 1 4 18.5V17"/><path d="M8 8.5v7M12 8.5v7M16 8.5v7"/></svg>
+        </span>
+        <span class="option-copy">
+          <strong>สแกนฉลากโภชนาการ</strong>
+          <small>อ่านค่าจากฉลากโภชนาการ</small>
+        </span>
+        <svg class="option-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg>
+      </button>
+      <button class="option" type="button" data-close>
+        <span class="option-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="3.5" y="6.5" width="17" height="11" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/></svg>
+        </span>
+        <span class="option-copy">
+          <strong>พิมพ์ชื่ออาหาร</strong>
+          <small>ค้นหาและบันทึกด้วยชื่อ</small>
+        </span>
+        <svg class="option-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg>
+      </button>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="sheet" id="allMeals" aria-labelledby="allTitle">
+  <div class="sheet-panel">
+    <div class="sheet-grip" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <div>
+        <p class="sheet-kicker">วันนี้ · 3 มื้อ</p>
+        <h2 class="sheet-title" id="allTitle">มื้อทั้งหมด</h2>
+      </div>
+      <button class="close-btn" type="button" data-close aria-label="ปิดหน้าต่างมื้อทั้งหมด">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <ul class="sheet-meals">
+      <li class="sheet-meal">
+        <span class="sheet-idx" aria-hidden="true">01</span>
+        <div class="sheet-meal-body">
+          <span class="sheet-meal-name">ข้าวมันไก่ไม่เอาหนัง</span>
+          <p class="sheet-meal-meta"><time datetime="12:42">12:42</time><span aria-hidden="true">·</span><span>วันนี้</span></p>
+        </div>
+        <span class="sheet-meal-kcal">540 kcal</span>
+      </li>
+      <li class="sheet-meal">
+        <span class="sheet-idx" aria-hidden="true">02</span>
+        <div class="sheet-meal-body">
+          <span class="sheet-meal-name">ลาเต้เย็นไม่หวาน</span>
+          <p class="sheet-meal-meta"><span class="tag">ของว่าง</span><time datetime="09:15">09:15</time><span aria-hidden="true">·</span><span>วันนี้</span></p>
+        </div>
+        <span class="sheet-meal-kcal">120 kcal</span>
+      </li>
+      <li class="sheet-meal">
+        <span class="sheet-idx" aria-hidden="true">03</span>
+        <div class="sheet-meal-body">
+          <span class="sheet-meal-name">สลัดอกไก่ย่าง</span>
+          <p class="sheet-meal-meta"><time datetime="07:50">07:50</time><span aria-hidden="true">·</span><span>วันนี้</span></p>
+        </div>
+        <span class="sheet-meal-kcal">580 kcal</span>
+      </li>
+    </ul>
+    <div class="sheet-total">
+      <span>รวมทั้งวัน</span>
+      <strong>1,240 kcal</strong>
+    </div>
+  </div>
+</dialog>
+
+<script>
+(function () {
+  var dialogs = {};
+  var lastOpener = null;
+
+  document.querySelectorAll('dialog.sheet').forEach(function (dialog) {
+    dialogs[dialog.id] = dialog;
+  });
+
+  function openSheet(id) {
+    var dialog = dialogs[id];
+    if (!dialog) return;
+    lastOpener = document.activeElement;
+    if (typeof dialog.showModal === 'function') {
+      dialog.showModal();
+    } else {
+      dialog.setAttribute('open', '');
+    }
+    var target = dialog.querySelector('[data-autofocus]') || dialog.querySelector('[data-close]');
+    if (target) target.focus();
+  }
+
+  document.addEventListener('click', function (event) {
+    var opener = event.target.closest('[data-open]');
+    if (opener) {
+      openSheet(opener.getAttribute('data-open'));
+      return;
+    }
+    var closer = event.target.closest('[data-close]');
+    if (closer) {
+      var dialog = closer.closest('dialog');
+      if (dialog) dialog.close();
+    }
+  });
+
+  Object.keys(dialogs).forEach(function (id) {
+    var dialog = dialogs[id];
+    dialog.addEventListener('click', function (event) {
+      if (event.target === dialog) dialog.close();
+    });
+    dialog.addEventListener('close', function () {
+      if (lastOpener && document.contains(lastOpener)) lastOpener.focus();
+    });
+  });
+})();
+</script>
+</body>
+</html>

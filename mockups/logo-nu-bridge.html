@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NupCal — NU Ligature Study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--canvas:#F4EDE1;--cream:#FFFDF7;--ink:#211E18;--ink-soft:#5B5449;--butter:#F2D88C;--butter-deep:#D9B55B;--line:#E4D9C6;--line-strong:#CFC2AA;--display:'Bricolage Grotesque',sans-serif;--body:'IBM Plex Sans Thai',sans-serif;}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--canvas);color:var(--ink);font-family:var(--body)}
+.page{max-width:960px;margin:0 auto;padding:44px 28px 64px}
+.kicker{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);font-weight:600;margin:0 0 8px}
+h1{font-family:var(--display);font-weight:800;font-size:40px;line-height:1.05;letter-spacing:-.04em;margin:0 0 10px}
+.head p{margin:0;color:var(--ink-soft);font-size:14px;max-width:62ch;line-height:1.6}
+.concept{background:var(--cream);border:1px solid var(--line);border-radius:26px;overflow:hidden;box-shadow:0 18px 40px -32px rgba(33,30,24,.35);margin-top:24px}
+.stage{position:relative;display:grid;place-items:center;min-height:230px;padding:44px 28px 34px;background:radial-gradient(circle at 1px 1px, rgba(33,30,24,.09) 1px, transparent 0) 0 0/18px 18px, var(--canvas)}
+.tag{position:absolute;top:14px;left:16px;font-family:var(--display);font-size:10px;font-weight:700;letter-spacing:.12em;color:var(--ink-soft);background:color-mix(in srgb,var(--cream) 86%,transparent);border:1px solid var(--line);padding:4px 8px;border-radius:999px}
+.meta{padding:16px 22px 20px;border-top:1px solid var(--line)}
+.meta h2{font-family:var(--display);font-size:18px;font-weight:700;letter-spacing:-.02em;margin:0 0 4px}
+.meta p{font-size:13px;line-height:1.55;color:var(--ink-soft);margin:0;max-width:64ch}
+.logo{display:inline-flex;align-items:baseline;font-family:var(--display);font-weight:800;font-size:var(--size,68px);line-height:1;letter-spacing:-.055em;color:var(--ink);white-space:nowrap;user-select:none}
+.logo .tail{display:inline-block;padding-bottom:.03em}
+.logo .dot{display:inline-block;width:.17em;height:.17em;border-radius:50%;background:var(--butter-deep);margin-left:.06em;transform:translateY(-.01em)}
+.logo.sm{font-size:23px}
+.nu{flex:none;display:block;height:.94em;width:auto;overflow:visible;margin-right:-.02em;transform:translateY(.055em)}
+.nu .n{fill:none;stroke:var(--ink);stroke-width:46;stroke-linecap:round;stroke-linejoin:round}
+.nu .u-butter{fill:none;stroke:var(--butter-deep);stroke-width:42;stroke-linecap:round;stroke-linejoin:round}
+.nu .u-ink{fill:none;stroke:var(--ink);stroke-width:46;stroke-linecap:round;stroke-linejoin:round}
+.nu .u-slash{fill:none;stroke:var(--butter-deep);stroke-width:20;stroke-linecap:round}
+.rows{display:grid;gap:14px;margin-top:26px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:26px;padding:18px 22px;border-radius:20px;background:var(--cream);border:1px solid var(--line)}
+.row.dark{background:var(--ink);border-color:var(--ink)}
+.row.dark .logo{color:var(--cream)}
+.row.dark .nu .n,.row.dark .nu .u-ink{stroke:#FFFDF7}
+.row.dark .nu .u-butter{stroke:var(--butter)}
+.row-label{width:110px;flex:none;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+.row.dark .row-label{color:#a99d8a}
+.note{font-size:12px;color:var(--ink-soft);line-height:1.6;margin:18px 2px 0}
+</style>
+</head>
+<body>
+<div class="page">
+  <p class="kicker">NupCal · Lowercase Dot · NU Ligature</p>
+  <h1>nupcal. — NU ต่อเนื่อง</h1>
+  <p>เส้นสแลชสีเนยไม่ใช่แค่โค้งเข้าใกล้ u แต่ไต่ขึ้นเป็นตัว u เอง โดยใช้ขาสุดท้ายของ N เป็นต้นกำเนิด แล้วไหลต่อเป็นตัวอักษร u ตัวเดียว</p>
+
+  <section class="concept">
+    <div class="stage">
+      <span class="tag">A · BUTTER U LIGATURE</span>
+      <div class="logo" style="--size:74px" aria-label="Nupcal.">
+        <svg class="nu" viewBox="0 0 270 270" aria-hidden="true">
+          <path class="n" d="M38 216V46L126 216V46"/>
+          <path class="u-butter" d="M126 196C126 228 146 238 168 236C188 234 204 220 206 188V108"/>
+        </svg>
+        <span class="tail">pcal</span><span class="dot" aria-hidden="true"></span>
+      </div>
+    </div>
+    <div class="meta">
+      <h2>A — N + Butter U Ligature</h2>
+      <p>ใช้ขาขวาของ N เป็นขาซ้ายของ u แล้วสแลชสีเนยโค้งลงและไต่ขึ้นเป็นตัว u ไปจบที่ระดับ x-height ต่อด้วย pcal ใน Bricolage 800 และจุดเนยท้ายคำ</p>
+    </div>
+  </section>
+
+  <section class="concept">
+    <div class="stage">
+      <span class="tag">B · INK U + BUTTER INNER ARC</span>
+      <div class="logo" style="--size:74px" aria-label="Nupcal.">
+        <svg class="nu" viewBox="0 0 270 270" aria-hidden="true">
+          <path class="n" d="M38 216V46L126 216V46"/>
+          <path class="u-ink" d="M126 186V190C126 222 146 234 168 234C190 234 206 222 206 190V108"/>
+          <path class="u-slash" d="M146 226C162 236 184 232 198 214"/>
+        </svg>
+        <span class="tail">pcal</span><span class="dot" aria-hidden="true"></span>
+      </div>
+    </div>
+    <div class="meta">
+      <h2>B — Ink U + Butter Curve</h2>
+      <p>ตัว u เป็นเส้น Ink ต่อเนื่องกับ N ส่วนเส้นสแลชสีเนยซ่อนเป็นโค้งอยู่ด้านในก้น u — ใกล้ของเดิมที่สุดแต่ глазยังอ่าน u ชัด</p>
+    </div>
+  </section>
+
+  <div class="rows">
+    <div class="row">
+      <span class="row-label">Header A</span>
+      <span class="logo sm" aria-label="Nupcal.">
+        <svg class="nu" viewBox="0 0 270 270" aria-hidden="true"><path class="n" d="M38 216V46L126 216V46"/><path class="u-butter" d="M126 196C126 228 146 238 168 236C188 234 204 220 206 188V108"/></svg>
+        <span class="tail">pcal</span><span class="dot" aria-hidden="true"></span>
+      </span>
+      <span class="logo sm" style="font-size:18px" aria-label="Nupcal.">
+        <svg class="nu" viewBox="0 0 270 270" aria-hidden="true"><path class="n" d="M38 216V46L126 216V46"/><path class="u-butter" d="M126 196C126 228 146 238 168 236C188 234 204 220 206 188V108"/></svg>
+        <span class="tail">pcal</span><span class="dot" aria-hidden="true"></span>
+      </span>
+    </div>
+    <div class="row">
+      <span class="row-label">Header B</span>
+      <span class="logo sm" aria-label="Nupcal.">
+        <svg class="nu" viewBox="0 0 270 270" aria-hidden="true"><path class="n" d="M38 216V46L126 216V46"/><path class="u-ink" d="M126 186V190C126 222 146 234 168 234C190 234 206 222 206 190V108"/><path class="u-slash" d="M146 226C162 236 184 232 198 214"/></svg>
+        <span class="tail">pcal</span><span class="dot" aria-hidden="true"></span>
+      </span>
+      <span class="logo sm" style="font-size:18px" aria-label="Nupcal.">
+        <svg class="nu" viewBox="0 0 270 270" aria-hidden="true"><path class="n" d="M38 216V46L126 216V46"/><path class="u-ink" d="M126 186V190C126 222 146 234 168 234C190 234 206 222 206 190V108"/><path class="u-slash" d="M146 226C162 236 184 232 198 214"/></svg>
+        <span class="tail">pcal</span><span class="dot" aria-hidden="true"></span>
+      </span>
+    </div>
+    <div class="row dark">
+      <span class="row-label">Dark · A / B</span>
+      <span class="logo sm" aria-label="Nupcal.">
+        <svg class="nu" viewBox="0 0 270 270" aria-hidden="true"><path class="n" d="M38 216V46L126 216V46"/><path class="u-butter" d="M126 196C126 228 146 238 168 236C188 234 204 220 206 188V108"/></svg>
+        <span class="tail">pcal</span><span class="dot" aria-hidden="true"></span>
+      </span>
+      <span class="logo sm" aria-label="Nupcal.">
+        <svg class="nu" viewBox="0 0 270 270" aria-hidden="true"><path class="n" d="M38 216V46L126 216V46"/><path class="u-ink" d="M126 186V190C126 222 146 234 168 234C190 234 206 222 206 190V108"/><path class="u-slash" d="M146 226C162 236 184 232 198 214"/></svg>
+        <span class="tail">pcal</span><span class="dot" aria-hidden="true"></span>
+      </span>
+    </div>
+  </div>
+  <p class="note">ทดลองแก้ไข geometry ของ N และ U โดยใช้เส้น Ink ตัวเดียวกับไอคอน N/ และให้ขาขวาของ N ต่อเนื่องเป็นขาซ้ายของ u</p>
+</div>
+</body>
+</html>

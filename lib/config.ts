@@ -4,6 +4,12 @@
  * รวมศูนย์ค่าต่าง ๆ ไว้ที่เดียว ไม่ hardcode
  */
 
+function toNumber(value: string | undefined, fallback: number): number {
+  if (value === undefined || value.trim() === "") return fallback;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : fallback;
+}
+
 export const APP_CONFIG = {
   name: process.env.NEXT_PUBLIC_APP_NAME || "NupCal",
   description:
@@ -13,17 +19,22 @@ export const APP_CONFIG = {
 } as const;
 
 export const IMAGE_CONFIG = {
-  maxSizeMB: Number(process.env.NEXT_PUBLIC_IMAGE_MAX_SIZE_MB) || 0.5,
-  maxDimension: Number(process.env.NEXT_PUBLIC_IMAGE_MAX_DIMENSION) || 800,
-  format: (process.env.NEXT_PUBLIC_IMAGE_FORMAT || "image/webp") as string,
+  maxSizeMB: toNumber(process.env.NEXT_PUBLIC_IMAGE_MAX_SIZE_MB, 0.5),
+  maxDimension: toNumber(process.env.NEXT_PUBLIC_IMAGE_MAX_DIMENSION, 800),
+  format: process.env.NEXT_PUBLIC_IMAGE_FORMAT || "image/webp",
 } as const;
 
 export const STORAGE_CONFIG = {
-  expiryDays: Number(process.env.NEXT_PUBLIC_EXPIRY_DAYS) || 7,
+  expiryDays: toNumber(process.env.NEXT_PUBLIC_EXPIRY_DAYS, 7),
 } as const;
 
-export const AI_CONFIG = {
-  apiUrl: process.env.NEXT_PUBLIC_AI_API_URL || "https://generativelanguage.googleapis.com/v1beta/models",
-  model: process.env.NEXT_PUBLIC_AI_API_MODEL || "gemini-2.5-flash",
-  apiKey: process.env.NEXT_PUBLIC_AI_API_KEY || "",
-} as const;
+
+export interface AIAnalysisResult {
+  description: string;
+  calories: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+  /** Chosen illustration id from lib/art catalog, or "other" for fallback. */
+  artId?: string;
+}

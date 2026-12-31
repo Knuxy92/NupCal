@@ -1,137 +1,179 @@
 "use client";
 
-/**
- * History Page — ประวัติรูปอาหารทั้งหมด
- *
- * - Grid รูปอาหาร + แสดงแคลอรี่
- * - Filter ตามวันที่
- * - Lightbox + ลบรายการ
- */
-
-import { useEffect, useState, useCallback } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import {
-  ArrowLeft,
-  History as HistoryIcon,
-  Calendar,
-  Image as ImageIcon,
-} from "lucide-react";
-import BottomNav from "@/components/BottomNav";
+import { ArrowLeft, Clock } from "lucide-react";
 import PhotoHistory from "@/components/PhotoHistory";
 import { getMeals, cleanupExpired, Meal } from "@/lib/storage";
 import { ROUTES } from "@/lib/routes";
 import { STORAGE_CONFIG } from "@/lib/config";
+import { formatNumber } from "@/lib/format";
 
-// ตัวกรองวันที่
 type DateFilter = "all" | "today" | "week";
+
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 export default function HistoryPage() {
   const [meals, setMeals] = useState<Meal[]>([]);
   const [filter, setFilter] = useState<DateFilter>("all");
   const [isLoaded, setIsLoaded] = useState(false);
-
-  /** โหลดข้อมูลมื้ออาหาร */
-  const loadMeals = useCallback(async () => {
-    await cleanupExpired();
-    const allMeals = await getMeals();
-    setMeals(allMeals);
-    setIsLoaded(true);
-  }, []);
+  const [loadError, setLoadError] = useState("");
+  const [initialMealId, setInitialMealId] = useState<string | null>(null);
 
   useEffect(() => {
-    loadMeals();
-  }, [loadMeals]);
+    let cancelled = false;
 
-  /** กรองมื้ออาหารตาม filter */
-  const filteredMeals = meals.filter((meal) => {
-    if (filter === "all") return true;
-
-    const now = new Date();
-    const mealDate = new Date(meal.createdAt);
-
-    if (filter === "today") {
-      return mealDate.toDateString() === now.toDateString();
+    async function loadInitial() {
+      const mealParam = new URLSearchParams(window.location.search).get("meal");
+      if (!cancelled && mealParam) setInitialMealId(mealParam);
+      try {
+        await cleanupExpired();
+        const allMeals = await getMeals();
+        if (!cancelled) setMeals(allMeals);
+      } catch (error) {
+        console.error("โหลดประวัติไม่สำเร็จ:", error);
+        if (!cancelled) setLoadError("โหลดประวัติจากเครื่องไม่สำเร็จ ลองรีเฟรชอีกครั้ง");
+      } finally {
+        if (!cancelled) setIsLoaded(true);
+      }
     }
 
-    const weekAgo = new Date(
-      now.getTime() - STORAGE_CONFIG.expiryDays * 24 * 60 * 60 * 1000
-    );
-    return mealDate >= weekAgo;
+    loadInitial();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const reloadMeals = useCallback(async () => {
+    try {
+      const allMeals = await getMeals();
+      setMeals(allMeals);
+    } catch (error) {
+      console.error("อัปเดตประวัติไม่สำเร็จ:", error);
+      throw error;
+    }
+  }, []);
+
+  const now = new Date();
+  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const weekCutoff = now.getTime() - STORAGE_CONFIG.expiryDays * DAY_MS;
+
+  const todayCount = meals.filter((meal) => meal.createdAt >= todayStart).length;
+  const weekCount = meals.filter((meal) => meal.createdAt >= weekCutoff).length;
+
+  const filteredMeals = meals.filter((meal) => {
+    if (filter === "all") return true;
+    if (filter === "today") return meal.createdAt >= todayStart;
+    return meal.createdAt >= weekCutoff;
   });
 
-  const FILTERS: { value: DateFilter; label: string }[] = [
-    { value: "all", label: "ทั้งหมด" },
-    { value: "today", label: "วันนี้" },
-    { value: "week", label: `${STORAGE_CONFIG.expiryDays} วัน` },
+  const summaryCalories = filteredMeals.reduce((sum, meal) => sum + (meal.calories || 0), 0);
+  const summaryMealCount = filteredMeals.filter((meal) => meal.type !== "snack").length;
+  const summaryLabel =
+    filter === "today" ? "วันนี้" : `${STORAGE_CONFIG.expiryDays} วันล่าสุด`;
+
+  const FILTERS: { value: DateFilter; label: string; count: number }[] = [
+    { value: "all", label: "ทั้งหมด", count: meals.length },
+    { value: "today", label: "วันนี้", count: todayCount },
+    { value: "week", label: "สัปดาห์นี้", count: weekCount },
   ];
 
   return (
-    <div className="min-h-screen bg-background pb-24">
-      {/* Header */}
-      <header className="px-5 pt-12 pb-4">
-        <div className="flex items-center gap-3">
-          <Link
-            href={ROUTES.HOME}
-            className="rounded-lg border border-border p-2 transition-colors hover:bg-card"
-            aria-label="กลับหน้าหลัก"
-          >
-            <ArrowLeft size={18} className="text-foreground" />
-          </Link>
-          <div className="animate-fade-in">
-            <div className="flex items-center gap-2">
-              <HistoryIcon size={18} className="text-accent" />
-              <h1 className="text-lg font-bold text-foreground">ประวัติ</h1>
-            </div>
-            <p className="mt-0.5 text-xs text-muted">
-              รูปอาหารทั้งหมดที่เก็บไว้ (ลบอัตโนมัติ{" "}
-              {STORAGE_CONFIG.expiryDays} วัน)
-            </p>
-          </div>
-        </div>
+    <div className="history-page">
+      <a className="skip-link" href="#main">
+        ข้ามไปที่เนื้อหาหลัก
+      </a>
 
-        {/* ตัวกรอง + จำนวนรูป */}
-        <div className="mt-4 flex items-center justify-between">
-          <div className="flex gap-1.5">
-            {FILTERS.map(({ value, label }) => (
+      <div className="app">
+        <header className="topbar">
+          <div className="topbar-left">
+            <Link className="back-btn" href={ROUTES.HOME} aria-label="กลับหน้าหลัก">
+              <ArrowLeft />
+            </Link>
+            <span className="wordmark" lang="en" aria-label="NupCal">
+              <svg className="nu" viewBox="0 0 232 270" aria-hidden="true"><path className="nu-n" d="M38 216V46L126 216V46" /><path className="nu-u" d="M126 196C126 228 146 238 168 236C188 234 204 220 206 188V108" /></svg><span className="wm-tail">pcal</span><span className="wm-dot" aria-hidden="true" />
+            </span>
+          </div>
+          <p className="date-chip">ประวัติ</p>
+        </header>
+
+        <main id="main">
+          <div className="intro">
+            <p className="eyebrow">History</p>
+            <h1>ประวัติการกิน</h1>
+            <p>ย้อนดูทุกมื้อที่บันทึกไว้ในเครื่องนี้</p>
+          </div>
+
+          <section className="summary" aria-label="สรุปรายการ">
+            <div className="summary-top">
+              <span className="summary-label">
+                <Clock aria-hidden="true" />
+                <span>{summaryLabel}</span>
+              </span>
+              <span className="summary-count">{summaryMealCount} มื้อ</span>
+            </div>
+            <div className="summary-energy">
+              <strong>{isLoaded ? formatNumber(summaryCalories) : "—"}</strong>
+              <span lang="en">kcal</span>
+            </div>
+            <p className="summary-foot">
+              <Clock aria-hidden="true" />
+              <span>
+                ภาพและบันทึกแต่ละรายการจะถูกลบอัตโนมัติหลัง {STORAGE_CONFIG.expiryDays} วัน
+              </span>
+            </p>
+          </section>
+
+          <div className="filters" role="group" aria-label="กรองตามช่วงเวลา">
+            {FILTERS.map(({ value, label, count }) => (
               <button
                 key={value}
+                className="filter-btn"
+                type="button"
+                data-filter={value}
+                aria-pressed={filter === value}
                 onClick={() => setFilter(value)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-all duration-200 ${
-                  filter === value
-                    ? "bg-accent text-black"
-                    : "border border-border bg-card text-muted hover:text-foreground"
-                }`}
               >
-                {label}
+                {label} <span className="count">{count}</span>
               </button>
             ))}
           </div>
 
-          <div className="flex items-center gap-1.5 text-xs text-muted">
-            <ImageIcon size={14} />
-            <span>{filteredMeals.length} รูป</span>
+          <div className="list-head">
+            <p className="result-count" id="resultCount" aria-live="polite">
+              {!isLoaded
+                ? "กำลังโหลดรายการ..."
+                : `แสดง ${filteredMeals.length} รายการ · เรียงจากล่าสุด`}
+            </p>
           </div>
-        </div>
-      </header>
 
-      <main className="px-5">
-        {!isLoaded ? (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {[1, 2, 3, 4, 5, 6].map((i) => (
-              <div key={i} className="skeleton aspect-square rounded-xl" />
-            ))}
-          </div>
-        ) : filteredMeals.length === 0 && meals.length > 0 ? (
-          <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-border p-12">
-            <Calendar size={32} className="text-muted" />
-            <p className="text-sm text-muted">ไม่มีรูปในช่วงเวลานี้</p>
-          </div>
-        ) : (
-          <PhotoHistory meals={filteredMeals} onUpdate={loadMeals} />
-        )}
-      </main>
-
-      <BottomNav />
+          {loadError ? (
+            <section className="empty-state" role="alert">
+              <div className="empty-icon" aria-hidden="true">
+                <Clock />
+              </div>
+              <h2>โหลดประวัติไม่สำเร็จ</h2>
+              <p>{loadError}</p>
+              <button
+                className="btn btn--ghost"
+                type="button"
+                style={{ marginTop: "1rem" }}
+                onClick={() => window.location.reload()}
+              >
+                ลองอีกครั้ง
+              </button>
+            </section>
+          ) : (
+            <PhotoHistory
+              meals={filteredMeals}
+              isLoaded={isLoaded}
+              onUpdate={reloadMeals}
+              viewKey={filter}
+              initialMealId={initialMealId}
+            />
+          )}
+        </main>
+      </div>
     </div>
   );
 }

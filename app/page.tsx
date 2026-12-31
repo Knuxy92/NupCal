@@ -1,35 +1,106 @@
 "use client";
 
-/**
- * Dashboard — หน้าหลัก NupCal
- */
-
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import {
-  Camera,
-  Flame,
-  Clock,
-  ChevronRight,
-  Sparkles,
-  TrendingUp,
-  Beef,
-  Wheat,
-  Droplets,
-  Type,
-  Cookie
-} from "lucide-react";
-import BottomNav from "@/components/BottomNav";
+import { useRouter } from "next/navigation";
+import { Camera, ScanLine, Type, X, ArrowUpRight, ArrowRight } from "lucide-react";
+import { MealArt } from "@/components/MealArt";
 import { getMeals, getTodayMeals, cleanupExpired, Meal } from "@/lib/storage";
 import { ROUTES } from "@/lib/routes";
-import { APP_CONFIG } from "@/lib/config";
+import { getArtBackground, resolveMealArtId } from "@/lib/art";
+import { formatNumber, formatThaiDateChip, formatTime } from "@/lib/format";
+import { DIALOG_CLOSE_MS, prefersReducedMotion } from "@/lib/motion";
+
+const RAIL_COLORS = [
+  "var(--color-ink)",
+  "var(--color-sky-deep)",
+  "var(--color-mint-deep)",
+  "var(--color-peach-deep)",
+  "var(--color-butter-deep)",
+];
+
+const CAPTURE_OPTIONS = [
+  { mode: "food", label: "ถ่ายรูปอาหาร", icon: Camera, tone: "opt-butter" },
+  { mode: "label", label: "สแกนฉลากโภชนาการ", icon: ScanLine, tone: "opt-sky" },
+  { mode: "text", label: "พิมพ์ชื่ออาหาร", icon: Type, tone: "opt-peach" },
+] as const;
+
+const HIGH_CALORIES = 3200;
+const HIGH_MEALS = 3;
+const MAX_PLATES = 5;
+
+function useCountUp(target: number, active: boolean, duration = 900) {
+  const [display, setDisplay] = useState(0);
+  const previousRef = useRef(0);
+
+  useEffect(() => {
+    if (!active) return;
+    const from = previousRef.current;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduceMotion || from === target) {
+      previousRef.current = target;
+      setDisplay(target);
+      return;
+    }
+    let frame = 0;
+    const startedAt = performance.now();
+    const delta = target - from;
+    const tick = (now: number) => {
+      const progress = Math.min(1, (now - startedAt) / duration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setDisplay(Math.round(from + delta * eased));
+      if (progress < 1) {
+        frame = window.requestAnimationFrame(tick);
+      } else {
+        previousRef.current = target;
+      }
+    };
+    frame = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(frame);
+  }, [active, duration, target]);
+
+  return display;
+}
 
 export default function DashboardPage() {
   const [todayMeals, setTodayMeals] = useState<Meal[]>([]);
   const [recentMeals, setRecentMeals] = useState<Meal[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
+  const [loadError, setLoadError] = useState("");
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const sheetTimerRef = useRef<number | null>(null);
+  const router = useRouter();
 
-  /** คำนวณผลรวมสารอาหารวันนี้ */
+  useEffect(() => {
+    return () => {
+      if (sheetTimerRef.current) window.clearTimeout(sheetTimerRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadData() {
+      try {
+        await cleanupExpired();
+        const [today, all] = await Promise.all([getTodayMeals(), getMeals()]);
+        if (cancelled) return;
+        setTodayMeals(today);
+        setRecentMeals(all.slice(0, 3));
+      } catch (error) {
+        console.error("โหลดข้อมูลมื้ออาหารไม่สำเร็จ:", error);
+        if (!cancelled) setLoadError("โหลดข้อมูลจากเครื่องไม่สำเร็จ ลองรีเฟรชอีกครั้ง");
+      } finally {
+        if (!cancelled) setIsLoaded(true);
+      }
+    }
+
+    loadData();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const todaySummary = {
     calories: todayMeals.reduce((sum, m) => sum + (m.calories || 0), 0),
     protein: todayMeals.reduce((sum, m) => sum + (m.protein || 0), 0),
@@ -37,175 +108,294 @@ export default function DashboardPage() {
     fat: todayMeals.reduce((sum, m) => sum + (m.fat || 0), 0),
   };
 
-  /** โหลดข้อมูล + ลบรูปหมดอายุ */
-  const loadData = useCallback(async () => {
-    await cleanupExpired();
-    const [today, all] = await Promise.all([getTodayMeals(), getMeals()]);
-    setTodayMeals(today);
-    setRecentMeals(all.slice(0, 3));
-    setIsLoaded(true);
-  }, []);
+  const railMeals = todayMeals.filter((m) => (m.calories || 0) > 0).slice(0, 5);
+  const railTotal = railMeals.reduce((sum, m) => sum + (m.calories || 0), 0);
+  const displayedCalories = useCountUp(todaySummary.calories, isLoaded);
+  const mainMeals = todayMeals.filter((meal) => meal.type !== "snack");
+  const plateCount = Math.min(mainMeals.length, MAX_PLATES);
+  const isHighCalories = isLoaded && todaySummary.calories >= HIGH_CALORIES;
+  const isHighMeals = isLoaded && mainMeals.length > HIGH_MEALS;
 
-  useEffect(() => {
-    loadData();
-  }, [loadData]);
-
-  /** จัดรูปแบบเวลา */
-  const formatTime = (timestamp: number): string => {
-    return new Intl.DateTimeFormat("th-TH", {
-      hour: "2-digit",
-      minute: "2-digit",
-    }).format(new Date(timestamp));
+  const openSheet = () => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (sheetTimerRef.current) {
+      window.clearTimeout(sheetTimerRef.current);
+      sheetTimerRef.current = null;
+    }
+    dialog.classList.remove("is-closing");
+    if (!dialog.open) dialog.showModal();
   };
 
-  const NUTRIENTS = [
-    { label: "โปรตีน", value: todaySummary.protein, unit: "g", color: "text-blue-400", bgColor: "bg-blue-400/10", icon: <Beef size={16} /> },
-    { label: "คาร์บ", value: todaySummary.carbs, unit: "g", color: "text-yellow-400", bgColor: "bg-yellow-400/10", icon: <Wheat size={16} /> },
-    { label: "ไขมัน", value: todaySummary.fat, unit: "g", color: "text-pink-400", bgColor: "bg-pink-400/10", icon: <Droplets size={16} /> },
-  ];
+  const closeSheet = (after?: () => void) => {
+    const dialog = dialogRef.current;
+    if (!dialog || !dialog.open) {
+      after?.();
+      return;
+    }
+    if (sheetTimerRef.current) return;
+    if (prefersReducedMotion()) {
+      dialog.classList.remove("is-closing");
+      dialog.close();
+      after?.();
+      return;
+    }
+    dialog.classList.add("is-closing");
+    sheetTimerRef.current = window.setTimeout(() => {
+      sheetTimerRef.current = null;
+      dialog.classList.remove("is-closing");
+      dialog.close();
+      after?.();
+    }, DIALOG_CLOSE_MS);
+  };
 
   return (
-    <div className="min-h-screen bg-background pb-24">
-      {/* Header */}
-      <header className="px-5 pt-12 pb-6">
-        <div className="animate-fade-in">
-          <div className="flex items-center gap-2">
-            <Sparkles size={20} className="text-accent" />
-            <h1 className="text-xl font-bold text-foreground">
-              {APP_CONFIG.name}
-            </h1>
-          </div>
-          <p className="mt-1 text-sm text-muted">{APP_CONFIG.description}</p>
-        </div>
-      </header>
+    <div className="home-page">
+      <a className="skip-link" href="#main">
+        ข้ามไปที่เนื้อหา
+      </a>
 
-      <main className="space-y-6 px-5">
-        {/* สรุปแคลอรี่วันนี้ */}
-        <section
-          className="animate-slide-up rounded-2xl border border-border bg-card p-5"
-          style={{ animationDelay: "100ms" }}
-        >
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Flame size={18} className="text-accent" />
-              <h2 className="text-sm font-semibold text-foreground">วันนี้</h2>
-            </div>
-            <span className="rounded-full bg-accent/10 px-2.5 py-0.5 text-[10px] font-medium text-accent">
-              {todayMeals.length} มื้อ
-            </span>
-          </div>
+      <div className="app" id="home">
+        <header className="topbar">
+          <h1 className="wordmark" lang="en" aria-label="NupCal">
+            <svg className="nu" viewBox="0 0 232 270" aria-hidden="true"><path className="nu-n" d="M38 216V46L126 216V46" /><path className="nu-u" d="M126 196C126 228 146 238 168 236C188 234 204 220 206 188V108" /></svg><span className="wm-tail">pcal</span><span className="wm-dot" aria-hidden="true" />
+          </h1>
+          <p className="date-chip">
+            <time dateTime={new Date().toISOString().slice(0, 10)} suppressHydrationWarning>
+              {formatThaiDateChip(new Date())}
+            </time>
+          </p>
+        </header>
 
-          <div className="mt-4 flex items-end gap-2">
-            <span className="text-4xl font-bold text-foreground">
-              {todaySummary.calories > 0 ? todaySummary.calories : "0"}
-            </span>
-            <span className="mb-1 text-sm text-muted">kcal</span>
-          </div>
+        <main id="main">
+          <h2 className="sr-only">สรุปอาหารวันนี้</h2>
 
-          <div className="mt-4 grid grid-cols-3 gap-2">
-            {NUTRIENTS.map((item) => (
-              <div key={item.label} className="flex flex-col items-center gap-1.5 rounded-lg bg-background p-2.5">
-                <div className={`rounded-full ${item.bgColor} p-1 ${item.color}`}>
-                  {item.icon}
-                </div>
-                <p className={`text-sm font-bold ${item.color}`}>
-                  {item.value > 0 ? `${item.value}${item.unit}` : "0g"}
-                </p>
-                <p className="text-[10px] text-muted">{item.label}</p>
+          <section className="bento" aria-label="สรุปแคลอรี่และสารอาหารวันนี้">
+            <article
+              className={`tile tile-kcal${isHighCalories ? " is-high" : ""}`}
+              aria-label={`วันนี้ ${formatNumber(todaySummary.calories)} กิโลแคลอรี${isHighCalories ? " (สูง)" : ""}`}
+            >
+              <div className="tile-head">
+                <span className="day-pill">วันนี้</span>
+                <span className="kcal-unit" lang="en">kcal</span>
               </div>
-            ))}
-          </div>
-        </section>
+              <p className="kcal-num" aria-hidden="true">
+                {isLoaded ? formatNumber(displayedCalories) : "—"}
+              </p>
+              <div className="meal-rail" aria-hidden="true">
+                {railMeals.map((meal, index) => (
+                  <span
+                    key={meal.id}
+                    className="rail-seg"
+                    style={{
+                      width: `${railTotal > 0 ? ((meal.calories || 0) / railTotal) * 100 : 0}%`,
+                      background: RAIL_COLORS[index % RAIL_COLORS.length],
+                    }}
+                  />
+                ))}
+              </div>
+            </article>
 
-        {/* ปุ่มบันทึกอาหาร */}
-        <Link
-          href={ROUTES.CAPTURE}
-          className="animate-slide-up group flex items-center gap-4 rounded-2xl border border-accent/20 bg-gradient-to-r from-accent/10 to-lime-900/10 p-5 transition-all duration-300 hover:border-accent/40 hover:shadow-lg hover:shadow-accent/10"
-          style={{ animationDelay: "200ms" }}
-        >
-          <div className="animate-pulse-glow rounded-xl bg-accent p-3">
-            <Camera size={24} className="text-black" />
-          </div>
-          <div className="flex-1">
-            <p className="text-sm font-semibold text-foreground">
-              บันทึกอาหารใหม่
-            </p>
-            <p className="mt-0.5 text-xs text-muted">
-              ถ่ายรูป ถ่ายฉลาก หรือพิมพ์ชื่ออาหาร
-            </p>
-          </div>
-          <ChevronRight size={18} className="text-muted transition-transform group-hover:translate-x-1" />
-        </Link>
+            <article className={`tile tile-meals${isHighMeals ? " is-high" : ""}`}>
+              <p className="tile-label">มื้ออาหาร</p>
+              <p className="meals-count">
+                <span className="meals-num">{isLoaded ? mainMeals.length : "—"}</span>
+                <span className="meals-unit">มื้อ</span>
+              </p>
+              <div
+                className={`plates${isHighMeals ? " is-over" : ""}`}
+                aria-hidden="true"
+              >
+                {Array.from({ length: plateCount }, (_, index) => (
+                  <span
+                    key={index}
+                    className="plate"
+                    style={{ animationDelay: `${index * 70}ms` }}
+                  />
+                ))}
+              </div>
+            </article>
 
-        {/* มื้ออาหารล่าสุด */}
-        <section className="animate-slide-up" style={{ animationDelay: "300ms" }}>
-          <div className="mb-3 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Clock size={16} className="text-muted" />
-              <h2 className="text-sm font-semibold text-foreground">
-                มื้อล่าสุด
-              </h2>
-            </div>
-            {recentMeals.length > 0 && (
-              <Link href={ROUTES.HISTORY} className="flex items-center gap-1 text-xs text-accent transition-colors hover:text-lime-300">
-                ดูทั้งหมด <ChevronRight size={14} />
+            <button
+              className="tile tile-cta"
+              type="button"
+              onClick={openSheet}
+              aria-haspopup="dialog"
+              aria-controls="captureSheet"
+            >
+              <span className="cta-top">
+                <span className="cta-title">บันทึกอาหารใหม่</span>
+                <span className="cta-sub">ถ่ายรูป · สแกนฉลาก · พิมพ์ชื่อ</span>
+              </span>
+              <span className="cta-art" aria-hidden="true">
+                <span className="cta-cam">
+                  <Camera />
+                </span>
+                <span className="cta-arrow">
+                  <ArrowUpRight />
+                </span>
+              </span>
+            </button>
+
+            <article className="tile tile-macro macro-protein" aria-label={`โปรตีน ${Math.round(todaySummary.protein)} กรัม`}>
+              <p className="macro-label">
+                <span className="macro-dot" aria-hidden="true" />
+                โปรตีน
+              </p>
+              <p className="macro-value" aria-hidden="true">
+                <span className="macro-num">{Math.round(todaySummary.protein)}</span>
+                <span className="macro-unit">g</span>
+              </p>
+            </article>
+
+            <article className="tile tile-macro macro-carb" aria-label={`คาร์บ ${Math.round(todaySummary.carbs)} กรัม`}>
+              <p className="macro-label">
+                <span className="macro-dot" aria-hidden="true" />
+                คาร์บ
+              </p>
+              <p className="macro-value" aria-hidden="true">
+                <span className="macro-num">{Math.round(todaySummary.carbs)}</span>
+                <span className="macro-unit">g</span>
+              </p>
+            </article>
+
+            <article className="tile tile-macro macro-fat" aria-label={`ไขมัน ${Math.round(todaySummary.fat)} กรัม`}>
+              <p className="macro-label">
+                <span className="macro-dot" aria-hidden="true" />
+                ไขมัน
+              </p>
+              <p className="macro-value" aria-hidden="true">
+                <span className="macro-num">{Math.round(todaySummary.fat)}</span>
+                <span className="macro-unit">g</span>
+              </p>
+            </article>
+          </section>
+
+          <section className="recent" id="recent" aria-labelledby="recent-title">
+            <div className="section-head">
+              <h2 id="recent-title">มื้อล่าสุด</h2>
+              <Link className="see-all" href={ROUTES.HISTORY}>
+                ดูทั้งหมด
+                <ArrowRight aria-hidden="true" />
               </Link>
+            </div>
+
+            {!isLoaded ? (
+              <div className="recent-list" aria-busy="true" aria-label="กำลังโหลดมื้อล่าสุด">
+                <div className="recent-item">
+                  <div className="skeleton-line" style={{ width: "100%" }} />
+                </div>
+                <div className="recent-item">
+                  <div className="skeleton-line" style={{ width: "100%" }} />
+                </div>
+              </div>
+            ) : loadError ? (
+              <div className="empty-recent" role="alert">
+                {loadError}
+              </div>
+            ) : recentMeals.length === 0 ? (
+              <div className="empty-recent">
+                ยังไม่มีมื้ออาหาร เริ่มบันทึกมื้อแรกได้เลย
+              </div>
+            ) : (
+              <ul className="recent-list" id="recent-list">
+                {recentMeals.map((meal) => {
+                  const artId = resolveMealArtId({
+                    artId: meal.artId,
+                    description: meal.description,
+                    type: meal.type,
+                    seed: meal.id,
+                  });
+                  return (
+                    <li className="recent-entry" key={meal.id}>
+                      <Link
+                        className="recent-item recent-link"
+                        href={`${ROUTES.HISTORY}?meal=${encodeURIComponent(meal.id)}`}
+                      >
+                        <span
+                          className="recent-thumb"
+                          style={{ background: getArtBackground(artId) }}
+                          aria-hidden="true"
+                        >
+                          <MealArt id={artId} />
+                        </span>
+                        <div className="recent-body">
+                          <div className="recent-name">
+                            <span className="recent-title">{meal.description || "อาหาร"}</span>
+                            {meal.type === "snack" && <span className="recent-tag">ของว่าง</span>}
+                          </div>
+                          <p className="recent-meta">{formatTime(meal.createdAt)}</p>
+                        </div>
+                        <div className="recent-kcal">
+                          <strong>{meal.calories != null ? formatNumber(meal.calories) : "—"}</strong>
+                          <span>kcal</span>
+                        </div>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
             )}
+          </section>
+        </main>
+      </div>
+
+      <dialog
+        className="sheet"
+        id="captureSheet"
+        ref={dialogRef}
+        aria-labelledby="captureSheetTitle"
+        onCancel={(e) => {
+          e.preventDefault();
+          closeSheet();
+        }}
+        onClose={() => {
+          if (sheetTimerRef.current) {
+            window.clearTimeout(sheetTimerRef.current);
+            sheetTimerRef.current = null;
+          }
+          dialogRef.current?.classList.remove("is-closing");
+        }}
+        onClick={(e) => {
+          if (e.target !== e.currentTarget) return;
+          const rect = e.currentTarget.getBoundingClientRect();
+          const outside =
+            e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom;
+          if (outside) closeSheet();
+        }}
+      >
+        <div className="sheet-head">
+          <div>
+            <p className="sheet-eyebrow">บันทึกมื้อใหม่</p>
+            <h2 className="sheet-title" id="captureSheetTitle">
+              เลือกวิธีบันทึก
+            </h2>
           </div>
-
-          {!isLoaded ? (
-            <div className="space-y-3">
-              {[1, 2, 3].map((i) => <div key={i} className="skeleton h-16 rounded-xl" />)}
-            </div>
-          ) : recentMeals.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-border p-8 text-center">
-              <TrendingUp size={24} className="mx-auto text-muted" />
-              <p className="mt-2 text-sm text-muted">ยังไม่มีมื้ออาหาร เริ่มบันทึกเลย!</p>
-            </div>
-          ) : (
-             <div className="space-y-2">
-               {recentMeals.map((meal) => (
-                 <div
-                   key={meal.id}
-                   className="flex items-center gap-3 rounded-xl border border-border bg-card p-3 transition-colors hover:bg-card-hover"
-                 >
-                   {meal.imageData ? (
-                     // eslint-disable-next-line @next/next/no-img-element
-                     <img src={meal.imageData} alt={meal.description || "อาหาร"} className="h-12 w-12 rounded-lg object-cover" />
-                   ) : (
-                     <div className="h-12 w-12 rounded-lg bg-background border border-border flex items-center justify-center text-muted">
-                       <Type size={18} />
-                     </div>
-                   )}
- 
-                   <div className="flex-1 overflow-hidden">
-                     <p className="text-sm font-medium text-foreground flex items-center gap-1.5 truncate">
-                       {meal.description || "อาหาร"}
-                       {meal.type === "snack" && (
-                         <span className="inline-flex items-center justify-center shrink-0 w-4 h-4 rounded-full bg-amber-500/20 text-amber-500" title="ของว่าง/ขนม">
-                           <Cookie size={10} />
-                         </span>
-                       )}
-                     </p>
-                     <p className="text-[10px] text-muted mt-0.5">
-                       {formatTime(meal.createdAt)}
-                     </p>
-                   </div>
- 
-                   <div className="text-right whitespace-nowrap">
-                     <p className="text-sm font-semibold text-accent">
-                       {meal.calories ? `${meal.calories}` : "—"}
-                     </p>
-                     <p className="text-[10px] text-muted">kcal</p>
-                   </div>
-                 </div>
-               ))}
-             </div>
-          )}
-        </section>
-      </main>
-
-      <BottomNav />
+          <button className="icon-btn" type="button" onClick={() => closeSheet()} aria-label="ปิด">
+            <X />
+          </button>
+        </div>
+        <div className="sheet-options">
+          {CAPTURE_OPTIONS.map(({ mode, label, icon: Icon, tone }) => (
+            <Link
+              key={mode}
+              className="sheet-option"
+              href={`${ROUTES.CAPTURE}?mode=${mode}`}
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                e.preventDefault();
+                closeSheet(() => router.push(`${ROUTES.CAPTURE}?mode=${mode}`));
+              }}
+            >
+              <span className={`opt-icon ${tone}`} aria-hidden="true">
+                <Icon />
+              </span>
+              <span className="opt-label">{label}</span>
+              <ArrowRight className="opt-go" aria-hidden="true" />
+            </Link>
+          ))}
+        </div>
+      </dialog>
     </div>
   );
 }

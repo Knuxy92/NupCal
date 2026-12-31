@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#F2ECE0" />
+<title>NupCal — ประวัติการกิน · Zine Collage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Noto+Serif+Thai:wght@500;600;700;800&family=Special+Elite&display=swap" rel="stylesheet" />
+<style>
+/* Hallmark · macrostructure: Cut-paper Collage · tone: zine/brutalist · anchor hue: ink + newsprint red
+ * theme: Zine Collage (locked tokens from mockups/zine-collage.html)
+ */
+:root{
+  --paper:#F2ECE0;--paper-light:#F8F3E8;--paper-dim:#EDE5D5;--desk:#C7BEAA;--ink:#17140F;--ink-soft:#544D41;--red:#D1232A;--red-deep:#BE1B22;--red-text:#B5161D;--red-bright:#FF5A5F;
+  --font-anton:"Anton","Arial Narrow",Impact,sans-serif;--font-type:"Special Elite","IBM Plex Sans Thai","Courier New",monospace;--font-serif:"Noto Serif Thai","Noto Serif",Georgia,serif;--font-body:"IBM Plex Sans Thai","Noto Sans Thai","Leelawadee UI",Tahoma,sans-serif;
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.62'/%3E%3C/svg%3E");
+  --dur-fast:140ms;--dur-base:220ms;--ease-out:cubic-bezier(.22,.8,.24,1);
+  --thumb-plate:#FFF9EE;--thumb-plate-inner:#F1EADB;--thumb-rice:#FFFCF3;--thumb-rice-line:#E2D2B7;--thumb-cucumber:#86A66F;--thumb-cucumber-in:#C9DDB7;--thumb-chicken-light:#EBCB9F;--thumb-chicken:#E2B57E;--thumb-chicken-dark:#D6A168;--thumb-sauce:#A95732;--thumb-sauce-in:#8C4324;--thumb-herb:#6D9560;--thumb-coaster:#E9D2BA;--thumb-straw:#2E5A43;--thumb-milk:#FAF0E2;--thumb-coffee:#B57B53;--thumb-coffee-light:#D2A17A;--thumb-ice:#FFF9EE;--thumb-glass-shine:#FFFDF6;--thumb-glass-rim:#EFE2D2;--thumb-leaf-deep:#6C955F;--thumb-leaf-mid:#7FA570;--thumb-leaf-light:#A5C08F;--thumb-tomato:#D97958;--thumb-tomato-in:#F3B39D;--thumb-corn:#F1C56D;--thumb-bowl:#FFF9EE;--thumb-bowl-line:#D9E5CF;--thumb-bowl-rim:#F1E8D8;--thumb-broth:#C98B5A;--thumb-noodle:#F1D9A8;--thumb-egg:#FFF6E2;--thumb-yolk:#F2B84B;--thumb-berry:#B95767;--thumb-label:#FFFDF6;--thumb-label-ink:#3D4A3F;
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none !important}
+html{overflow-x:clip;-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;min-height:100dvh;overflow-x:clip;font-family:var(--font-body);font-size:16px;line-height:1.5;color:var(--ink);background-color:var(--paper);background-image:radial-gradient(82% 46% at 10% 2%,rgba(150,120,70,.13),transparent 62%),radial-gradient(70% 42% at 96% 32%,rgba(110,86,52,.10),transparent 66%);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;z-index:90;pointer-events:none;background-image:var(--grain);background-size:220px 220px;mix-blend-mode:multiply;opacity:.3}
+::selection{background:var(--ink);color:var(--paper-light)}
+:focus-visible{outline:3px solid var(--red-text);outline-offset:4px}
+a{color:inherit}
+button{font:inherit;color:inherit}
+svg{display:block}
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+.skip{position:fixed;top:8px;left:8px;z-index:120;transform:translateY(-200%);display:inline-flex;align-items:center;min-height:44px;padding:10px 14px;background:var(--ink);color:var(--paper-light);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--red);font-weight:700;font-size:14px;text-decoration:none}
+.skip:focus{transform:none}
+.tape{position:absolute;display:block;width:62px;height:19px;z-index:6;pointer-events:none;background-color:rgba(226,208,158,.92);background-image:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 45%,rgba(120,95,40,.14)),repeating-linear-gradient(90deg,rgba(255,255,255,.13) 0 7px,transparent 7px 14px);box-shadow:0 1px 2px rgba(23,20,15,.22);clip-path:polygon(0 12%,3% 0,7% 9%,11% 0,15% 10%,19% 2%,23% 11%,27% 1%,31% 10%,35% 2%,39% 11%,43% 1%,47% 10%,51% 2%,55% 11%,59% 1%,63% 10%,67% 2%,71% 11%,75% 1%,79% 10%,83% 2%,87% 11%,91% 1%,95% 10%,100% 0,100% 88%,97% 100%,93% 91%,89% 100%,85% 90%,81% 98%,77% 89%,73% 99%,69% 90%,65% 98%,61% 89%,57% 99%,53% 90%,49% 98%,45% 89%,41% 99%,37% 90%,33% 98%,29% 89%,25% 99%,21% 90%,17% 98%,13% 89%,9% 99%,5% 90%,0 100%)}
+
+.sheet{width:100%;max-width:32rem;margin-inline:auto;padding:max(1rem,env(safe-area-inset-top)) clamp(.85rem,4vw,1.4rem) calc(7.25rem + env(safe-area-inset-bottom))}
+.masthead{position:relative;margin-bottom:1.15rem;padding-bottom:.85rem;border-bottom:3px solid var(--ink)}
+.z-kicker{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin:0 0 .55rem;font-family:var(--font-type);font-size:.66rem;letter-spacing:.06em;text-transform:uppercase;line-height:1.2}
+.z-kicker .dot{color:var(--red)}
+.z-kicker .th{font-family:var(--font-body);font-weight:700;letter-spacing:0;font-size:.7rem}
+.mast-row{display:flex;align-items:center;justify-content:space-between;gap:.75rem}
+.mast-left{display:flex;align-items:center;gap:.55rem;min-width:0}
+.back-btn{flex:none;display:grid;place-items:center;width:2.5rem;height:2.5rem;border:2px solid var(--ink);border-radius:50%;background:var(--paper-light);color:var(--ink);text-decoration:none;box-shadow:3px 3px 0 var(--ink);transition:transform var(--dur-fast) var(--ease-out)}
+.back-btn:hover{transform:translate(-2px,-2px)}
+.back-btn svg{width:1.15rem;height:1.15rem}
+.wordmark{display:inline-flex;align-items:center;gap:3px;flex-wrap:nowrap;min-width:0}
+.cut-letter{display:inline-grid;place-items:center;flex:none;padding:4px 4px 2px;border:2px solid var(--ink);font-family:var(--font-anton);font-weight:400;font-size:clamp(1.28rem,5.8vw,1.65rem);line-height:1}
+.cut-l1{background:var(--paper-light);color:var(--ink);transform:rotate(-3.2deg)}
+.cut-l2{background:var(--ink);color:var(--paper-light);transform:rotate(2.4deg) translateY(-1px)}
+.cut-l3{background:var(--paper-light);color:var(--red-text);box-shadow:3px 3px 0 var(--red);transform:rotate(-2.2deg) translateY(1px)}
+.cut-slash{display:inline-block;flex:none;padding:0 1px;font-family:var(--font-anton);font-size:clamp(1.25rem,5.5vw,1.6rem);line-height:1;color:var(--red);transform:rotate(10deg)}
+.cut-l4{background:var(--paper-light);color:var(--ink);font-family:var(--font-type);font-size:.8em;transform:rotate(2.4deg)}
+.cut-l5{background:var(--ink);color:var(--paper-light);transform:rotate(-2.2deg)}
+.cut-l6{background:var(--red-deep);color:var(--paper-light);transform:rotate(3deg) translateY(-1px)}
+.home-stamp{position:relative;flex:none;width:62px;height:62px;display:grid;place-content:center;justify-items:center;gap:1px;text-align:center;color:var(--red-text);border:3px solid var(--red-text);border-radius:50%;transform:rotate(8deg);opacity:.95}
+.home-stamp::before{content:"";position:absolute;inset:3px;border:1.5px solid var(--red-text);border-radius:50%}
+.stamp-th{font-family:var(--font-body);font-weight:700;font-size:13px;line-height:1.1}
+.stamp-en{font-family:var(--font-anton);font-size:9.5px;line-height:1;letter-spacing:.14em;padding-left:.14em}
+.dateline{position:relative;margin-top:.85rem}
+.date{position:relative;display:inline-flex;align-items:center;margin:0;padding:.34rem .65rem .34rem 2rem;border:2px solid var(--ink);background:var(--paper-light);font-family:var(--font-type);font-size:.76rem;line-height:1.2;box-shadow:3px 3px 0 var(--ink);transform:rotate(-1.2deg)}
+.date .tape{top:-11px;left:20px;width:56px;height:18px;transform:rotate(-5deg)}
+
+.intro{margin-bottom:1rem}
+.intro h1{margin:0;padding-top:.08em;font-family:var(--font-serif);font-weight:800;font-size:clamp(2rem,9.5vw,2.8rem);line-height:1.2;letter-spacing:-.02em;overflow-wrap:anywhere}
+.intro h1 .mark{display:inline-block;padding:0 .22em;background:var(--red-deep);color:var(--paper-light);transform:rotate(-1.4deg)}
+.intro p{margin:.5rem 0 0;font-size:.88rem;line-height:1.6;color:var(--ink-soft)}
+
+.summary{position:relative;margin-bottom:.95rem;padding:1.05rem 1rem 1rem;border:3px solid var(--ink);background:var(--ink);color:var(--paper-light);box-shadow:7px 7px 0 var(--red);transform:rotate(-.35deg)}
+.summary-top{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-bottom:.4rem}
+.summary-label{display:inline-flex;align-items:center;gap:.4rem;font-family:var(--font-type);font-size:.72rem;letter-spacing:.02em;color:color-mix(in srgb,var(--paper-light) 82%,transparent)}
+.summary-label svg{width:.9rem;height:.9rem;color:var(--red-bright)}
+.summary-count{display:inline-flex;align-items:center;padding:.24rem .6rem;border:2px solid var(--paper-light);background:var(--red-deep);color:var(--paper-light);font-family:var(--font-body);font-size:.72rem;font-weight:700;line-height:1.15;white-space:nowrap;transform:rotate(1.5deg)}
+.summary-energy{display:flex;align-items:baseline;gap:.45rem;flex-wrap:wrap}
+.summary-energy strong{font-family:var(--font-anton);font-weight:400;font-size:clamp(3rem,14vw,4.1rem);line-height:.92;letter-spacing:.01em;color:var(--paper-light)}
+.summary-energy span{font-family:var(--font-anton);font-size:.9rem;letter-spacing:.06em;text-transform:uppercase;color:var(--red-bright)}
+.summary-foot{display:flex;align-items:flex-start;gap:.4rem;margin:.6rem 0 0;padding-top:.55rem;border-top:2px dashed color-mix(in srgb,var(--paper-light) 42%,transparent);font-family:var(--font-type);font-size:.66rem;line-height:1.5;color:color-mix(in srgb,var(--paper-light) 72%,transparent)}
+.summary-foot svg{flex:none;width:.85rem;height:.85rem;margin-top:.12rem;color:var(--red-bright)}
+
+.filters{display:flex;flex-wrap:wrap;gap:.45rem;margin-bottom:.7rem}
+.filter-btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-width:0;min-height:2.65rem;padding:.38rem .7rem;border:2px solid var(--ink);border-radius:1px;background:var(--paper-light);color:var(--ink);font-family:var(--font-serif);font-size:.79rem;font-weight:700;line-height:1.1;white-space:nowrap;box-shadow:3px 3px 0 var(--ink);cursor:pointer;transition:transform var(--dur-fast) var(--ease-out),box-shadow var(--dur-fast) var(--ease-out),background-color var(--dur-fast) var(--ease-out)}
+.filter-btn:nth-child(1){transform:rotate(-1deg)}
+.filter-btn:nth-child(2){transform:rotate(.7deg)}
+.filter-btn:nth-child(3){transform:rotate(-.5deg)}
+.filter-btn .count{display:inline-grid;place-items:center;min-width:1.35rem;height:1.35rem;padding:0 .22rem;border:1.5px solid var(--ink);border-radius:50%;background:var(--paper);font-family:var(--font-anton);font-size:.72rem;font-weight:400;line-height:1}
+.filter-btn[aria-pressed="true"]{background:var(--red-deep);color:var(--paper-light);box-shadow:3px 3px 0 var(--ink);transform:translate(-1px,-1px) rotate(-.5deg)}
+.filter-btn[aria-pressed="true"] .count{background:var(--paper-light);color:var(--ink);border-color:var(--paper-light)}
+.filter-btn:not([aria-pressed="true"]):hover{background:var(--paper-dim)}
+
+.list-head{margin:0 .1rem .1rem}
+.list-head p{margin:0;font-family:var(--font-type);font-size:.66rem;line-height:1.4;color:var(--ink-soft)}
+.group{margin-top:1.1rem}
+.group-head{display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;margin:0 .1rem .8rem;padding-bottom:.3rem;border-bottom:2px solid var(--ink)}
+.group-title{position:relative;margin:0;font-family:var(--font-serif);font-size:1.08rem;font-weight:800;line-height:1.2}
+.group-title::after{content:"";position:absolute;left:0;right:0;bottom:-.42rem;height:3px;background:var(--red);transform:rotate(-1deg)}
+.group-date{margin:0;font-family:var(--font-type);font-size:.64rem;color:var(--ink-soft);white-space:nowrap}
+
+.meal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.95rem .85rem;padding:.45rem .15rem 0}
+.meal-card{position:relative;min-width:0;border:2px solid var(--ink);background:var(--paper-light);box-shadow:4px 4px 0 var(--ink);transform:rotate(var(--rot,0deg));transition:transform var(--dur-base) var(--ease-out),box-shadow var(--dur-base) var(--ease-out)}
+.meal-card:nth-child(3n+2){box-shadow:4px 4px 0 var(--red)}
+.meal-card:hover{transform:rotate(0deg) translateY(-3px);box-shadow:6px 6px 0 var(--ink);z-index:2}
+.card-tape{top:-10px;left:50%;width:48px;height:15px;transform:translateX(-50%) rotate(-3deg)}
+.meal-open{display:flex;flex-direction:column;align-items:stretch;width:100%;padding:.42rem .42rem 0;border:0;background:transparent;text-align:left;cursor:pointer}
+.meal-thumb{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:1.12/1;overflow:hidden;border:2px solid var(--ink);background:var(--paper)}
+.meal-thumb[data-kind="rice"],.meal-thumb[data-kind="toast"]{background:color-mix(in srgb,var(--thumb-bg-rice) 86%,var(--paper))}
+.meal-thumb[data-kind="latte"]{background:color-mix(in srgb,var(--thumb-bg-latte) 90%,var(--paper))}
+.meal-thumb[data-kind="salad"],.meal-thumb[data-kind="congee"]{background:color-mix(in srgb,var(--thumb-bg-salad) 84%,var(--paper))}
+.meal-thumb[data-kind="noodle"]{background:color-mix(in srgb,var(--thumb-bg-noodle) 88%,var(--paper))}
+.meal-thumb[data-kind="yogurt"]{background:color-mix(in srgb,var(--thumb-bg-yogurt) 84%,var(--paper))}
+.meal-thumb::before{content:"";position:absolute;inset:0;background-image:radial-gradient(circle,rgba(23,20,15,.16) 1px,transparent 1.2px);background-size:9px 9px;opacity:.55;pointer-events:none}
+.meal-thumb svg{position:relative;width:84%;height:auto;filter:drop-shadow(0 2px 0 rgba(23,20,15,.12))}
+.meal-tag{position:absolute;top:.38rem;left:.38rem;padding:.14rem .44rem;border:1.5px solid var(--ink);background:var(--ink);color:var(--paper-light);font-family:var(--font-type);font-size:.58rem;line-height:1.25;transform:rotate(-2deg)}
+.meal-body{display:flex;flex-direction:column;gap:.22rem;padding:.5rem .15rem .62rem;min-width:0}
+.meal-name{font-family:var(--font-serif);font-size:.82rem;font-weight:700;line-height:1.32;min-height:2.16em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.meal-meta{display:flex;align-items:baseline;gap:.2rem;flex-wrap:wrap;font-size:.7rem;color:var(--ink-soft)}
+.meal-kcal{font-family:var(--font-anton);font-weight:400;font-size:1.14rem;line-height:1;color:var(--red-text)}
+.meal-kcal-unit{font-family:var(--font-anton);font-size:.62rem;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft)}
+.meal-dot{opacity:.55}
+.meal-exp{display:inline-flex;align-items:center;gap:.24rem;font-family:var(--font-type);font-size:.6rem;color:var(--ink-soft)}
+.meal-exp::before{content:"";width:.32rem;height:.32rem;border-radius:50%;background:var(--red)}
+.meal-del{position:absolute;top:-11px;right:-8px;z-index:5;display:grid;place-items:center;width:2.15rem;height:2.15rem;border:2px solid var(--ink);border-radius:50%;background:var(--paper-light);color:var(--ink);box-shadow:2px 2px 0 var(--ink);cursor:pointer;transition:background-color var(--dur-fast) var(--ease-out),color var(--dur-fast) var(--ease-out),transform var(--dur-fast) var(--ease-out)}
+.meal-del:hover{background:var(--red-deep);color:var(--paper-light);transform:rotate(-10deg) scale(1.05)}
+.meal-del svg{width:.95rem;height:.95rem}
+
+.empty-state{margin-top:1.1rem;padding:1.6rem 1rem;border:2px dashed var(--ink);background:var(--paper-light);text-align:center;transform:rotate(-.4deg)}
+.empty-icon{display:grid;place-items:center;width:3.2rem;height:3.2rem;margin:0 auto .65rem;border:2px solid var(--ink);border-radius:50%;background:var(--red-deep);color:var(--paper-light);box-shadow:3px 3px 0 var(--ink)}
+.empty-icon svg{width:1.4rem;height:1.4rem}
+.empty-state h2{margin:0 0 .2rem;font-family:var(--font-serif);font-size:1.05rem;font-weight:800}
+.empty-state p{margin:0 auto;max-width:18rem;font-family:var(--font-type);font-size:.7rem;line-height:1.55;color:var(--ink-soft)}
+
+.detail{width:min(calc(100% - 1.4rem),27rem);max-height:calc(100dvh - 1.6rem);margin:auto;padding:0;overflow:auto;border:3px solid var(--ink);border-radius:0;background:var(--paper-light);color:var(--ink);box-shadow:8px 8px 0 var(--red)}
+.detail::backdrop{background:rgba(23,20,15,.58);backdrop-filter:blur(2px)}
+.detail-photo{position:relative;display:grid;place-items:center;min-height:10.5rem;padding:1rem;border-bottom:3px solid var(--ink);background:var(--paper-dim)}
+.detail-photo::before{content:"";position:absolute;inset:0;background-image:radial-gradient(circle,rgba(23,20,15,.15) 1px,transparent 1.2px);background-size:10px 10px;opacity:.6;pointer-events:none}
+.detail-photo svg{position:relative;width:min(50%,8.5rem);height:auto;padding:.45rem;background:var(--paper-light);border:2px solid var(--ink);box-shadow:5px 5px 0 var(--red);transform:rotate(-1.5deg)}
+.detail-close{position:absolute;top:.6rem;right:.6rem;z-index:2;display:grid;place-items:center;width:2.4rem;height:2.4rem;border:2px solid var(--ink);border-radius:50%;background:var(--paper-light);color:var(--ink);box-shadow:2px 2px 0 var(--ink);cursor:pointer}
+.detail-close svg{width:1rem;height:1rem}
+.detail-tag{position:absolute;z-index:2;left:.7rem;top:.7rem;padding:.2rem .5rem;border:2px solid var(--ink);background:var(--ink);color:var(--paper-light);font-family:var(--font-type);font-size:.62rem;transform:rotate(-2deg)}
+.detail-body{padding:1rem}
+.detail-title{margin:0;font-family:var(--font-serif);font-size:1.35rem;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
+.detail-date{margin:.25rem 0 0;font-family:var(--font-type);font-size:.68rem;color:var(--ink-soft)}
+.detail-energy{display:flex;align-items:baseline;gap:.35rem;margin:.7rem 0;padding:.55rem 0;border-top:2px dashed var(--ink);border-bottom:2px dashed var(--ink)}
+.detail-energy strong{font-family:var(--font-anton);font-weight:400;font-size:2.5rem;line-height:.95;color:var(--red-text)}
+.detail-energy span{font-family:var(--font-anton);font-size:.78rem;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-soft)}
+.detail-macros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:.85rem}
+.detail-macro{min-width:0;padding:.1rem .5rem;text-align:center}
+.detail-macro:first-child{padding-left:0}
+.detail-macro+.detail-macro{border-left:2px dashed var(--ink)}
+.detail-macro span{display:block;font-size:.68rem;font-weight:600;color:var(--ink-soft)}
+.detail-macro strong{display:inline-block;margin-top:.1rem;font-family:var(--font-anton);font-size:1.35rem;font-weight:400;line-height:1.05}
+.detail-macro small{font-family:var(--font-type);font-size:.62rem;color:var(--ink-soft)}
+.detail-expiry{display:flex;align-items:flex-start;gap:.4rem;margin:0 0 .85rem;padding:.5rem .6rem;border:2px dashed var(--ink);background:var(--paper);font-family:var(--font-type);font-size:.65rem;line-height:1.45;color:var(--ink-soft)}
+.detail-expiry svg{flex:none;width:.85rem;height:.85rem;margin-top:.12rem}
+.detail-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:.55rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.42rem;min-width:0;min-height:2.9rem;padding:.55rem .72rem;border:2px solid var(--ink);border-radius:1px;font-family:var(--font-serif);font-size:.82rem;font-weight:700;line-height:1.15;text-decoration:none;white-space:nowrap;cursor:pointer;transition:transform var(--dur-fast) var(--ease-out),box-shadow var(--dur-fast) var(--ease-out)}
+.btn svg{flex:none;width:1rem;height:1rem}
+.btn--ghost{background:var(--paper-light);color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.btn--ghost:hover{background:var(--paper-dim);transform:translate(-1px,-1px)}
+.btn--danger{background:var(--ink);color:var(--paper-light);box-shadow:3px 3px 0 var(--red)}
+.btn--danger:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--red)}
+
+.site-nav{position:fixed;left:0;right:0;bottom:0;z-index:50;pointer-events:none}
+.nav-inner{position:relative;pointer-events:auto;max-width:32rem;margin-inline:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;background-color:var(--paper-light);background-image:radial-gradient(80% 60% at 50% 0%,rgba(255,255,255,.4),transparent 70%);border:3px solid var(--ink);border-bottom:0;box-shadow:0 -4px 0 rgba(23,20,15,.16);padding-bottom:env(safe-area-inset-bottom)}
+.nav-inner::before{content:"";position:absolute;top:-12px;left:50%;width:58px;height:19px;z-index:7;pointer-events:none;transform:translateX(-50%) rotate(-3deg);background-color:rgba(226,208,158,.92);background-image:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 45%,rgba(120,95,40,.14));box-shadow:0 1px 2px rgba(23,20,15,.22);clip-path:polygon(0 12%,4% 0,9% 9%,14% 0,19% 10%,24% 2%,29% 11%,34% 1%,39% 10%,44% 2%,49% 11%,54% 1%,59% 10%,64% 2%,69% 11%,74% 1%,79% 10%,84% 2%,89% 11%,94% 1%,100% 8%,100% 90%,95% 100%,90% 91%,85% 100%,80% 90%,75% 98%,70% 89%,65% 99%,60% 90%,55% 98%,50% 89%,45% 99%,40% 90%,35% 98%,30% 89%,25% 99%,20% 90%,15% 98%,10% 89%,5% 99%,0 92%)}
+.nav-link{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:70px;padding:9px 4px 8px;color:var(--ink);font-family:var(--font-body);font-weight:600;font-size:13px;line-height:1;text-decoration:none;white-space:nowrap}
+.nav-ico{width:26px;height:26px;display:block;flex:none;color:var(--ink)}
+.nav-ico svg{display:block;width:100%;height:100%}
+.nav-link:hover .nav-ico{transform:rotate(-4deg)}
+.nav-cam{width:46px;height:36px;display:grid;place-items:center;background:var(--ink);color:var(--paper-light);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--red);transform:rotate(-2deg)}
+.nav-cam .nav-ico{width:24px;height:24px;color:var(--paper-light)}
+.nav-label{display:block;line-height:1.1}
+.nav-scribble{position:absolute;bottom:4px;left:50%;width:46px;height:7px;transform:translateX(-50%);color:var(--red)}
+.nav-link[aria-current="page"]{color:var(--red-text)}
+.nav-link[aria-current="page"] .nav-ico{color:var(--red-text)}
+.nav-link--cam[aria-current="page"] .nav-cam{background:var(--red-deep);box-shadow:3px 3px 0 var(--ink)}
+.nav-link--cam[aria-current="page"] .nav-cam .nav-ico{color:var(--paper-light)}
+
+.toast{position:fixed;left:50%;bottom:calc(6.6rem + env(safe-area-inset-bottom));z-index:70;display:flex;align-items:center;gap:.6rem;width:max-content;max-width:calc(100% - 2rem);padding:.62rem .9rem;background:var(--ink);color:var(--paper-light);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--red);font-size:.79rem;line-height:1.4;opacity:0;transform:translate(-50%,.6rem) rotate(-.6deg);pointer-events:none;transition:opacity var(--dur-base) var(--ease-out),transform var(--dur-base) var(--ease-out)}
+.toast.is-visible{opacity:1;transform:translate(-50%,0) rotate(-.6deg);pointer-events:auto}
+.toast p{margin:0}
+.toast button{flex:none;min-height:2rem;padding:.22rem .62rem;border:2px solid var(--paper-light);border-radius:1px;background:var(--red-deep);color:var(--paper-light);font-family:var(--font-body);font-size:.72rem;font-weight:700;cursor:pointer}
+
+@media (max-width:360px){
+  .sheet{padding-inline:.75rem}
+  .home-stamp{width:54px;height:54px}.stamp-th{font-size:12px}
+  .filter-btn{font-size:.74rem;padding:.34rem .55rem;gap:.3rem}
+  .meal-grid{gap:.8rem .65rem}
+  .meal-open{padding:.34rem .34rem 0}
+  .meal-body{padding:.45rem .1rem .55rem}
+  .meal-name{font-size:.76rem}
+  .meal-kcal{font-size:1rem}
+  .meal-del{width:2rem;height:2rem;top:-9px;right:-6px}
+  .nav-link{font-size:12px}
+  .detail-actions{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">ข้ามไปที่เนื้อหา</a>
+<svg class="sprite" aria-hidden="true" focusable="false"><symbol id="art-khao" viewBox="0 0 120 100">
+      <ellipse cx="60" cy="66" rx="46" ry="23" fill="var(--thumb-plate)" stroke="var(--thumb-rice-line)" stroke-width="2"/>
+      <ellipse cx="60" cy="66" rx="35" ry="16" fill="var(--thumb-plate-inner)"/>
+      <path d="M24 60c2-17 14-28 28-28 8 0 13 6 13 14 0 9-6 16-16 20-8 3-17 2-25-6Z" fill="var(--thumb-rice)" stroke="var(--thumb-rice-line)" stroke-width="1.6"/>
+      <path d="M49 48c10-7 24-5 33 3 5 5 6 11 2 15-5 5-16 6-26 3-11-3-16-12-9-21Z" fill="var(--thumb-chicken)" stroke="var(--thumb-chicken-dark)" stroke-width="1.6"/>
+      <path d="M58 50c7-4 15-3 21 1M54 58c8-4 18-3 25 2" stroke="var(--thumb-chicken-light)" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+      <circle cx="84" cy="68" r="7" fill="var(--thumb-cucumber)"/>
+      <circle cx="84" cy="68" r="4" fill="var(--thumb-cucumber-in)"/>
+      <circle cx="70" cy="73" r="5.5" fill="var(--thumb-cucumber)"/>
+      <circle cx="70" cy="73" r="3" fill="var(--thumb-cucumber-in)"/>
+      <path d="M36 60c5-2 9-1 12 2" stroke="var(--thumb-herb)" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+      <circle cx="44" cy="66" r="2.6" fill="var(--thumb-sauce)"/>
+    </symbol>
+<symbol id="art-latte" viewBox="0 0 120 100">
+      <ellipse cx="60" cy="86" rx="24" ry="6" fill="var(--thumb-coaster)"/>
+      <path d="M42 20h36l-4 60c-.3 4-4 7-8 7H54c-4 0-7.7-3-8-7Z" fill="var(--thumb-milk)" stroke="var(--thumb-glass-rim)" stroke-width="2"/>
+      <path d="M45 44h30l-2.7 36c-.2 2.4-2.4 4-4.8 4H52.5c-2.4 0-4.6-1.6-4.8-4Z" fill="var(--thumb-coffee)"/>
+      <path d="M45.8 52h28.4l-.5 7H46.3Z" fill="var(--thumb-coffee-light)" opacity=".72"/>
+      <rect x="49" y="29" width="9" height="9" rx="2" transform="rotate(-12 49 29)" fill="var(--thumb-ice)" opacity=".9"/>
+      <rect x="63" y="26" width="10" height="10" rx="2" transform="rotate(14 63 26)" fill="var(--thumb-ice)" opacity=".9"/>
+      <rect x="56" y="52" width="9" height="9" rx="2" transform="rotate(8 56 52)" fill="var(--thumb-ice)" opacity=".55"/>
+      <path d="M66 14 55 36" stroke="var(--thumb-straw)" stroke-width="4" stroke-linecap="round"/>
+      <path d="M46 26v10" stroke="var(--thumb-glass-shine)" stroke-width="3" stroke-linecap="round" opacity=".85"/>
+    </symbol>
+<symbol id="art-salad" viewBox="0 0 120 100">
+      <ellipse cx="60" cy="84" rx="42" ry="7" fill="var(--thumb-bowl-rim)"/>
+      <path d="M18 52h84c-2 22-17 34-42 34S20 74 18 52Z" fill="var(--thumb-bowl)" stroke="var(--thumb-bowl-line)" stroke-width="2.2"/>
+      <path d="M24 58h72" stroke="var(--thumb-bowl-line)" stroke-width="2" stroke-linecap="round"/>
+      <path d="M27 53c2-14 12-22 24-22 5 0 9 2 12 6 4-8 13-12 23-9 10 3 15 12 13 25Z" fill="var(--thumb-leaf-mid)"/>
+      <path d="M34 48c7-10 16-12 23-5 4-5 12-6 19-2" stroke="var(--thumb-leaf-deep)" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+      <path d="M49 44c9-8 22-8 31-1 5 4 7 8 6 12-10 2-23 1-37-11Z" fill="var(--thumb-chicken-light)" stroke="var(--thumb-chicken-dark)" stroke-width="1.5"/>
+      <circle cx="40" cy="49" r="6" fill="var(--thumb-tomato)"/><circle cx="38.5" cy="47.5" r="2" fill="var(--thumb-tomato-in)"/>
+      <circle cx="76" cy="48" r="5" fill="var(--thumb-tomato)"/><circle cx="75" cy="47" r="1.6" fill="var(--thumb-tomato-in)"/>
+      <path d="M60 42c2-7 8-10 13-9-1 6-6 10-13 9Z" fill="var(--thumb-leaf-light)"/>
+      <circle cx="31" cy="55" r="2.6" fill="var(--thumb-corn)"/><circle cx="88" cy="54" r="2.6" fill="var(--thumb-corn)"/>
+    </symbol>
+<symbol id="art-noodle" viewBox="0 0 120 100">
+      <path d="M16 47h88c-2 24-18 37-44 37S18 71 16 47Z" fill="var(--thumb-bowl)" stroke="var(--thumb-bowl-line)" stroke-width="2.2"/>
+      <ellipse cx="60" cy="47" rx="43" ry="10" fill="var(--thumb-broth)"/>
+      <path d="M27 47c9-6 18-6 27 0s18 6 27 0 12-3 13-1" stroke="var(--thumb-noodle)" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+      <path d="M35 50c8-4 14-4 21 0M61 45c8 5 17 5 24 1" stroke="var(--thumb-egg)" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+      <path d="M46 39c1-8 8-11 15-7 4 2 5 7 3 12-6 2-12 2-18-5Z" fill="var(--thumb-chicken-light)" stroke="var(--thumb-chicken-dark)" stroke-width="1.4"/>
+      <circle cx="78" cy="43" r="8" fill="var(--thumb-egg)"/><circle cx="78" cy="43" r="3.6" fill="var(--thumb-yolk)"/>
+      <path d="M26 42c2-2 5-2 7 0" stroke="var(--thumb-herb)" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+      <path d="M90 34 103 22M86 31l13-11" stroke="var(--thumb-sauce)" stroke-width="2.2" stroke-linecap="round"/>
+    </symbol>
+<symbol id="art-toast" viewBox="0 0 120 100">
+      <ellipse cx="60" cy="82" rx="42" ry="8" fill="var(--thumb-bowl-rim)"/>
+      <path d="M30 42c-3-9 2-18 12-19 13-2 24 2 37 0 11-2 18 7 14 17-2 4-1 25-4 31H34c-3-7-1-24-4-29Z" fill="var(--thumb-chicken)" stroke="var(--thumb-chicken-dark)" stroke-width="2.2"/>
+      <path d="M36 42c-1-6 3-11 9-12 11-2 21 2 32 0 7-1 12 4 10 11-1 3 0 22-3 27H39c-2-5-1-21-3-26Z" fill="var(--thumb-bg-toast)" stroke="var(--thumb-rice-line)" stroke-width="1.7"/>
+      <path d="M44 46c7-6 19-6 29-2 4 2 5 5 4 8-2 5-10 8-20 7-10 0-18-6-13-13Z" fill="var(--thumb-sauce)" opacity=".72"/>
+      <circle cx="52" cy="40" r="5" fill="var(--thumb-egg)"/><circle cx="52" cy="40" r="2.2" fill="var(--thumb-yolk)"/>
+      <circle cx="73" cy="39" r="4.5" fill="var(--thumb-egg)"/><circle cx="73" cy="39" r="2" fill="var(--thumb-yolk)"/>
+      <path d="M56 60c6 2 12 2 18-1" stroke="var(--thumb-herb)" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+    </symbol>
+<symbol id="art-congee" viewBox="0 0 120 100">
+      <path d="M15 50h90c-1 21-16 34-45 34S16 71 15 50Z" fill="var(--thumb-bowl)" stroke="var(--thumb-bowl-line)" stroke-width="2.2"/>
+      <ellipse cx="60" cy="50" rx="44" ry="11" fill="var(--thumb-rice)"/>
+      <path d="M26 50c9-5 21-5 30-1M65 49c10-4 21-3 29 1" stroke="var(--thumb-rice-line)" stroke-width="2" stroke-linecap="round" fill="none"/>
+      <path d="M46 45c7-8 20-8 29-2 5 4 5 9 0 12-8 4-22 3-29-2-3-3-3-5 0-8Z" fill="var(--thumb-chicken-light)" stroke="var(--thumb-chicken-dark)" stroke-width="1.5"/>
+      <path d="M51 49c7 2 14 2 21 0" stroke="var(--thumb-chicken)" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+      <circle cx="36" cy="50" r="2.6" fill="var(--thumb-herb)"/><circle cx="84" cy="50" r="2.6" fill="var(--thumb-herb)"/><circle cx="66" cy="42" r="2.2" fill="var(--thumb-herb)"/>
+      <path d="M90 32c5-4 10-5 15-3" stroke="var(--thumb-rice-line)" stroke-width="2.4" stroke-linecap="round" fill="none" opacity=".8"/>
+    </symbol>
+<symbol id="art-yogurt" viewBox="0 0 120 100">
+      <ellipse cx="60" cy="86" rx="24" ry="6" fill="var(--thumb-bowl-rim)"/>
+      <path d="M38 34h44l-5 45c-.4 4-4 7-8 7H51c-4 0-7.6-3-8-7Z" fill="var(--thumb-ice)" stroke="var(--thumb-glass-rim)" stroke-width="2"/>
+      <path d="M41 49h38l-2 30c-.3 2.6-2.8 5-5.4 5H48.4c-2.6 0-5.1-2.4-5.4-5Z" fill="var(--thumb-milk)"/>
+      <path d="M42 55c5-4 11-4 16 0s11 4 18 0" stroke="var(--thumb-bowl-rim)" stroke-width="2.5" fill="none"/>
+      <circle cx="51" cy="42" r="6.5" fill="var(--thumb-berry)"/><circle cx="64" cy="39" r="7" fill="var(--thumb-berry)"/><circle cx="76" cy="43" r="6" fill="var(--thumb-berry)"/>
+      <circle cx="49" cy="40" r="1.8" fill="var(--thumb-tomato-in)"/><circle cx="62" cy="37" r="1.8" fill="var(--thumb-tomato-in)"/><circle cx="74" cy="41" r="1.7" fill="var(--thumb-tomato-in)"/>
+      <path d="M66 32c3-4 7-5 11-4-2 4-6 6-11 4Z" fill="var(--thumb-herb)"/>
+    </symbol>
+<symbol id="art-label" viewBox="0 0 120 100">
+      <rect x="24" y="18" width="72" height="68" rx="7" transform="rotate(-4 60 52)" fill="var(--thumb-label)" stroke="var(--thumb-label-ink)" stroke-width="2.2"/>
+      <path d="M35 33h46M35 41h34" stroke="var(--thumb-label-ink)" stroke-width="3" stroke-linecap="round"/>
+      <path d="M35 52h50M35 58h50M35 64h28" stroke="var(--thumb-label-ink)" stroke-width="1.8" stroke-linecap="round" opacity=".64"/>
+      <path d="M73 68v10M77 68v10M80 68v10M84 68v7M88 68v10M91 68v10M65 68v10M68 68v10" stroke="var(--thumb-label-ink)" stroke-width="2"/>
+    </symbol></svg>
+
+<div class="sheet">
+  <header class="masthead">
+    <p class="z-kicker"><span>DAILY FOOD LOG</span><span class="dot" aria-hidden="true">★</span><span class="th">ฉบับย้อนหลัง</span></p>
+    <div class="mast-row">
+      <div class="mast-left">
+        <a class="back-btn" href="zine-collage.html" aria-label="กลับหน้าหลัก"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></svg></a>
+        <h1 class="wordmark" aria-label="NUP/CAL">
+          <span class="cut-letter cut-l1" aria-hidden="true">N</span><span class="cut-letter cut-l2" aria-hidden="true">U</span><span class="cut-letter cut-l3" aria-hidden="true">P</span><span class="cut-slash" aria-hidden="true">/</span><span class="cut-letter cut-l4" aria-hidden="true">C</span><span class="cut-letter cut-l5" aria-hidden="true">A</span><span class="cut-letter cut-l6" aria-hidden="true">L</span>
+        </h1>
+      </div>
+      <div class="home-stamp" aria-hidden="true"><span class="stamp-th">ประวัติ</span><span class="stamp-en">LOG</span></div>
+    </div>
+    <div class="dateline"><p class="date"><span class="tape" aria-hidden="true"></span>อ. 30 ธ.ค. · 2569</p></div>
+  </header>
+
+  <main id="main">
+    <div class="intro">
+      <h1>ประวัติ<span class="mark">การกิน</span></h1>
+      <p>ย้อนดูทุกมื้อที่บันทึกไว้ในเครื่องนี้ — ภาพและบันทึกอยู่ครบ 7 วันแล้วจะลบเอง</p>
+    </div>
+
+    <section class="summary" aria-label="สรุปรายการ">
+      <div class="summary-top">
+        <span class="summary-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5.5" width="16" height="15" rx="2"/><path d="M8 3.5v4M16 3.5v4M4 10h16"/></svg><span id="summaryLabel">7 วันล่าสุด</span></span>
+        <span class="summary-count" id="summaryCount">7 มื้อ</span>
+      </div>
+      <div class="summary-energy"><strong id="summaryKcal">2,340</strong><span lang="en">kcal</span></div>
+      <p class="summary-foot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 7.8h.01"/></svg><span id="summaryFoot">ภาพและบันทึกแต่ละรายการจะถูกลบอัตโนมัติหลัง 7 วัน</span></p>
+    </section>
+
+    <div class="filters" role="group" aria-label="กรองตามช่วงเวลา">
+      <button class="filter-btn" type="button" data-filter="all" aria-pressed="true">ทั้งหมด <span class="count" data-count="all">7</span></button>
+      <button class="filter-btn" type="button" data-filter="today" aria-pressed="false">วันนี้ <span class="count" data-count="today">3</span></button>
+      <button class="filter-btn" type="button" data-filter="week" aria-pressed="false">สัปดาห์นี้ <span class="count" data-count="week">7</span></button>
+    </div>
+
+    <div class="list-head"><p class="result-count" id="resultCount" aria-live="polite">แสดง 7 รายการ · เรียงจากล่าสุด</p></div>
+
+    <div class="history-list">
+      <section class="group" data-group="today" aria-labelledby="group-today">
+        <div class="group-head"><h2 class="group-title" id="group-today">วันนี้</h2><p class="group-date">อ. 30 ธ.ค. · 2569</p></div>
+        <div class="meal-grid">
+          <article class="meal-card" style="--rot:-.7deg" data-id="khao" data-day="today" data-group="today" data-kcal="540" data-protein="28" data-carb="62" data-fat="18" data-name="ข้าวมันไก่ไม่เอาหนัง" data-date="อ. 30 ธ.ค. · 12:42" data-days="7" data-art="#art-khao" data-kind="rice">
+            <span class="tape card-tape" aria-hidden="true"></span>
+            <button class="meal-open" type="button" aria-label="ดูรายละเอียด ข้าวมันไก่ไม่เอาหนัง">
+              <span class="meal-thumb" data-kind="rice">
+                <svg viewBox="0 0 120 100" aria-hidden="true"><use href="#art-khao"/></svg>
+                
+              </span>
+              <span class="meal-body">
+                <span class="meal-name">ข้าวมันไก่ไม่เอาหนัง</span>
+                <span class="meal-meta"><span class="meal-kcal">540</span><span class="meal-kcal-unit">kcal</span><span class="meal-dot" aria-hidden="true">·</span><span class="meal-time">12:42</span></span>
+                <span class="meal-exp">เหลือ 7 วัน</span>
+              </span>
+            </button>
+            <button class="meal-del" type="button" aria-label="ลบ ข้าวมันไก่ไม่เอาหนัง"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7h15M9.5 7V5.2c0-.7.5-1.2 1.2-1.2h2.6c.7 0 1.2.5 1.2 1.2V7M7 7l.8 11.2c.1 1 .9 1.8 2 1.8h4.4c1.1 0 1.9-.8 2-1.8L17 7M10.2 10.5v5.8M13.8 10.5v5.8"/></svg></button>
+          </article>
+          <article class="meal-card" style="--rot:.8deg" data-id="latte" data-day="today" data-group="today" data-kcal="120" data-protein="6" data-carb="12" data-fat="4" data-name="ลาเต้เย็นไม่หวาน" data-date="อ. 30 ธ.ค. · 09:15" data-days="7" data-art="#art-latte" data-kind="latte" data-snack="true">
+            <span class="tape card-tape" aria-hidden="true"></span>
+            <button class="meal-open" type="button" aria-label="ดูรายละเอียด ลาเต้เย็นไม่หวาน">
+              <span class="meal-thumb" data-kind="latte">
+                <svg viewBox="0 0 120 100" aria-hidden="true"><use href="#art-latte"/></svg>
+                <span class="meal-tag">ของว่าง</span>
+              </span>
+              <span class="meal-body">
+                <span class="meal-name">ลาเต้เย็นไม่หวาน</span>
+                <span class="meal-meta"><span class="meal-kcal">120</span><span class="meal-kcal-unit">kcal</span><span class="meal-dot" aria-hidden="true">·</span><span class="meal-time">09:15</span></span>
+                <span class="meal-exp">เหลือ 7 วัน</span>
+              </span>
+            </button>
+            <button class="meal-del" type="button" aria-label="ลบ ลาเต้เย็นไม่หวาน"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7h15M9.5 7V5.2c0-.7.5-1.2 1.2-1.2h2.6c.7 0 1.2.5 1.2 1.2V7M7 7l.8 11.2c.1 1 .9 1.8 2 1.8h4.4c1.1 0 1.9-.8 2-1.8L17 7M10.2 10.5v5.8M13.8 10.5v5.8"/></svg></button>
+          </article>
+          <article class="meal-card" style="--rot:.4deg" data-id="salad" data-day="today" data-group="today" data-kcal="580" data-protein="28" data-carb="74" data-fat="19" data-name="สลัดอกไก่ย่าง" data-date="อ. 30 ธ.ค. · 07:50" data-days="7" data-art="#art-salad" data-kind="salad">
+            <span class="tape card-tape" aria-hidden="true"></span>
+            <button class="meal-open" type="button" aria-label="ดูรายละเอียด สลัดอกไก่ย่าง">
+              <span class="meal-thumb" data-kind="salad">
+                <svg viewBox="0 0 120 100" aria-hidden="true"><use href="#art-salad"/></svg>
+                
+              </span>
+              <span class="meal-body">
+                <span class="meal-name">สลัดอกไก่ย่าง</span>
+                <span class="meal-meta"><span class="meal-kcal">580</span><span class="meal-kcal-unit">kcal</span><span class="meal-dot" aria-hidden="true">·</span><span class="meal-time">07:50</span></span>
+                <span class="meal-exp">เหลือ 7 วัน</span>
+              </span>
+            </button>
+            <button class="meal-del" type="button" aria-label="ลบ สลัดอกไก่ย่าง"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7h15M9.5 7V5.2c0-.7.5-1.2 1.2-1.2h2.6c.7 0 1.2.5 1.2 1.2V7M7 7l.8 11.2c.1 1 .9 1.8 2 1.8h4.4c1.1 0 1.9-.8 2-1.8L17 7M10.2 10.5v5.8M13.8 10.5v5.8"/></svg></button>
+          </article>
+        </div>
+      </section>
+      <section class="group" data-group="yesterday" aria-labelledby="group-yesterday">
+        <div class="group-head"><h2 class="group-title" id="group-yesterday">เมื่อวาน</h2><p class="group-date">จ. 29 ธ.ค. · 2569</p></div>
+        <div class="meal-grid">
+          <article class="meal-card" style="--rot:-.6deg" data-id="noodle" data-day="yesterday" data-group="yesterday" data-kcal="380" data-protein="19" data-carb="52" data-fat="11" data-name="ก๋วยเตี๋ยวเรือหมูไม่ใส่เลือด" data-date="จ. 29 ธ.ค. · 18:20" data-days="6" data-art="#art-noodle" data-kind="noodle">
+            <span class="tape card-tape" aria-hidden="true"></span>
+            <button class="meal-open" type="button" aria-label="ดูรายละเอียด ก๋วยเตี๋ยวเรือหมูไม่ใส่เลือด">
+              <span class="meal-thumb" data-kind="noodle">
+                <svg viewBox="0 0 120 100" aria-hidden="true"><use href="#art-noodle"/></svg>
+                
+              </span>
+              <span class="meal-body">
+                <span class="meal-name">ก๋วยเตี๋ยวเรือหมูไม่ใส่เลือด</span>
+                <span class="meal-meta"><span class="meal-kcal">380</span><span class="meal-kcal-unit">kcal</span><span class="meal-dot" aria-hidden="true">·</span><span class="meal-time">18:20</span></span>
+                <span class="meal-exp">เหลือ 6 วัน</span>
+              </span>
+            </button>
+            <button class="meal-del" type="button" aria-label="ลบ ก๋วยเตี๋ยวเรือหมูไม่ใส่เลือด"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7h15M9.5 7V5.2c0-.7.5-1.2 1.2-1.2h2.6c.7 0 1.2.5 1.2 1.2V7M7 7l.8 11.2c.1 1 .9 1.8 2 1.8h4.4c1.1 0 1.9-.8 2-1.8L17 7M10.2 10.5v5.8M13.8 10.5v5.8"/></svg></button>
+          </article>
+          <article class="meal-card" style="--rot:.5deg" data-id="toast" data-day="yesterday" data-group="yesterday" data-kcal="230" data-protein="9" data-carb="29" data-fat="9" data-name="ขนมปังโฮลวีตทาเนยถั่ว" data-date="จ. 29 ธ.ค. · 08:10" data-days="6" data-art="#art-toast" data-kind="toast">
+            <span class="tape card-tape" aria-hidden="true"></span>
+            <button class="meal-open" type="button" aria-label="ดูรายละเอียด ขนมปังโฮลวีตทาเนยถั่ว">
+              <span class="meal-thumb" data-kind="toast">
+                <svg viewBox="0 0 120 100" aria-hidden="true"><use href="#art-toast"/></svg>
+                
+              </span>
+              <span class="meal-body">
+                <span class="meal-name">ขนมปังโฮลวีตทาเนยถั่ว</span>
+                <span class="meal-meta"><span class="meal-kcal">230</span><span class="meal-kcal-unit">kcal</span><span class="meal-dot" aria-hidden="true">·</span><span class="meal-time">08:10</span></span>
+                <span class="meal-exp">เหลือ 6 วัน</span>
+              </span>
+            </button>
+            <button class="meal-del" type="button" aria-label="ลบ ขนมปังโฮลวีตทาเนยถั่ว"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7h15M9.5 7V5.2c0-.7.5-1.2 1.2-1.2h2.6c.7 0 1.2.5 1.2 1.2V7M7 7l.8 11.2c.1 1 .9 1.8 2 1.8h4.4c1.1 0 1.9-.8 2-1.8L17 7M10.2 10.5v5.8M13.8 10.5v5.8"/></svg></button>
+          </article>
+        </div>
+      </section>
+      <section class="group" data-group="earlier" aria-labelledby="group-earlier">
+        <div class="group-head"><h2 class="group-title" id="group-earlier">ก่อนหน้านี้</h2><p class="group-date">27–28 ธ.ค. · 2569</p></div>
+        <div class="meal-grid">
+          <article class="meal-card" style="--rot:.6deg" data-id="yogurt" data-day="earlier" data-group="earlier" data-kcal="180" data-protein="12" data-carb="22" data-fat="5" data-name="โยเกิร์ตกรีกผลไม้รวม" data-date="อา. 28 ธ.ค. · 15:10" data-days="5" data-art="#art-yogurt" data-kind="yogurt" data-snack="true">
+            <span class="tape card-tape" aria-hidden="true"></span>
+            <button class="meal-open" type="button" aria-label="ดูรายละเอียด โยเกิร์ตกรีกผลไม้รวม">
+              <span class="meal-thumb" data-kind="yogurt">
+                <svg viewBox="0 0 120 100" aria-hidden="true"><use href="#art-yogurt"/></svg>
+                <span class="meal-tag">ของว่าง</span>
+              </span>
+              <span class="meal-body">
+                <span class="meal-name">โยเกิร์ตกรีกผลไม้รวม</span>
+                <span class="meal-meta"><span class="meal-kcal">180</span><span class="meal-kcal-unit">kcal</span><span class="meal-dot" aria-hidden="true">·</span><span class="meal-time">15:10</span></span>
+                <span class="meal-exp">เหลือ 5 วัน</span>
+              </span>
+            </button>
+            <button class="meal-del" type="button" aria-label="ลบ โยเกิร์ตกรีกผลไม้รวม"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7h15M9.5 7V5.2c0-.7.5-1.2 1.2-1.2h2.6c.7 0 1.2.5 1.2 1.2V7M7 7l.8 11.2c.1 1 .9 1.8 2 1.8h4.4c1.1 0 1.9-.8 2-1.8L17 7M10.2 10.5v5.8M13.8 10.5v5.8"/></svg></button>
+          </article>
+          <article class="meal-card" style="--rot:-.5deg" data-id="congee" data-day="earlier" data-group="earlier" data-kcal="310" data-protein="18" data-carb="42" data-fat="7" data-name="ข้าวต้มปลากะพง" data-date="ส. 27 ธ.ค. · 07:45" data-days="4" data-art="#art-congee" data-kind="congee">
+            <span class="tape card-tape" aria-hidden="true"></span>
+            <button class="meal-open" type="button" aria-label="ดูรายละเอียด ข้าวต้มปลากะพง">
+              <span class="meal-thumb" data-kind="congee">
+                <svg viewBox="0 0 120 100" aria-hidden="true"><use href="#art-congee"/></svg>
+                
+              </span>
+              <span class="meal-body">
+                <span class="meal-name">ข้าวต้มปลากะพง</span>
+                <span class="meal-meta"><span class="meal-kcal">310</span><span class="meal-kcal-unit">kcal</span><span class="meal-dot" aria-hidden="true">·</span><span class="meal-time">07:45</span></span>
+                <span class="meal-exp">เหลือ 4 วัน</span>
+              </span>
+            </button>
+            <button class="meal-del" type="button" aria-label="ลบ ข้าวต้มปลากะพง"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7h15M9.5 7V5.2c0-.7.5-1.2 1.2-1.2h2.6c.7 0 1.2.5 1.2 1.2V7M7 7l.8 11.2c.1 1 .9 1.8 2 1.8h4.4c1.1 0 1.9-.8 2-1.8L17 7M10.2 10.5v5.8M13.8 10.5v5.8"/></svg></button>
+          </article>
+        </div>
+      </section>
+    </div>
+
+    <section class="empty-state" id="emptyState" hidden>
+      <div class="empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5.5A1.5 1.5 0 0 1 6.5 4h11A1.5 1.5 0 0 1 19 5.5V20l-7-3.7L5 20z"/></svg></div>
+      <h2>ยังไม่มีรายการในช่วงนี้</h2>
+      <p>ลองเปลี่ยนตัวกรอง หรือกลับไปบันทึกมื้อใหม่ได้เลย</p>
+    </section>
+  </main>
+</div>
+
+<dialog class="detail" id="detailDialog" aria-labelledby="detailTitle">
+  <div class="detail-photo" id="detailPhoto" data-kind="rice">
+    <span class="detail-tag" id="detailTag" hidden>ของว่าง</span>
+    <svg viewBox="0 0 120 100" aria-hidden="true"><use id="detailUse" href="#art-khao"/></svg>
+    <button class="detail-close" type="button" data-close-detail aria-label="ปิดรายละเอียด"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div class="detail-body">
+    <h2 class="detail-title" id="detailTitle">ข้าวมันไก่ไม่เอาหนัง</h2>
+    <p class="detail-date" id="detailDate">อ. 30 ธ.ค. · 12:42</p>
+    <div class="detail-energy"><strong id="detailKcal">540</strong><span lang="en">kcal</span></div>
+    <div class="detail-macros">
+      <div class="detail-macro"><span>โปรตีน</span><strong id="detailProtein">28</strong><small>g</small></div>
+      <div class="detail-macro"><span>คาร์บ</span><strong id="detailCarb">62</strong><small>g</small></div>
+      <div class="detail-macro"><span>ไขมัน</span><strong id="detailFat">18</strong><small>g</small></div>
+    </div>
+    <p class="detail-expiry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 7.8h.01"/></svg><span id="detailExpiry">เหลือ 7 วันก่อนลบอัตโนมัติ</span></p>
+    <div class="detail-actions">
+      <button class="btn btn--danger" type="button" id="detailDelete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7h15M9.5 7V5.2c0-.7.5-1.2 1.2-1.2h2.6c.7 0 1.2.5 1.2 1.2V7M7 7l.8 11.2c.1 1 .9 1.8 2 1.8h4.4c1.1 0 1.9-.8 2-1.8L17 7"/></svg><span>ลบมื้อนี้</span></button>
+      <button class="btn btn--ghost" type="button" data-close-detail><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg><span>ปิด</span></button>
+    </div>
+  </div>
+</dialog>
+
+<nav class="site-nav" aria-label="นำทางหลัก">
+  <div class="nav-inner">
+    <a class="nav-link" href="zine-collage.html">
+      <span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M4 13.5 14 5l10 8.2"/><path d="M7 12v10.5h14V12"/><path d="M11.5 22.5v-6h5v6"/></svg></span>
+      <span class="nav-label">หน้าหลัก</span>
+    </a>
+    <a class="nav-link nav-link--cam" href="zine-collage-capture.html">
+      <span class="nav-cam" aria-hidden="true"><span class="nav-ico"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M4 9.5h5l2-3h6l2 3h5v13H4z"/><path d="M18.2 15.5a4.2 4.2 0 1 1-8.4 0 4.2 4.2 0 0 1 8.4 0Z"/><path d="M20.5 12.8h.1"/></svg></span></span>
+      <span class="nav-label">ถ่ายรูป</span>
+    </a>
+    <a class="nav-link" href="zine-collage-history.html" aria-current="page">
+      <span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M22.5 14c0 4.7-3.8 8.5-8.5 8.5S5.5 18.7 5.5 14 9.3 5.5 14 5.5c3.2 0 5.9 1.7 7.4 4.3"/><path d="M21.8 5.4 21.5 10l-4.4-1.3"/><path d="M14 9.5V14l3.6 2.3"/></svg></span>
+      <span class="nav-label">ประวัติ</span>
+      <svg class="nav-scribble" viewBox="0 0 60 8" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M2 5C12 1 20 7 30 4S48 2 58 5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+    </a>
+  </div>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><p id="toastMsg"></p><button type="button" id="toastUndo" hidden>เลิกทำ</button></div>
+<script>
+(function () {
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.meal-card'));
+  var filters = Array.prototype.slice.call(document.querySelectorAll('.filter-btn'));
+  var groups = Array.prototype.slice.call(document.querySelectorAll('.group'));
+  var dialog = document.getElementById('detailDialog');
+  var toast = document.getElementById('toast');
+  var toastMsg = document.getElementById('toastMsg');
+  var undoBtn = document.getElementById('toastUndo');
+  var emptyState = document.getElementById('emptyState');
+  var resultCount = document.getElementById('resultCount');
+  var state = { filter: 'all', lastDeleted: null, activeCard: null };
+  var toastTimer;
+  var undoable = false;
+  function isDeleted(card) { return card.getAttribute('data-deleted') === 'true'; }
+  function matches(card, filter) { if (filter === 'all' || filter === 'week') return true; return card.getAttribute('data-day') === filter; }
+  function numberFmt(n) { return n.toLocaleString('en-US'); }
+  function recalc() {
+    var visible = []; var countBy = { all: 0, today: 0, week: 0 };
+    cards.forEach(function (card) {
+      if (isDeleted(card)) return;
+      countBy.all += 1;
+      if (card.getAttribute('data-day') === 'today') countBy.today += 1;
+      countBy.week += 1;
+    });
+    cards.forEach(function (card) {
+      var show = !isDeleted(card) && matches(card, state.filter);
+      card.hidden = !show;
+      if (show) visible.push(card);
+    });
+    groups.forEach(function (group) { group.hidden = !group.querySelector('.meal-card:not([hidden])'); });
+    Object.keys(countBy).forEach(function (key) {
+      var el = document.querySelector('[data-count="' + key + '"]');
+      if (el) el.textContent = countBy[key];
+    });
+    var totalKcal = 0;
+    visible.forEach(function (card) {
+      card.querySelectorAll('.meal-del').forEach(function (btn) { btn.setAttribute('aria-label', 'ลบ ' + card.getAttribute('data-name')); });
+      totalKcal += Number(card.getAttribute('data-kcal')) || 0;
+    });
+    emptyState.hidden = visible.length > 0;
+    resultCount.textContent = 'แสดง ' + visible.length + ' รายการ · เรียงจากล่าสุด';
+    document.getElementById('summaryLabel').textContent = state.filter === 'today' ? 'วันนี้' : '7 วันล่าสุด';
+    document.getElementById('summaryKcal').textContent = numberFmt(totalKcal);
+    document.getElementById('summaryCount').textContent = visible.length + ' มื้อ';
+    document.getElementById('summaryFoot').textContent = visible.length ? 'ภาพและบันทึกแต่ละรายการจะถูกลบอัตโนมัติหลัง 7 วัน' : 'ยังไม่มีรายการในช่วงเวลานี้';
+  }
+  function hideToast() { toast.classList.remove('is-visible'); window.clearTimeout(toastTimer); undoable = false; }
+  function showToast(message, canUndo) {
+    toastMsg.textContent = message;
+    undoable = !!canUndo;
+    undoBtn.hidden = !undoable;
+    toast.classList.add('is-visible');
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(function () { toast.classList.remove('is-visible'); undoable = false; }, canUndo ? 5200 : 2600);
+  }
+  function removeCard(card) {
+    state.lastDeleted = card;
+    card.setAttribute('data-deleted', 'true');
+    card.hidden = true;
+    recalc();
+    showToast('ลบ “' + card.getAttribute('data-name') + '” แล้ว', true);
+  }
+  filters.forEach(function (button) {
+    button.addEventListener('click', function () {
+      state.filter = button.getAttribute('data-filter');
+      filters.forEach(function (b) { b.setAttribute('aria-pressed', b === button ? 'true' : 'false'); });
+      recalc();
+    });
+  });
+  cards.forEach(function (card) {
+    var openBtn = card.querySelector('.meal-open');
+    openBtn.addEventListener('click', function () {
+      state.activeCard = card;
+      document.getElementById('detailTitle').textContent = card.getAttribute('data-name');
+      document.getElementById('detailDate').textContent = card.getAttribute('data-date');
+      document.getElementById('detailKcal').textContent = card.getAttribute('data-kcal');
+      document.getElementById('detailProtein').textContent = card.getAttribute('data-protein');
+      document.getElementById('detailCarb').textContent = card.getAttribute('data-carb');
+      document.getElementById('detailFat').textContent = card.getAttribute('data-fat');
+      document.getElementById('detailPhoto').setAttribute('data-kind', card.getAttribute('data-kind'));
+      document.getElementById('detailUse').setAttribute('href', card.getAttribute('data-art'));
+      document.getElementById('detailTag').hidden = card.getAttribute('data-snack') !== 'true';
+      document.getElementById('detailExpiry').textContent = 'เหลือ ' + card.getAttribute('data-days') + ' วันก่อนลบอัตโนมัติ';
+      if (typeof dialog.showModal === 'function') dialog.showModal();
+    });
+    card.querySelector('.meal-del').addEventListener('click', function (event) { event.stopPropagation(); removeCard(card); });
+  });
+  document.querySelectorAll('[data-close-detail]').forEach(function (button) { button.addEventListener('click', function () { if (dialog.open) dialog.close(); }); });
+  dialog.addEventListener('click', function (event) { if (event.target === dialog) dialog.close(); });
+  document.getElementById('detailDelete').addEventListener('click', function () {
+    var card = state.activeCard;
+    if (dialog.open) dialog.close();
+    if (card) removeCard(card);
+  });
+  undoBtn.addEventListener('click', function () {
+    if (!undoable || !state.lastDeleted) return;
+    state.lastDeleted.removeAttribute('data-deleted');
+    state.lastDeleted = null;
+    recalc();
+    hideToast();
+    showToast('คืนมื้ออาหารกลับมาแล้ว', false);
+  });
+  recalc();
+})();
+</script>
+</body>
+</html>

@@ -24,6 +24,7 @@ export interface Meal {
   carbs?: number; // คาร์บ (กรัม)
   fat?: number; // ไขมัน (กรัม)
   description?: string; // ชื่อ/คำอธิบายอาหาร
+  artId?: string; // id ของภาพวาด SVG จาก lib/art
 }
 
 /** เปิด IndexedDB connection */
@@ -55,6 +56,7 @@ export async function saveMeal(
     protein?: number;
     carbs?: number;
     fat?: number;
+    artId?: string;
   }
 ): Promise<Meal> {
   const db = await openDB();
@@ -70,6 +72,18 @@ export async function saveMeal(
     const tx = db.transaction(STORE_NAME, "readwrite");
     tx.objectStore(STORE_NAME).put(meal);
     tx.oncomplete = () => resolve(meal);
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+/** คืนมื้ออาหารที่เพิ่งลบกลับเข้า IndexedDB (ใช้กับ Undo) */
+export async function restoreMeal(meal: Meal): Promise<void> {
+  const db = await openDB();
+
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, "readwrite");
+    tx.objectStore(STORE_NAME).put(meal);
+    tx.oncomplete = () => resolve();
     tx.onerror = () => reject(tx.error);
   });
 }

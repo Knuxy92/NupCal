@@ -1,132 +1,387 @@
 "use client";
 
-/**
- * Camera — คอมโพเนนต์ถ่ายรูป / อัปโหลดรูปอาหาร / กรอกข้อความ
- *
- * แก้ไขล่าสุด:
- * - รองรับ 3 โหมด: ถ่ายอาหาร, ถ่ายฉลากโภชนาการ, พิมพ์ข้อความ
- */
-
-import { useRef, useState, useCallback, useEffect } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  AlertCircle,
   Camera as CameraIcon,
-  Upload,
-  X,
   Check,
-  SwitchCamera,
-  Loader2,
+  ChevronDown,
+  Cookie,
   ImagePlus,
   MessageSquareText,
+  Plus,
   ScanLine,
+  Search,
+  Sparkles,
+  SwitchCamera,
   Type,
   Utensils,
-  Cookie
+  X,
 } from "lucide-react";
 import { compressImage, blobToBase64 } from "@/lib/imageUtils";
-import { saveMeal } from "@/lib/storage";
-import { AI_CONFIG } from "@/lib/config";
-import { analyzeFood, analyzeNutritionLabel, analyzeText } from "@/lib/gemini";
+import { getMeals, saveMeal, Meal } from "@/lib/storage";
+import { ART_CATALOG, type ArtCategory } from "@/lib/art";
+import type { AIAnalysisResult } from "@/lib/config";
+import { requestAnalysis } from "@/lib/aiClient";
+import { MealArt } from "@/components/MealArt";
+
+export type InputMode = "food" | "label" | "text";
 
 interface CameraProps {
-  onCapture?: () => void;
+  initialMode?: InputMode;
+  onCapture?: (meal: Meal) => void;
 }
 
-type InputMode = "food" | "label" | "text";
+interface PhotoItem {
+  id: string;
+  file: File;
+  url: string;
+}
 
-export default function CameraComponent({ onCapture }: CameraProps) {
-  // Mode Selection
-  const [mode, setMode] = useState<InputMode>("food");
+const MODES: { value: InputMode; label: string; icon: typeof Utensils }[] = [
+  { value: "food", label: "อาหาร", icon: Utensils },
+  { value: "label", label: "ฉลาก", icon: ScanLine },
+  { value: "text", label: "พิมพ์ชื่อ", icon: Type },
+];
 
-  // Camera & Image States
+const DEFAULT_QUICK_FOODS = ["ข้าวมันไก่", "ลาเต้เย็น", "สลัดอกไก่"];
+const QUICK_FOOD_COUNT = 3;
+const MAX_SEARCH_RESULTS = 6;
+const MAX_PHOTOS = 8;
+const MAX_TEXT_ITEMS = 12;
+const MULTI_PHOTO_COMPRESS = { maxSizeMB: 0.3, maxDimension: 700 };
+const MAX_TOTAL_BASE64_LENGTH = 4_000_000;
+
+let photoSequence = 0;
+function nextPhotoId() {
+  photoSequence += 1;
+  return `photo_${Date.now()}_${photoSequence}`;
+}
+
+interface MenuDraft {
+  id: string;
+  name: string;
+  amount: string;
+}
+
+let menuSequence = 0;
+function nextMenuId() {
+  menuSequence += 1;
+  return `menu_${Date.now()}_${menuSequence}`;
+}
+
+function createMenuDraft(): MenuDraft {
+  return { id: nextMenuId(), name: "", amount: "" };
+}
+
+const INITIAL_MENU_ID = "menu_initial";
+
+const CATEGORY_LABELS: Record<ArtCategory, string> = {
+  rice: "ข้าว",
+  noodle: "เส้น",
+  soup: "ต้ม/แกง",
+  stir: "ผัด",
+  grill: "ย่าง/ทอด",
+  salad: "ยำ/สลัด",
+  dessert: "ของหวาน",
+  snack: "ของว่าง",
+  drink: "เครื่องดื่ม",
+  other: "อื่น ๆ",
+};
+
+function normalizeSearch(value: string): string {
+  return value.toLowerCase().normalize("NFC").replace(/\s+/g, " ").trim();
+}
+
+function cleanMenuName(name: string): string {
+  return name.replace(/\s*\([^)]*\)\s*/g, " ").replace(/\s+/g, " ").trim();
+}
+
+interface MenuOption {
+  id: string;
+  name: string;
+  categoryLabel: string;
+  bg: string;
+  searchText: string;
+}
+
+const SEARCH_MENUS: MenuOption[] = ART_CATALOG.filter(
+  (entry) => !entry.id.startsWith("fallback-")
+).map((entry) => {
+  const name = cleanMenuName(entry.name) || entry.name;
+  return {
+    id: entry.id,
+    name,
+    categoryLabel: CATEGORY_LABELS[entry.category] ?? "เมนู",
+    bg: entry.bg,
+    searchText: normalizeSearch([name, entry.name, ...entry.keywords].join(" ")),
+  };
+});
+
+function findMenuByName(name: string): MenuOption | null {
+  const normalized = normalizeSearch(name);
+  if (!normalized) return null;
+  const exact = SEARCH_MENUS.find((item) => normalizeSearch(item.name) === normalized);
+  if (exact) return exact;
+  return searchMenus(normalized)[0] ?? null;
+}
+
+function searchMenus(query: string): MenuOption[] {
+  const normalized = normalizeSearch(query);
+  if (!normalized) return [];
+  const tokens = normalized.split(" ").filter(Boolean);
+  return SEARCH_MENUS.map((item, index) => ({ item, index }))
+    .filter(({ item }) => tokens.every((token) => item.searchText.includes(token)))
+    .map(({ item, index }) => {
+      const name = normalizeSearch(item.name);
+      const rank = name.startsWith(normalized) ? 0 : name.includes(normalized) ? 1 : 2;
+      return { item, index, rank };
+    })
+    .sort((a, b) => a.rank - b.rank || a.index - b.index)
+    .slice(0, MAX_SEARCH_RESULTS)
+    .map(({ item }) => item);
+}
+
+function isQuickFoodName(description?: string): boolean {
+  const name = (description || "").trim();
+  if (!name || name.length > 80) return false;
+  if (/ฉลากโภชนาการ|nutrition\s*facts|nutrition\s*label/i.test(name)) return false;
+  return name !== "ไม่สามารถระบุอาหารจากภาพได้";
+}
+
+function quickFoodNamesFrom(description?: string): string[] {
+  const raw = (description || "").trim();
+  if (!raw) return [];
+  return raw
+    .split(/\s+\+\s+/)
+    .map((part) => part.trim())
+    .filter(isQuickFoodName);
+}
+
+function mergeQuickFoods(recent: string[]): string[] {
+  const seen = new Set<string>();
+  const merged: string[] = [];
+  for (const name of [...recent, ...DEFAULT_QUICK_FOODS]) {
+    const clean = name.trim();
+    const key = clean.toLowerCase();
+    if (!clean || seen.has(key)) continue;
+    seen.add(key);
+    merged.push(clean);
+    if (merged.length >= QUICK_FOOD_COUNT) break;
+  }
+  return merged.length > 0 ? merged : DEFAULT_QUICK_FOODS;
+}
+
+export default function CameraComponent({ initialMode = "food", onCapture }: CameraProps) {
+  const [mode, setMode] = useState<InputMode>(initialMode);
+  const [mealType, setMealType] = useState<"meal" | "snack">("meal");
+
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const galleryInputRef = useRef<HTMLInputElement>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const photosRef = useRef<PhotoItem[]>([]);
 
   const [stream, setStream] = useState<MediaStream | null>(null);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const [capturedFile, setCapturedFile] = useState<File | null>(null);
-  
-  // Text & Loading States
-  const [userDescription, setUserDescription] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
-  const [loadingText, setLoadingText] = useState("กำลังบันทึก...");
-  
-  // Text Mode States
-  const [textName, setTextName] = useState("");
-  const [textAmount, setTextAmount] = useState("");
-  const [textDesc, setTextDesc] = useState("");
-  
-  // Meal Type Selection
-  const [mealType, setMealType] = useState<"meal" | "snack">("meal");
-
   const [isCameraActive, setIsCameraActive] = useState(false);
   const [facingMode, setFacingMode] = useState<"user" | "environment">("environment");
-  const [supportsGetUserMedia, setSupportsGetUserMedia] = useState(false);
+  const [photos, setPhotos] = useState<PhotoItem[]>([]);
 
-  useEffect(() => {
+  const [userDescription, setUserDescription] = useState("");
+  const [menuItems, setMenuItems] = useState<MenuDraft[]>([
+    { id: INITIAL_MENU_ID, name: "", amount: "" },
+  ]);
+  const [activeMenuId, setActiveMenuId] = useState(INITIAL_MENU_ID);
+  const [textDesc, setTextDesc] = useState("");
+  const [quickFoods, setQuickFoods] = useState<string[]>(DEFAULT_QUICK_FOODS);
+  const [showSearchResults, setShowSearchResults] = useState(false);
+
+  const [isLoading, setIsLoading] = useState(false);
+  const [loadingText, setLoadingText] = useState("กำลังวิเคราะห์...");
+  const [errorMessage, setErrorMessage] = useState("");
+
+  const [supportsGetUserMedia] = useState(() => {
+    if (typeof window === "undefined") return false;
     const isSecure =
       window.location.protocol === "https:" ||
       window.location.hostname === "localhost" ||
-      window.location.hostname === "127.0.0.1" || 
+      window.location.hostname === "127.0.0.1" ||
       window.location.hostname === "0.0.0.0";
-    const hasMediaDevices = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
-    setSupportsGetUserMedia(isSecure && hasMediaDevices);
+    return isSecure && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  });
+
+  const activePhoto = photos.length > 0 ? photos[photos.length - 1] : null;
+
+  const updatePhotos = useCallback((next: PhotoItem[]) => {
+    photosRef.current = next;
+    setPhotos(next);
   }, []);
 
-  const startCamera = useCallback(async () => {
-    try {
-      if (stream) stream.getTracks().forEach((track) => track.stop());
-      const mediaStream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode, width: { ideal: 1280 }, height: { ideal: 720 } },
-      });
-      setStream(mediaStream);
-      setIsCameraActive(true);
-      if (videoRef.current) videoRef.current.srcObject = mediaStream;
-    } catch {
-      cameraInputRef.current?.click();
-    }
-  }, [facingMode, stream]);
+  const clearPhotos = useCallback(() => {
+    for (const photo of photosRef.current) URL.revokeObjectURL(photo.url);
+    updatePhotos([]);
+  }, [updatePhotos]);
+
+  const stopStream = useCallback(() => {
+    streamRef.current?.getTracks().forEach((track) => track.stop());
+    streamRef.current = null;
+  }, []);
 
   const stopCamera = useCallback(() => {
-    if (stream) {
-      stream.getTracks().forEach((track) => track.stop());
-      setStream(null);
-    }
+    stopStream();
+    setStream(null);
     setIsCameraActive(false);
-  }, [stream]);
+  }, [stopStream]);
 
-  const toggleCamera = () => setFacingMode((prev) => (prev === "user" ? "environment" : "user"));
+  const startCamera = useCallback(
+    async (nextFacing: "user" | "environment" = facingMode) => {
+      setErrorMessage("");
+      stopStream();
+      try {
+        const mediaStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: nextFacing, width: { ideal: 1280 }, height: { ideal: 720 } },
+        });
+        streamRef.current = mediaStream;
+        setStream(mediaStream);
+        setIsCameraActive(true);
+      } catch (error) {
+        console.error("เปิดกล้องไม่สำเร็จ:", error);
+        setErrorMessage("เปิดกล้องในหน้านี้ไม่ได้ ลองใช้ปุ่มแกลเลอรีหรือกล้องของเครื่องแทน");
+        cameraInputRef.current?.click();
+      }
+    },
+    [facingMode, stopStream]
+  );
 
-  // Start camera when switching back to a camera mode if it was active
   useEffect(() => {
-    if (mode === "text") {
-      stopCamera();
-    } else if (isCameraActive) {
-      startCamera();
+    if (isCameraActive && stream && videoRef.current) {
+      videoRef.current.srcObject = stream;
+      void videoRef.current.play().catch((error) => console.error("เล่นวิดีโอไม่สำเร็จ:", error));
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode, facingMode]);
+  }, [isCameraActive, stream]);
 
   useEffect(() => {
-    return () => stopCamera();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    return () => {
+      streamRef.current?.getTracks().forEach((track) => track.stop());
+      for (const photo of photosRef.current) URL.revokeObjectURL(photo.url);
+      photosRef.current = [];
+    };
   }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    getMeals()
+      .then((meals) => {
+        if (cancelled) return;
+        const recent: string[] = [];
+        const seen = new Set<string>();
+        for (const meal of meals) {
+          for (const name of quickFoodNamesFrom(meal.description)) {
+            const key = name.toLowerCase();
+            if (seen.has(key)) continue;
+            seen.add(key);
+            recent.push(name);
+            if (recent.length >= QUICK_FOOD_COUNT) break;
+          }
+          if (recent.length >= QUICK_FOOD_COUNT) break;
+        }
+        if (recent.length > 0) setQuickFoods(mergeQuickFoods(recent));
+      })
+      .catch((error) => {
+        console.error("โหลดเมนูล่าสุดไม่สำเร็จ:", error);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const appendFiles = useCallback(
+    (files: File[]) => {
+      if (files.length === 0) return;
+      setErrorMessage("");
+
+      const current = photosRef.current;
+      const remaining = MAX_PHOTOS - current.length;
+      if (remaining <= 0) {
+        setErrorMessage(`เพิ่มรูปได้ไม่เกิน ${MAX_PHOTOS} รูปต่อการวิเคราะห์`);
+        return;
+      }
+      const accepted = files.slice(0, remaining);
+      if (files.length > accepted.length) {
+        setErrorMessage(
+          `เพิ่มรูปได้ไม่เกิน ${MAX_PHOTOS} รูปต่อการวิเคราะห์ (รับเพิ่มอีก ${accepted.length} รูป)`
+        );
+      }
+      const added = accepted.map((file) => ({
+        id: nextPhotoId(),
+        file,
+        url: URL.createObjectURL(file),
+      }));
+      updatePhotos([...current, ...added]);
+    },
+    [updatePhotos]
+  );
+
+  const resetCapture = () => {
+    clearPhotos();
+    setUserDescription("");
+    stopCamera();
+  };
+
+  const switchMode = (nextMode: InputMode) => {
+    if (nextMode === mode) return;
+    resetCapture();
+    setErrorMessage("");
+    setMode(nextMode);
+  };
+
+  const handleTabKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    e.preventDefault();
+    const nextIndex = (index + (e.key === "ArrowRight" ? 1 : -1) + MODES.length) % MODES.length;
+    const nextMode = MODES[nextIndex].value;
+    switchMode(nextMode);
+    document.getElementById(`tab-${nextMode}`)?.focus();
+  };
+
+  const toggleFacing = () => {
+    const nextFacing = facingMode === "user" ? "environment" : "user";
+    setFacingMode(nextFacing);
+    if (isCameraActive) {
+      void startCamera(nextFacing);
+    } else if (supportsGetUserMedia) {
+      void startCamera(nextFacing);
+    } else {
+      cameraInputRef.current?.click();
+    }
+  };
 
   const capturePhoto = () => {
     if (!videoRef.current || !canvasRef.current) return;
+    if (photosRef.current.length >= MAX_PHOTOS) {
+      setErrorMessage(`เพิ่มรูปได้ไม่เกิน ${MAX_PHOTOS} รูปต่อการวิเคราะห์`);
+      stopCamera();
+      return;
+    }
     const { videoWidth, videoHeight } = videoRef.current;
+    if (!videoWidth || !videoHeight) return;
     canvasRef.current.width = videoWidth;
     canvasRef.current.height = videoHeight;
     const ctx = canvasRef.current.getContext("2d");
-    if (!ctx) return;
+    if (!ctx) {
+      setErrorMessage("ถ่ายภาพไม่สำเร็จ ลองอีกครั้งหรือใช้ปุ่มแกลเลอรี");
+      return;
+    }
     ctx.drawImage(videoRef.current, 0, 0, videoWidth, videoHeight);
     canvasRef.current.toBlob(
       (blob) => {
-        if (!blob) return;
+        if (!blob) {
+          setErrorMessage("ถ่ายภาพไม่สำเร็จ ลองอีกครั้งหรือใช้ปุ่มแกลเลอรี");
+          return;
+        }
         const file = new File([blob], `capture_${Date.now()}.jpg`, { type: "image/jpeg" });
-        setCapturedFile(file);
-        setPreviewUrl(URL.createObjectURL(blob));
+        appendFiles([file]);
         stopCamera();
       },
       "image/jpeg",
@@ -135,277 +390,704 @@ export default function CameraComponent({ onCapture }: CameraProps) {
   };
 
   const handleFileInput = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setCapturedFile(file);
-    setPreviewUrl(URL.createObjectURL(file));
+    const files = Array.from(e.target.files ?? []);
+    if (files.length === 0) return;
+    appendFiles(files);
     stopCamera();
     e.target.value = "";
   };
 
+  const handleRemovePhoto = (id: string) => {
+    if (isLoading) return;
+    const target = photosRef.current.find((photo) => photo.id === id);
+    if (target) URL.revokeObjectURL(target.url);
+    updatePhotos(photosRef.current.filter((photo) => photo.id !== id));
+    setErrorMessage("");
+  };
+
+  const handleMenuItemChange = (id: string, field: "name" | "amount", value: string) => {
+    setActiveMenuId(id);
+    setMenuItems((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, [field]: value } : item))
+    );
+    if (field === "name") setShowSearchResults(true);
+  };
+
+  const applyMenuName = (id: string, name: string) => {
+    setActiveMenuId(id);
+    setMenuItems((prev) => prev.map((item) => (item.id === id ? { ...item, name } : item)));
+    setShowSearchResults(false);
+  };
+
+  const handleAddMenuItem = () => {
+    if (isLoading) return;
+    if (menuItems.length >= MAX_TEXT_ITEMS) {
+      setErrorMessage(`เพิ่มเมนูได้ไม่เกิน ${MAX_TEXT_ITEMS} รายการต่อการวิเคราะห์`);
+      return;
+    }
+    setErrorMessage("");
+    const item = createMenuDraft();
+    setMenuItems((prev) => [...prev, item]);
+    setActiveMenuId(item.id);
+    setShowSearchResults(false);
+    requestAnimationFrame(() => document.getElementById(`foodName-${item.id}`)?.focus());
+  };
+
+  const handleRemoveMenuItem = (id: string) => {
+    if (isLoading || menuItems.length <= 1) return;
+    const index = menuItems.findIndex((item) => item.id === id);
+    const next = menuItems.filter((item) => item.id !== id);
+    if (id === activeMenuId) {
+      setActiveMenuId(next[Math.min(index, next.length - 1)].id);
+    }
+    setMenuItems(next);
+    setShowSearchResults(false);
+    setErrorMessage("");
+  };
+
+  const handleCancel = () => {
+    setErrorMessage("");
+    resetCapture();
+  };
+
   const handleSave = async () => {
+    if (isLoading) return;
+    setErrorMessage("");
     setIsLoading(true);
     setLoadingText("กำลังประมวลผล...");
 
     try {
-      let finalData = undefined;
+      let finalData: AIAnalysisResult;
       let finalBase64 = "";
 
-      // ถ้าเป็นโหมดที่มีรูป
       if (mode === "food" || mode === "label") {
-        if (!capturedFile) throw new Error("ไม่พบรูปภาพ");
-        setLoadingText("กำลังบีบอัดภาพ...");
-        const compressed = await compressImage(capturedFile);
-        finalBase64 = await blobToBase64(compressed);
-
-        if (AI_CONFIG.apiKey) {
-          setLoadingText("กำลังให้ AI วิเคราะห์...");
-          if (mode === "food") {
-            finalData = await analyzeFood(finalBase64, userDescription);
-          } else {
-            finalData = await analyzeNutritionLabel(finalBase64);
-          }
-        } else {
-          finalData = { description: userDescription || "กำลังรอการตั้งค่า AI", calories: 0, protein: 0, carbs: 0, fat: 0 };
+        const current = photosRef.current;
+        if (current.length === 0) throw new Error("กรุณาถ่ายรูปหรือเลือกรูปก่อนบันทึก");
+        const many = current.length > 1;
+        const images: string[] = [];
+        for (let index = 0; index < current.length; index += 1) {
+          setLoadingText(
+            many ? `กำลังบีบอัดภาพ ${index + 1}/${current.length}...` : "กำลังบีบอัดภาพ..."
+          );
+          const compressed = await compressImage(
+            current[index].file,
+            many ? MULTI_PHOTO_COMPRESS : undefined
+          );
+          images.push(await blobToBase64(compressed));
         }
-      } 
-      // ถ้าเป็นโหมดคำบรรยาย
-      else if (mode === "text") {
-        if (!textName.trim()) throw new Error("กรุณาระบุชื่ออาหาร");
-        finalBase64 = ""; // ส่ง String ว่างไป
-        if (AI_CONFIG.apiKey) {
-          setLoadingText("กำลังให้ AI คำนวณแคลอรี่...");
-          finalData = await analyzeText(textName, textAmount, textDesc);
-        } else {
-          finalData = { description: textName, calories: 0, protein: 0, carbs: 0, fat: 0 };
+        const totalLength = images.reduce((sum, image) => sum + image.length, 0);
+        if (totalLength > MAX_TOTAL_BASE64_LENGTH) {
+          throw new Error("รูปภาพรวมกันมีขนาดใหญ่เกินไป ลองลดจำนวนรูปหรือเลือกรูปที่เล็กลง");
         }
+        finalBase64 = images[0];
+        if (mode === "food") {
+          setLoadingText(
+            many ? `กำลังให้ AI วิเคราะห์ ${current.length} รูป...` : "กำลังให้ AI วิเคราะห์..."
+          );
+          finalData = await requestAnalysis({
+            mode: "food",
+            images,
+            description: userDescription,
+          });
+        } else {
+          setLoadingText(
+            many ? `กำลังอ่านฉลากโภชนาการ ${current.length} รูป...` : "กำลังอ่านฉลากโภชนาการ..."
+          );
+          finalData = await requestAnalysis({
+            mode: "label",
+            images,
+            description: userDescription,
+          });
+        }
+      } else {
+        const items = menuItems
+          .map((item) => ({ name: item.name.trim(), amount: item.amount.trim() }))
+          .filter((item) => item.name.length > 0);
+        if (items.length === 0) throw new Error("กรุณาระบุชื่ออาหารอย่างน้อย 1 เมนู");
+        if (items.length > MAX_TEXT_ITEMS) {
+          throw new Error(`เพิ่มเมนูได้ไม่เกิน ${MAX_TEXT_ITEMS} รายการต่อการวิเคราะห์`);
+        }
+        setLoadingText(
+          items.length > 1
+            ? `กำลังให้ AI คำนวณ ${items.length} เมนู...`
+            : "กำลังให้ AI คำนวณแคลอรี่..."
+        );
+        finalData = await requestAnalysis({
+          mode: "text",
+          items,
+          details: textDesc.trim(),
+        });
       }
 
       setLoadingText("กำลังบันทึกข้อมูล...");
-      await saveMeal(finalBase64, { ...finalData, type: mealType });
+      const saved = await saveMeal(finalBase64, { ...finalData, type: mealType });
 
-      // สำเร็จ! รีเซ็ตค่า
-      setPreviewUrl(null);
-      setCapturedFile(null);
-      setUserDescription("");
-      setTextName("");
-      setTextAmount("");
+      resetCapture();
+      const freshItem: MenuDraft = { id: INITIAL_MENU_ID, name: "", amount: "" };
+      setMenuItems([freshItem]);
+      setActiveMenuId(freshItem.id);
       setTextDesc("");
+      setShowSearchResults(false);
+      const savedNames = quickFoodNamesFrom(saved.description);
+      if (savedNames.length > 0) {
+        setQuickFoods((prev) => mergeQuickFoods([...savedNames, ...prev]));
+      }
       setMealType("meal");
-      onCapture?.();
+      onCapture?.(saved);
     } catch (error) {
-      console.error("บันทึกล้มเหลว:", error);
-      alert(error instanceof Error ? error.message : "เกิดข้อผิดพลาดในการวิเคราะห์ แนะนำให้ลองใหม่ครับ");
+      console.error("บันทึกมื้ออาหารไม่สำเร็จ:", error);
+      setErrorMessage(
+        error instanceof Error ? error.message : "เกิดข้อผิดพลาดในการวิเคราะห์ แนะนำให้ลองใหม่ครับ"
+      );
     } finally {
       setIsLoading(false);
     }
   };
 
-  const handleCancel = () => {
-    if (previewUrl) URL.revokeObjectURL(previewUrl);
-      setPreviewUrl(null);
-    setCapturedFile(null);
-    setUserDescription("");
-    setMealType("meal");
+  const startFromCameraButton = () => {
+    setErrorMessage("");
+    if (supportsGetUserMedia) {
+      void startCamera();
+    } else {
+      cameraInputRef.current?.click();
+    }
   };
 
-  // ---------------- Render ----------------
-
-  const renderTabs = () => (
-    <div className="flex w-full max-w-md bg-card border border-border rounded-xl p-1 mb-4 gap-1">
-      <button 
-        onClick={() => { setMode("food"); handleCancel(); }}
-        className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 text-xs font-medium rounded-lg transition-all ${mode === "food" ? "bg-accent text-black shadow-sm" : "text-muted hover:text-foreground hover:bg-white/5"}`}
-      >
-        <Utensils size={14} /> อาหาร
-      </button>
-      <button 
-        onClick={() => { setMode("label"); handleCancel(); }}
-        className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 text-xs font-medium rounded-lg transition-all ${mode === "label" ? "bg-accent text-black shadow-sm" : "text-muted hover:text-foreground hover:bg-white/5"}`}
-      >
-        <ScanLine size={14} /> ฉลาก
-      </button>
-      <button 
-        onClick={() => { setMode("text"); handleCancel(); }}
-        className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 text-xs font-medium rounded-lg transition-all ${mode === "text" ? "bg-accent text-black shadow-sm" : "text-muted hover:text-foreground hover:bg-white/5"}`}
-      >
-        <Type size={14} /> พิมพ์
-      </button>
-    </div>
-  );
-
-  const renderTypeSelector = () => (
-    <div className="flex w-full max-w-md bg-card border border-border rounded-xl p-1 mb-3 gap-1 animate-fade-in mt-4">
-      <button 
-        onClick={() => setMealType("meal")}
-        className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 text-xs font-medium rounded-lg transition-all ${mealType === "meal" ? "bg-accent/20 text-accent border border-accent/30 shadow-sm" : "text-muted hover:text-foreground hover:bg-white/5"}`}
-      >
-        <Utensils size={14} /> มื้อหลัก
-      </button>
-      <button 
-        onClick={() => setMealType("snack")}
-        className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 text-xs font-medium rounded-lg transition-all ${mealType === "snack" ? "bg-amber-500/20 text-amber-500 border border-amber-500/30 shadow-sm" : "text-muted hover:text-foreground hover:bg-white/5"}`}
-      >
-        <Cookie size={14} /> ของว่าง/ขนม
-      </button>
-    </div>
-  );
-
-  const renderTextMode = () => (
-    <div className="w-full max-w-md flex flex-col gap-4 animate-fade-in">
-      <div className="bg-yellow-500/10 border border-yellow-500/20 rounded-xl p-4 text-xs text-yellow-500/90 leading-relaxed">
-        <strong>คำเตือน:</strong> การประเมินแคลอรี่จากข้อความอาจมีความคลาดเคลื่อนสูงกว่าการถ่ายรูปอาหารจริง เนื่องจาก AI ต้องคาดเดาจากปริมาณที่ระบุเผื่อไว้
-      </div>
-      <div className="flex flex-col gap-3">
-        <div>
-          <label className="text-xs font-medium text-muted pl-1 mb-1 block">ชื่ออาหาร *</label>
-          <input 
-            type="text" 
-            placeholder="เช่น ข้าวมันไก่ พิเศษ" 
-            value={textName}
-            onChange={(e) => setTextName(e.target.value)}
-            className="w-full rounded-xl border border-border bg-background py-3 px-4 text-sm text-foreground placeholder:text-muted focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent transition-all"
-            disabled={isLoading}
-          />
-        </div>
-        <div>
-          <label className="text-xs font-medium text-muted pl-1 mb-1 block">ปริมาณ (ใส่หรือไม่ก็ได้)</label>
-          <input 
-            type="text" 
-            placeholder="เช่น 1 จาน, 2 ชิ้น, 200 กรัม" 
-            value={textAmount}
-            onChange={(e) => setTextAmount(e.target.value)}
-            className="w-full rounded-xl border border-border bg-background py-3 px-4 text-sm text-foreground placeholder:text-muted focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent transition-all"
-            disabled={isLoading}
-          />
-        </div>
-        <div>
-          <label className="text-xs font-medium text-muted pl-1 mb-1 block">รายละเอียดเพิ่มเติม (ใส่หรือไม่ก็ได้)</label>
-          <textarea 
-            placeholder="เช่น ไม่เอาหนัง, เพิ่มข้าว, กินครึ่งเดียว" 
-            value={textDesc}
-            onChange={(e) => setTextDesc(e.target.value)}
-            className="w-full rounded-xl border border-border bg-background py-3 px-4 text-sm text-foreground placeholder:text-muted focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent transition-all resize-none h-24"
-            disabled={isLoading}
-          />
-        </div>
-      </div>
-
-      {renderTypeSelector()}
-
-      <button
-        onClick={handleSave}
-        disabled={isLoading || !textName.trim()}
-        className="w-full flex mt-2 items-center justify-center gap-2 rounded-xl bg-accent py-3 text-sm font-bold text-black transition-all hover:brightness-110 disabled:opacity-50"
-      >
-        {isLoading ? <Loader2 size={18} className="animate-spin" /> : <Check size={18} />}
-        {isLoading ? loadingText : "บันทึกและให้ AI ประเมิน"}
-      </button>
-    </div>
-  );
-
-  const renderCameraMode = () => (
-    <>
-      <canvas ref={canvasRef} className="hidden" />
-      <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" onChange={handleFileInput} className="hidden" />
-      <input ref={galleryInputRef} type="file" accept="image/*" onChange={handleFileInput} className="hidden" />
-
-      <div className="relative w-full max-w-md overflow-hidden rounded-2xl border border-border bg-card">
-        {previewUrl && (
-          <div className="animate-fade-in relative aspect-[4/3] w-full">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={previewUrl} alt="ตัวอย่างรูป" className="h-full w-full object-cover" />
-          </div>
-        )}
-
-        {isCameraActive && !previewUrl && (
-          <div className="relative aspect-[4/3] w-full bg-black">
-            <video ref={videoRef} autoPlay playsInline muted className="h-full w-full object-cover" />
-            <button onClick={toggleCamera} className="absolute right-3 top-3 rounded-full bg-black/40 p-2 text-white backdrop-blur-sm transition-transform hover:scale-110"><SwitchCamera size={20} /></button>
-            {mode === "label" && (
-               <div className="absolute inset-x-8 inset-y-8 border-2 border-dashed border-accent/70 rounded-xl pointer-events-none flex items-center justify-center">
-                  <p className="bg-black/60 text-white text-xs px-3 py-1.5 rounded-full font-medium shadow-lg backdrop-blur-sm">จัดฉลากให้อยู่ในกรอบ</p>
-               </div>
-            )}
-          </div>
-        )}
-
-        {!isCameraActive && !previewUrl && (
-          <div className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-4 p-8">
-            <div className="rounded-full bg-accent/10 p-6">
-              {mode === "label" ? <ScanLine size={40} className="text-accent" /> : <CameraIcon size={40} className="text-accent" />}
-            </div>
-            <p className="text-center text-sm text-muted">
-              {mode === "label" ? "ถ่ายรูปตารางโภชนาการหลังซองบรรจุภัณฑ์" : "ถ่ายรูปอาหารหรืออัปโหลดจากแกลเลอรี"}
-            </p>
-          </div>
-        )}
-      </div>
-
-      {previewUrl && mode === "food" && (
-        <div className="w-full max-w-md animate-fade-in mt-4">
-             <div className="relative">
-                 <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
-                     <MessageSquareText size={16} className="text-muted" />
-                 </div>
-                 <input
-                     type="text"
-                     placeholder="ระบุเพิ่มเติม เช่น ข้าวมันไก่ ไม่เอาหนัง"
-                     value={userDescription}
-                     onChange={(e) => setUserDescription(e.target.value)}
-                     className="w-full rounded-xl border border-border bg-background py-3 pl-10 pr-4 text-sm text-foreground placeholder:text-muted focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent transition-all duration-200"
-                     disabled={isLoading}
-                 />
-             </div>
-        </div>
-      )}
-
-      {renderTypeSelector()}
-
-      <div className="flex w-full max-w-md gap-3 mt-1">
-        {previewUrl ? (
-          <>
-            <button onClick={handleCancel} className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-border bg-card py-3 text-sm font-medium text-foreground transition-colors hover:bg-card-hover">
-              <X size={18} /> ยกเลิก
-            </button>
-            <button onClick={handleSave} disabled={isLoading} className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-accent py-3 text-sm font-bold text-black transition-all hover:brightness-110 disabled:opacity-50">
-              {isLoading ? <Loader2 size={18} className="animate-spin" /> : <Check size={18} />}
-              {isLoading ? <span className="text-xs">{loadingText}</span> : "บันทึก"}
-            </button>
-          </>
-        ) : isCameraActive ? (
-          <>
-            <button onClick={stopCamera} className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-border bg-card py-3 text-sm font-medium text-foreground transition-colors hover:bg-card-hover">
-              <X size={18} /> ปิดกล้อง
-            </button>
-            <button onClick={capturePhoto} className="animate-pulse-glow flex flex-1 items-center justify-center gap-2 rounded-xl bg-accent py-3 text-sm font-bold text-black transition-all hover:brightness-110">
-              <CameraIcon size={18} /> ถ่ายรูป
-            </button>
-          </>
-        ) : (
-          <>
-            <button
-              onClick={() => {
-                if (supportsGetUserMedia) startCamera();
-                else cameraInputRef.current?.click();
-              }}
-              className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-accent py-3 text-sm font-bold text-black transition-all hover:brightness-110"
-            >
-              <CameraIcon size={18} /> ถ่ายรูป
-            </button>
-            <button onClick={() => galleryInputRef.current?.click()} className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-border bg-card py-3 text-sm font-medium text-foreground transition-colors hover:bg-card-hover">
-              <ImagePlus size={18} /> แกลเลอรี
-            </button>
-          </>
-        )}
-      </div>
-    </>
-  );
+  const activeItem = menuItems.find((item) => item.id === activeMenuId) ?? menuItems[0];
+  const previewMenu = activeItem ? findMenuByName(activeItem.name) : null;
+  const modeLabel = mode === "label" ? "ฉลาก" : mode === "food" ? "อาหาร" : "ข้อความ";
+  const hasPhotos = photos.length > 0;
+  const remainingPhotos = MAX_PHOTOS - photos.length;
+  const stageHint =
+    mode === "text"
+      ? "พิมพ์ชื่อเมนู · เพิ่มได้หลายเมนูในมื้อเดียว"
+      : isCameraActive
+        ? mode === "label"
+          ? hasPhotos
+            ? `ถ่ายเพิ่มได้อีก ${remainingPhotos} รูป`
+            : "วางฉลากโภชนาการในกรอบ"
+          : hasPhotos
+            ? `ถ่ายเพิ่มได้อีก ${remainingPhotos} รูป`
+            : "วางจานอาหารให้อยู่ในกรอบ"
+        : hasPhotos
+          ? photos.length > 1
+            ? `${photos.length} รูปพร้อมวิเคราะห์`
+            : "ภาพพร้อมวิเคราะห์"
+          : mode === "label"
+            ? "ถ่ายฉลากโภชนาการหลังซอง"
+            : "วางจานอาหารหรืออัปโหลดรูป";
 
   return (
-    <div className="flex flex-col items-center w-full">
-      {renderTabs()}
-      {mode === "text" ? renderTextMode() : renderCameraMode()}
-    </div>
+    <>
+      <section className="method" role="tablist" aria-label="วิธีบันทึกอาหาร">
+        {MODES.map(({ value, label, icon: Icon }, index) => (
+          <button
+            key={value}
+            id={`tab-${value}`}
+            className="mode-tab"
+            type="button"
+            role="tab"
+            aria-selected={mode === value}
+            aria-controls={`panel-${value}`}
+            tabIndex={mode === value ? 0 : -1}
+            onClick={() => switchMode(value)}
+            onKeyDown={(e) => handleTabKeyDown(e, index)}
+            disabled={isLoading}
+          >
+            <Icon aria-hidden="true" />
+            <span>{label}</span>
+          </button>
+        ))}
+      </section>
+
+      {errorMessage && (
+        <p className="form-error" role="alert">
+          <AlertCircle aria-hidden="true" />
+          <span>{errorMessage}</span>
+        </p>
+      )}
+
+      <section className="stage" aria-label="พื้นที่บันทึกอาหาร">
+        <div className="stage-head">
+          <p className="stage-hint">
+            <span className="live-dot" aria-hidden="true" />
+            <span>{stageHint}</span>
+          </p>
+          {mode !== "text" && (
+            <button
+              className="icon-btn"
+              type="button"
+              onClick={toggleFacing}
+              aria-label="สลับกล้องหน้า-หลัง"
+              disabled={isLoading}
+            >
+              <SwitchCamera />
+            </button>
+          )}
+        </div>
+
+        <div
+          key={mode}
+          className="stage-panel"
+          role="tabpanel"
+          id={`panel-${mode}`}
+          aria-labelledby={`tab-${mode}`}
+        >
+          {mode === "text" ? (
+            <div className="text-entry">
+              <figure
+                className="viewfinder menu-preview"
+                data-kind="text"
+                style={previewMenu ? { background: previewMenu.bg } : undefined}
+              >
+                <span className="corner corner--tl" aria-hidden="true" />
+                <span className="corner corner--tr" aria-hidden="true" />
+                <span className="corner corner--bl" aria-hidden="true" />
+                <span className="corner corner--br" aria-hidden="true" />
+                <MealArt id={previewMenu?.id ?? "other"} className="art" />
+              </figure>
+
+              <div className="menu-items">
+                {menuItems.map((item, index) => {
+                  const itemMenu = findMenuByName(item.name);
+                  const itemQuery = normalizeSearch(item.name);
+                  const isActive = item.id === activeMenuId;
+                  const results =
+                    isActive && showSearchResults && itemQuery ? searchMenus(itemQuery) : [];
+                  return (
+                    <div
+                      key={item.id}
+                      className={`menu-item${isActive ? " is-active" : ""}`}
+                    >
+                      <div className="menu-item-head">
+                        <span className="menu-item-title">
+                          <span
+                            className="menu-item-thumb"
+                            style={{ background: itemMenu?.bg ?? "var(--color-butter)" }}
+                            aria-hidden="true"
+                          >
+                            <MealArt id={itemMenu?.id ?? "other"} />
+                          </span>
+                          <span>เมนูที่ {index + 1}</span>
+                          {itemMenu && (
+                            <span className="menu-item-matched">{itemMenu.name}</span>
+                          )}
+                        </span>
+                        {menuItems.length > 1 && (
+                          <button
+                            className="menu-item-remove"
+                            type="button"
+                            aria-label={`ลบเมนูที่ ${index + 1}`}
+                            onClick={() => handleRemoveMenuItem(item.id)}
+                            disabled={isLoading}
+                          >
+                            <X aria-hidden="true" />
+                          </button>
+                        )}
+                      </div>
+
+                      <label htmlFor={`foodName-${item.id}`}>ชื่ออาหารหรือเมนู *</label>
+                      <div className="input-wrap">
+                        <Search aria-hidden="true" />
+                        <input
+                          id={`foodName-${item.id}`}
+                          type="text"
+                          role="combobox"
+                          aria-haspopup="listbox"
+                          autoComplete="off"
+                          placeholder={
+                            index === 0 ? "เช่น ข้าวมันไก่, ลาเต้เย็น" : "เพิ่มเมนู เช่น สลัดอกไก่"
+                          }
+                          value={item.name}
+                          onFocus={() => {
+                            setActiveMenuId(item.id);
+                            setShowSearchResults(true);
+                          }}
+                          onChange={(e) => handleMenuItemChange(item.id, "name", e.target.value)}
+                          disabled={isLoading}
+                          aria-autocomplete="list"
+                          aria-expanded={Boolean(
+                            isActive && showSearchResults && itemQuery
+                          )}
+                          aria-controls={
+                            isActive && showSearchResults && itemQuery
+                              ? `foodSearchResults-${item.id}`
+                              : undefined
+                          }
+                        />
+                      </div>
+
+                      {isActive && showSearchResults && itemQuery && (
+                        <div
+                          id={`foodSearchResults-${item.id}`}
+                          className="food-search-panel"
+                          role="listbox"
+                          aria-label="ผลการค้นหาเมนู"
+                        >
+                          {results.length > 0 ? (
+                            results.map((menu) => (
+                              <button
+                                key={menu.id}
+                                type="button"
+                                className="food-suggestion"
+                                role="option"
+                                aria-selected={
+                                  normalizeSearch(item.name) === normalizeSearch(menu.name)
+                                }
+                                onClick={() => applyMenuName(item.id, menu.name)}
+                                disabled={isLoading}
+                              >
+                                <span
+                                  className="food-suggestion-thumb"
+                                  style={{ background: menu.bg }}
+                                  aria-hidden="true"
+                                >
+                                  <MealArt id={menu.id} />
+                                </span>
+                                <span className="food-suggestion-copy">
+                                  <span className="food-suggestion-name">{menu.name}</span>
+                                  <span className="food-suggestion-sub">{menu.categoryLabel}</span>
+                                </span>
+                              </button>
+                            ))
+                          ) : (
+                            <p className="food-suggestions-empty" role="status">
+                              ไม่พบเมนูในคลัง — พิมพ์ชื่อแล้วกดวิเคราะห์ได้เลย
+                            </p>
+                          )}
+                        </div>
+                      )}
+
+                      <label htmlFor={`foodAmount-${item.id}`}>ปริมาณ (ไม่ใส่ก็ได้)</label>
+                      <input
+                        id={`foodAmount-${item.id}`}
+                        className="text-input"
+                        type="text"
+                        placeholder="เช่น 1 จาน, 2 ชิ้น, 200 กรัม"
+                        value={item.amount}
+                        onFocus={() => {
+                          setActiveMenuId(item.id);
+                          setShowSearchResults(false);
+                        }}
+                        onChange={(e) => handleMenuItemChange(item.id, "amount", e.target.value)}
+                        disabled={isLoading}
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+
+              <button
+                className="menu-add"
+                type="button"
+                onClick={handleAddMenuItem}
+                disabled={isLoading || menuItems.length >= MAX_TEXT_ITEMS}
+              >
+                <Plus aria-hidden="true" />
+                <span>
+                  {menuItems.length >= MAX_TEXT_ITEMS
+                    ? `ครบ ${MAX_TEXT_ITEMS} เมนูแล้ว`
+                    : "เพิ่มอีกเมนู"}
+                </span>
+              </button>
+              <p className="menu-count">
+                {menuItems.length >= MAX_TEXT_ITEMS
+                  ? `สูงสุด ${MAX_TEXT_ITEMS} เมนูต่อการวิเคราะห์`
+                  : `เพิ่มได้อีก ${MAX_TEXT_ITEMS - menuItems.length} เมนู · สูงสุด ${MAX_TEXT_ITEMS} เมนูต่อการวิเคราะห์`}
+              </p>
+
+              <div className="quick-chips" role="group" aria-label="เมนูล่าสุด">
+                {quickFoods.map((food) => (
+                  <button
+                    key={food}
+                    className="chip"
+                    type="button"
+                    aria-pressed={activeItem?.name === food}
+                    onClick={() => activeItem && applyMenuName(activeItem.id, food)}
+                    disabled={isLoading}
+                  >
+                    {food}
+                  </button>
+                ))}
+              </div>
+
+              <details className="detail-more">
+                <summary>
+                  <MessageSquareText className="detail-icon" aria-hidden="true" />
+                  <span>รายละเอียดเพิ่มเติม</span>
+                  <span className="detail-hint">ไม่ใส่ก็ได้</span>
+                  <ChevronDown className="detail-chevron" aria-hidden="true" />
+                </summary>
+                <textarea
+                  id="foodDetail"
+                  placeholder="เช่น ไม่เอาหนัง, เพิ่มข้าว, กินครึ่งเดียว"
+                  aria-label="รายละเอียดอาหารเพิ่มเติม"
+                  value={textDesc}
+                  onChange={(e) => setTextDesc(e.target.value)}
+                  disabled={isLoading}
+                />
+              </details>
+
+              <button
+                className="btn btn--primary"
+                type="button"
+                onClick={handleSave}
+                disabled={isLoading}
+                aria-busy={isLoading}
+              >
+                {!isLoading && <Sparkles aria-hidden="true" />}
+                <span>{isLoading ? loadingText : "ค้นหาและวิเคราะห์"}</span>
+              </button>
+            </div>
+          ) : (
+            <>
+              <figure
+                className="viewfinder"
+                data-kind={mode === "label" ? "label" : "food"}
+                data-live={Boolean(hasPhotos || isCameraActive)}
+              >
+                <span className="corner corner--tl" aria-hidden="true" />
+                <span className="corner corner--tr" aria-hidden="true" />
+                <span className="corner corner--bl" aria-hidden="true" />
+                <span className="corner corner--br" aria-hidden="true" />
+
+                {isCameraActive ? (
+                  <video ref={videoRef} autoPlay playsInline muted />
+                ) : activePhoto ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img className="capture-preview" src={activePhoto.url} alt="ภาพที่จะวิเคราะห์" />
+                ) : (
+                  <MealArt id={mode === "label" ? "fallback-label" : "rice-chicken"} className="art" />
+                )}
+
+                {isCameraActive ? (
+                  <span className="live-chip">
+                    <CameraIcon aria-hidden="true" />
+                    {hasPhotos
+                      ? `กล้องพร้อม · ถ่ายเพิ่ม ${photos.length}/${MAX_PHOTOS}`
+                      : mode === "label"
+                        ? "กล้องพร้อม · จัดฉลากในกรอบ"
+                        : "กล้องพร้อม · จัดอาหารในกรอบ"}
+                  </span>
+                ) : hasPhotos ? (
+                  <span className="live-chip">
+                    <CameraIcon aria-hidden="true" />
+                    {photos.length > 1
+                      ? `${photos.length} รูปพร้อมวิเคราะห์`
+                      : "ภาพพร้อมวิเคราะห์"}
+                  </span>
+                ) : null}
+              </figure>
+
+              {hasPhotos && !isCameraActive && (
+                <div className="photo-block">
+                  <div
+                    className="photo-tray"
+                    role="group"
+                    aria-label={`รูปที่เลือก ${photos.length} จาก ${MAX_PHOTOS} รูป`}
+                  >
+                    {photos.map((photo, index) => (
+                      <div
+                        key={photo.id}
+                        className={`photo-thumb${photo.id === activePhoto?.id ? " is-active" : ""}`}
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={photo.url} alt={`รูปที่ ${index + 1}`} />
+                        <button
+                          className="photo-remove"
+                          type="button"
+                          aria-label={`ลบรูปที่ ${index + 1}`}
+                          onClick={() => handleRemovePhoto(photo.id)}
+                          disabled={isLoading}
+                        >
+                          <X aria-hidden="true" />
+                        </button>
+                      </div>
+                    ))}
+
+                    {photos.length < MAX_PHOTOS && (
+                      <>
+                        <button
+                          className="photo-add"
+                          type="button"
+                          onClick={() => galleryInputRef.current?.click()}
+                          disabled={isLoading}
+                        >
+                          <ImagePlus aria-hidden="true" />
+                          <span>{mode === "label" ? "เพิ่มฉลาก" : "เพิ่มรูป"}</span>
+                        </button>
+                        <button
+                          className="photo-add"
+                          type="button"
+                          onClick={startFromCameraButton}
+                          disabled={isLoading}
+                        >
+                          <CameraIcon aria-hidden="true" />
+                          <span>ถ่ายเพิ่ม</span>
+                        </button>
+                      </>
+                    )}
+                  </div>
+                  <p className="photo-count">
+                    {remainingPhotos > 0
+                      ? `เพิ่ม${mode === "label" ? "ฉลาก" : "รูป"}ได้อีก ${remainingPhotos} รูป · สูงสุด ${MAX_PHOTOS} รูปต่อการวิเคราะห์`
+                      : mode === "label"
+                        ? `ครบ ${MAX_PHOTOS} รูปแล้ว · รวมยอดจากทุกฉลาก`
+                        : `ครบ ${MAX_PHOTOS} รูปแล้ว · วิเคราะห์เป็นมื้อเดียวกัน`}
+                  </p>
+
+                  <details className="detail-more">
+                    <summary>
+                      <MessageSquareText className="detail-icon" aria-hidden="true" />
+                      <span>รายละเอียดเพิ่มเติม</span>
+                      <span className="detail-hint">ไม่ใส่ก็ได้</span>
+                      <ChevronDown className="detail-chevron" aria-hidden="true" />
+                    </summary>
+                    <textarea
+                      placeholder={
+                        mode === "label"
+                          ? "เช่น กินครึ่งซอง, 1 กล่องมี 2 ซอง"
+                          : "เช่น ไม่เอาหนัง, เพิ่มข้าว, กินครึ่งเดียว"
+                      }
+                      aria-label={
+                        mode === "label" ? "รายละเอียดฉลากเพิ่มเติม" : "รายละเอียดอาหารเพิ่มเติม"
+                      }
+                      value={userDescription}
+                      onChange={(e) => setUserDescription(e.target.value)}
+                      disabled={isLoading}
+                    />
+                  </details>
+                </div>
+              )}
+
+              {isCameraActive ? (
+                <div className="camera-controls">
+                  <button
+                    className="btn btn--ghost"
+                    type="button"
+                    onClick={stopCamera}
+                    disabled={isLoading}
+                  >
+                    <X aria-hidden="true" />
+                    <span>ปิดกล้อง</span>
+                  </button>
+                  <button
+                    className="btn btn--primary"
+                    type="button"
+                    onClick={capturePhoto}
+                    disabled={isLoading}
+                  >
+                    <CameraIcon aria-hidden="true" />
+                    <span>ถ่ายรูป</span>
+                  </button>
+                </div>
+              ) : hasPhotos ? (
+                <div className="stage-actions">
+                  <button
+                    className="btn btn--ghost"
+                    type="button"
+                    onClick={handleCancel}
+                    disabled={isLoading}
+                  >
+                    <X aria-hidden="true" />
+                    <span>ยกเลิก</span>
+                  </button>
+                  <button
+                    className="btn btn--primary"
+                    type="button"
+                    onClick={handleSave}
+                    aria-busy={isLoading}
+                    disabled={isLoading}
+                  >
+                    {!isLoading && <Check aria-hidden="true" />}
+                    <span>{isLoading ? loadingText : "บันทึก & วิเคราะห์"}</span>
+                  </button>
+                </div>
+              ) : (
+                <div className="stage-actions">
+                  <button
+                    className="btn btn--primary"
+                    type="button"
+                    onClick={startFromCameraButton}
+                    disabled={isLoading}
+                  >
+                    <CameraIcon aria-hidden="true" />
+                    <span>{mode === "label" ? "สแกนฉลาก" : "ถ่ายรูป"}</span>
+                  </button>
+                  <button
+                    className="btn btn--ghost"
+                    type="button"
+                    onClick={() => galleryInputRef.current?.click()}
+                    disabled={isLoading}
+                  >
+                    <ImagePlus aria-hidden="true" />
+                    <span>แกลเลอรี</span>
+                  </button>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      </section>
+
+      <canvas ref={canvasRef} className="sr-only" aria-hidden="true" />
+      <input
+        ref={cameraInputRef}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        onChange={handleFileInput}
+        hidden
+      />
+      <input
+        ref={galleryInputRef}
+        type="file"
+        accept="image/*"
+        multiple={mode !== "text"}
+        onChange={handleFileInput}
+        hidden
+      />
+
+      <div className="type-row" role="group" aria-label="ประเภทมื้อ">
+        <button
+          className="type-btn"
+          type="button"
+          aria-pressed={mealType === "meal"}
+          data-type="meal"
+          onClick={() => setMealType("meal")}
+          disabled={isLoading}
+        >
+          <span className="type-ico" aria-hidden="true">
+            <Utensils />
+          </span>
+          <span className="type-copy">
+            <span className="type-name">มื้อหลัก</span>
+            <span className="type-sub">อาหาร · ข้าว · เส้น</span>
+          </span>
+          <Check className="type-check" aria-hidden="true" />
+        </button>
+        <button
+          className="type-btn"
+          type="button"
+          aria-pressed={mealType === "snack"}
+          data-type="snack"
+          onClick={() => setMealType("snack")}
+          disabled={isLoading}
+        >
+          <span className="type-ico" aria-hidden="true">
+            <Cookie />
+          </span>
+          <span className="type-copy">
+            <span className="type-name">ของว่าง</span>
+            <span className="type-sub">เครื่องดื่ม · ขนม</span>
+          </span>
+          <Check className="type-check" aria-hidden="true" />
+        </button>
+      </div>
+
+      <span className="sr-only" aria-live="polite">
+        โหมด {modeLabel}
+      </span>
+    </>
   );
 }

@@ -1,106 +1,77 @@
 "use client";
 
-/**
- * Capture Page — หน้าถ่ายรูปอาหาร
- *
- * - เปิดกล้อง / อัปโหลดรูป (รองรับ HTTP บนมือถือ)
- * - บีบอัด → เก็บ IndexedDB พร้อม mock data
- * - แสดง CalorieResult
- */
-
-import { useState } from "react";
-import { ArrowLeft, Utensils } from "lucide-react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
-import CameraComponent from "@/components/Camera";
+import { useSearchParams } from "next/navigation";
+import { ArrowLeft, ShieldCheck } from "lucide-react";
+import CameraComponent, { type InputMode } from "@/components/Camera";
 import CalorieResult from "@/components/CalorieResult";
-import BottomNav from "@/components/BottomNav";
 import { ROUTES } from "@/lib/routes";
+import { STORAGE_CONFIG } from "@/lib/config";
 import { Meal } from "@/lib/storage";
 
-export default function CapturePage() {
-  const [showResult, setShowResult] = useState(false);
-  const [lastMealData, setLastMealData] = useState<Meal | null>(null);
-
-  /** เมื่อถ่ายรูปและบันทึกเสร็จ */
-  const handleCapture = () => {
-    setShowResult(true);
-    // ดึงข้อมูลมื้อล่าสุดที่เพิ่งบันทึก
-    import("@/lib/storage").then(({ getMeals }) => {
-      getMeals().then((meals) => {
-        if (meals.length > 0) {
-          setLastMealData(meals[0]);
-        }
-      });
-    });
-  };
+function CaptureFlow() {
+  const searchParams = useSearchParams();
+  const modeParam = searchParams.get("mode");
+  const initialMode: InputMode =
+    modeParam === "label" || modeParam === "text" ? modeParam : "food";
+  const [savedMeal, setSavedMeal] = useState<Meal | null>(null);
 
   return (
-    <div className="min-h-screen bg-background pb-24">
-      {/* Header */}
-      <header className="flex items-center gap-3 px-5 pt-12 pb-6">
-        <Link
-          href={ROUTES.HOME}
-          className="rounded-lg border border-border p-2 transition-colors hover:bg-card"
-          aria-label="กลับหน้าหลัก"
-        >
-          <ArrowLeft size={18} className="text-foreground" />
-        </Link>
-        <div className="animate-fade-in">
-          <div className="flex items-center gap-2">
-            <Utensils size={18} className="text-accent" />
-            <h1 className="text-lg font-bold text-foreground">ถ่ายรูปอาหาร</h1>
+    <>
+      <CameraComponent
+        key={initialMode}
+        initialMode={initialMode}
+        onCapture={(meal) => setSavedMeal(meal)}
+      />
+      <CalorieResult
+        isVisible={Boolean(savedMeal)}
+        meal={savedMeal}
+        onReset={() => setSavedMeal(null)}
+      />
+      <p className="privacy-note">
+        <ShieldCheck aria-hidden="true" />
+        <span>
+          ภาพและบันทึกเก็บไว้ในเครื่องนี้เท่านั้น และจะถูกลบอัตโนมัติหลัง{" "}
+          {STORAGE_CONFIG.expiryDays} วัน
+        </span>
+      </p>
+    </>
+  );
+}
+
+export default function CapturePage() {
+  return (
+    <div className="capture-page">
+      <a className="skip-link" href="#main">
+        ข้ามไปที่เนื้อหาหลัก
+      </a>
+
+      <div className="app">
+        <header className="topbar">
+          <div className="topbar-left">
+            <Link className="back-btn" href={ROUTES.HOME} aria-label="กลับหน้าหลัก">
+              <ArrowLeft />
+            </Link>
+            <span className="wordmark" lang="en" aria-label="NupCal">
+              <svg className="nu" viewBox="0 0 232 270" aria-hidden="true"><path className="nu-n" d="M38 216V46L126 216V46" /><path className="nu-u" d="M126 196C126 228 146 238 168 236C188 234 204 220 206 188V108" /></svg><span className="wm-tail">pcal</span><span className="wm-dot" aria-hidden="true" />
+            </span>
           </div>
-          <p className="mt-0.5 text-xs text-muted">
-            ถ่ายหรืออัปโหลดรูปเพื่อวิเคราะห์แคลอรี่
-          </p>
-        </div>
-      </header>
+          <p className="date-chip">บันทึกอาหาร</p>
+        </header>
 
-      <main className="flex flex-col items-center gap-6 px-5">
-        {/* Camera Component */}
-        <CameraComponent onCapture={handleCapture} />
-
-        {/* ผลลัพธ์แคลอรี่ */}
-        <CalorieResult
-          isVisible={showResult}
-          data={
-            lastMealData
-              ? {
-                  description: lastMealData.description,
-                  calories: lastMealData.calories,
-                  protein: lastMealData.protein,
-                  carbs: lastMealData.carbs,
-                  fat: lastMealData.fat,
-                }
-              : undefined
-          }
-        />
-
-        {/* ปุ่มหลังบันทึกเสร็จ */}
-        {showResult && (
-          <div className="animate-fade-in w-full max-w-md">
-            <div className="flex gap-3">
-              <button
-                onClick={() => {
-                  setShowResult(false);
-                  setLastMealData(null);
-                }}
-                className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-border bg-card py-3 text-sm font-medium text-foreground transition-colors hover:bg-card-hover"
-              >
-                ถ่ายรูปอีก
-              </button>
-              <Link
-                href={ROUTES.HISTORY}
-                className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-accent py-3 text-sm font-bold text-black transition-all hover:brightness-110"
-              >
-                ดูประวัติ
-              </Link>
-            </div>
+        <main id="main">
+          <div className="intro">
+            <p className="eyebrow">Capture</p>
+            <h1>วันนี้กินอะไร?</h1>
+            <p>ถ่ายรูปจานอาหาร สแกนฉลาก หรือพิมพ์ชื่อเมนูก็ได้</p>
           </div>
-        )}
-      </main>
 
-      <BottomNav />
+          <Suspense fallback={<p className="privacy-note">กำลังเตรียมหน้าบันทึกอาหาร...</p>}>
+            <CaptureFlow />
+          </Suspense>
+        </main>
+      </div>
     </div>
   );
 }

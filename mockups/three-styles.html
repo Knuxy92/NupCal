@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>NupCal — 3 สไตล์ × 3 หน้า</title>
+<style>
+/* Hallmark · macrostructure: Gallery Compare · tone: studio editorial · anchor hue: studio graphite */
+:root{
+  --bg:#101218;--surface:#181b22;--surface-2:#1f232c;--line:#2d3240;--text:#F3F4F6;--muted:#9AA2B1;--accent:#E9C46A;
+  --font-display:"Bricolage Grotesque","IBM Plex Sans Thai","Noto Sans Thai","Leelawadee UI",Tahoma,system-ui,sans-serif;
+  --font-body:"IBM Plex Sans Thai","Noto Sans Thai","Leelawadee UI",Tahoma,system-ui,sans-serif;
+  --ease-out:cubic-bezier(.22,.8,.24,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{overflow-x:clip;-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;min-height:100vh;overflow-x:clip;font-family:var(--font-body);font-size:16px;line-height:1.55;color:var(--text);background-color:var(--bg);background-image:radial-gradient(60% 40% at 8% 0%,rgba(124,203,255,.10),transparent 65%),radial-gradient(54% 36% at 96% 8%,rgba(255,138,101,.09),transparent 66%);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.wrap{width:min(100% - 2rem,86rem);margin-inline:auto;padding:2.2rem 0 3rem}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1.35rem}
+.kicker{margin:0 0 .45rem;font-size:.74rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+h1{margin:0;font-family:var(--font-display);font-weight:800;font-size:clamp(1.9rem,5vw,3rem);line-height:1.02;letter-spacing:-.03em;overflow-wrap:anywhere}
+.sub{margin:.55rem 0 0;max-width:44rem;font-size:.92rem;line-height:1.65;color:var(--muted)}
+.top-links{display:flex;flex-wrap:wrap;gap:.5rem}
+.pill-link{display:inline-flex;align-items:center;gap:.4rem;min-height:2.5rem;padding:.45rem .85rem;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:.8rem;font-weight:600;text-decoration:none;white-space:nowrap;transition:background-color 140ms var(--ease-out),border-color 140ms var(--ease-out)}
+.pill-link:hover{background:var(--surface-2);border-color:#4b5568}
+.filter-bar{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.8rem;padding:.45rem;border:1px solid var(--line);border-radius:999px;background:var(--surface);width:max-content;max-width:100%}
+.filter-chip{display:inline-flex;align-items:center;gap:.45rem;min-height:2.4rem;padding:.4rem .9rem;border:0;border-radius:999px;background:transparent;color:var(--muted);font:inherit;font-size:.8rem;font-weight:600;white-space:nowrap;cursor:pointer;transition:background-color 140ms var(--ease-out),color 140ms var(--ease-out)}
+.filter-chip:hover{color:var(--text)}
+.filter-chip[aria-pressed="true"]{background:var(--text);color:#111318}
+.filter-chip .dot{width:.5rem;height:.5rem;border-radius:50%;flex:none}
+
+.style-row{padding:1.25rem;margin-bottom:1.5rem;border:1px solid var(--line);border-radius:1.5rem;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.012));box-shadow:0 1.2rem 2.5rem -1.8rem rgba(0,0,0,.6)}
+.style-row[hidden]{display:none}
+.style-head{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1.1rem}
+.style-title-wrap{min-width:0;max-width:46rem}
+.swatches{display:flex;gap:.32rem;margin-bottom:.55rem}
+.swatches span{width:1.1rem;height:1.1rem;border-radius:50%;border:1px solid rgba(255,255,255,.26);flex:none}
+.style-no{margin:0 0 .15rem;font-size:.7rem;font-weight:600;letter-spacing:.04em;color:var(--muted)}
+h2{margin:0;font-family:var(--font-display);font-weight:800;font-size:clamp(1.4rem,3.2vw,1.9rem);line-height:1.05;letter-spacing:-.025em}
+.style-desc{margin:.45rem 0 .65rem;font-size:.86rem;line-height:1.65;color:var(--muted)}
+.tags{display:flex;flex-wrap:wrap;gap:.4rem}
+.tags span{padding:.22rem .6rem;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:.7rem;font-weight:600;color:#cbd2de}
+.open-home{display:inline-flex;align-items:center;gap:.4rem;min-height:2.7rem;padding:.55rem .95rem;border-radius:999px;background:var(--bg);color:var(--ink,var(--text));border:1px solid rgba(255,255,255,.14);font-size:.82rem;font-weight:700;text-decoration:none;white-space:nowrap;transition:transform 140ms var(--ease-out),box-shadow 140ms var(--ease-out)}
+.open-home:hover{transform:translateY(-2px);box-shadow:0 .5rem 1.2rem -.5rem rgba(0,0,0,.6)}
+.style-actions{flex:none}
+
+.screens{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.screen-card{min-width:0;padding:.65rem;border:1px solid var(--line);border-radius:1.15rem;background:var(--surface)}
+.screen-meta{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.1rem .15rem .55rem}
+.screen-name{display:inline-flex;align-items:baseline;gap:.42rem;min-width:0}
+.screen-name b{font-size:.85rem;font-weight:700}
+.screen-name small{font-size:.62rem;letter-spacing:.08em;color:var(--muted)}
+.screen-meta a{flex:none;font-size:.72rem;font-weight:600;color:var(--muted);text-decoration:none;white-space:nowrap}
+.screen-meta a:hover{color:var(--text)}
+.frame-wrap{position:relative;width:100%;aspect-ratio:390/760;overflow:hidden;border-radius:.85rem;background:var(--page-bg,#111);border:1px solid rgba(255,255,255,.12)}
+.frame-inner{position:absolute;top:0;left:0;width:390px;height:760px;transform-origin:top left}
+.frame-inner iframe{display:block;width:390px;height:760px;border:0;pointer-events:none;background:var(--page-bg,#fff)}
+.frame-link{position:absolute;inset:0;z-index:2;display:block;border-radius:inherit}
+.frame-wrap:hover{border-color:rgba(255,255,255,.34)}
+.frame-wrap:hover .frame-link{box-shadow:inset 0 0 0 2px rgba(255,255,255,.18)}
+
+.foot{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-top:1.4rem;font-size:.78rem;color:var(--muted)}
+.foot a{color:#cbd2de;text-decoration:none;border-bottom:1px solid var(--line);padding-bottom:1px}
+.foot a:hover{color:var(--text)}
+
+@media (max-width:880px){
+  .screens{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .screen-card:last-child{grid-column:1/-1;max-width:calc(50% - .5rem)}
+}
+@media (max-width:620px){
+  .wrap{width:min(100% - 1.25rem,86rem);padding-top:1.35rem}
+  .filter-bar{border-radius:1.1rem}
+  .style-row{padding:.85rem;border-radius:1.25rem}
+  .screens{gap:.7rem}
+  .screen-card{padding:.45rem;border-radius:.95rem}
+  .screen-name small{display:none}
+}
+@media (max-width:480px){
+  .screens{grid-template-columns:1fr}
+  .screen-card:last-child{max-width:none}
+  .open-home{width:100%;justify-content:center}
+  .style-actions{width:100%}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms !important;scroll-behavior:auto !important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <p class="kicker">NupCal · Style Pick</p>
+      <h1>3 สไตล์ × 3 หน้า</h1>
+      <p class="sub">ลองเทียบครบทั้ง 3 แบบ — หน้าหลัก หน้าถ่ายรูป และหน้าประวัติ กดการ์ดใดก็ได้เพื่อเปิดหน้าเต็มในแท็บใหม่</p>
+    </div>
+    <div class="top-links">
+      <a class="pill-link" href="index.html">← กลับคลัง 20 สไตล์</a>
+    </div>
+  </header>
+
+  <div class="filter-bar" role="group" aria-label="กรองสไตล์">
+    <button class="filter-chip" type="button" data-filter="all" aria-pressed="true">ทั้งหมด <span class="dot" style="background:#E9C46A"></span></button>
+    <button class="filter-chip" type="button" data-filter="matcha-soft" aria-pressed="false"><span class="dot" style="background:#A9C2A0"></span> Matcha Soft</button>
+    <button class="filter-chip" type="button" data-filter="bento-pastel" aria-pressed="false"><span class="dot" style="background:#F3C6B1"></span> Bento Pastel</button>
+    <button class="filter-chip" type="button" data-filter="zine-collage" aria-pressed="false"><span class="dot" style="background:#D1232A"></span> Zine Collage</button>
+  </div>
+
+  <main>
+
+  <section class="style-row" id="matcha-soft" data-style="matcha-soft">
+    <header class="style-head">
+      <div class="style-title-wrap">
+        <div class="swatches" aria-hidden="true"><span style="background:#FBF6EA"></span><span style="background:#A9C2A0"></span><span style="background:#2E5A43"></span><span style="background:#F5BE8C"></span><span style="background:#1D3C2D"></span></div>
+        <p class="style-no">มัทฉะนุ่ม</p>
+        <h2>Matcha Soft</h2>
+        <p class="style-desc">โทนครีมนม–เขียวชา ฟอนต์ Mitr มนนุ่ม การ์ดมุมมน เงาเบา เหมาะกับแอปสุขภาพที่อยากดูอบอุ่น</p>
+        <div class="tags"><span>นุ่มอบอุ่น</span><span>โทนสว่าง</span><span>rounded</span></div>
+      </div>
+      <div class="style-actions">
+        <a class="open-home" href="matcha-soft.html" target="_blank" rel="noopener" style="--accent:#2E5A43;--ink:#1D3C2D;--bg:#FBF6EA">เปิดหน้าหลัก <span aria-hidden="true">↗</span></a>
+      </div>
+    </header>
+    <div class="screens">
+      
+      <div class="screen-card">
+        <div class="screen-meta">
+          <span class="screen-name"><b>หน้าหลัก</b><small>HOME</small></span>
+          <a href="matcha-soft.html" target="_blank" rel="noopener" aria-label="เปิดหน้าหน้าหลัก Matcha Soft">เปิดหน้า ↗</a>
+        </div>
+        <div class="frame-wrap" data-href="matcha-soft.html" style="--page-bg:#FBF6EA">
+          <div class="frame-inner"><iframe src="matcha-soft.html" title="Matcha Soft — หน้าหลัก" loading="lazy"></iframe></div>
+          <a class="frame-link" href="matcha-soft.html" target="_blank" rel="noopener" aria-label="เปิดหน้าหน้าหลัก Matcha Soft"></a>
+        </div>
+      </div>
+      <div class="screen-card">
+        <div class="screen-meta">
+          <span class="screen-name"><b>ถ่ายรูป</b><small>CAPTURE</small></span>
+          <a href="matcha-soft-capture.html" target="_blank" rel="noopener" aria-label="เปิดหน้าถ่ายรูป Matcha Soft">เปิดหน้า ↗</a>
+        </div>
+        <div class="frame-wrap" data-href="matcha-soft-capture.html" style="--page-bg:#FBF6EA">
+          <div class="frame-inner"><iframe src="matcha-soft-capture.html" title="Matcha Soft — ถ่ายรูป" loading="lazy"></iframe></div>
+          <a class="frame-link" href="matcha-soft-capture.html" target="_blank" rel="noopener" aria-label="เปิดหน้าถ่ายรูป Matcha Soft"></a>
+        </div>
+      </div>
+      <div class="screen-card">
+        <div class="screen-meta">
+          <span class="screen-name"><b>ประวัติ</b><small>HISTORY</small></span>
+          <a href="matcha-soft-history.html" target="_blank" rel="noopener" aria-label="เปิดหน้าประวัติ Matcha Soft">เปิดหน้า ↗</a>
+        </div>
+        <div class="frame-wrap" data-href="matcha-soft-history.html" style="--page-bg:#FBF6EA">
+          <div class="frame-inner"><iframe src="matcha-soft-history.html" title="Matcha Soft — ประวัติ" loading="lazy"></iframe></div>
+          <a class="frame-link" href="matcha-soft-history.html" target="_blank" rel="noopener" aria-label="เปิดหน้าประวัติ Matcha Soft"></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="style-row" id="bento-pastel" data-style="bento-pastel">
+    <header class="style-head">
+      <div class="style-title-wrap">
+        <div class="swatches" aria-hidden="true"><span style="background:#F4EDE1"></span><span style="background:#F2D88C"></span><span style="background:#F3C6B1"></span><span style="background:#B9DAEE"></span><span style="background:#211E18"></span></div>
+        <p class="style-no">เบนโตะพาสเทล</p>
+        <h2>Bento Pastel</h2>
+        <p class="style-desc">การ์ดตารางเบนโตะ สีพาสเทล บัตเตอร์/พีช/ฟ้า/มินต์ ฟอนต์ Bricolage Grotesque ตัวเลขเด่น เล่นสนุกแต่เป็นระเบียบ</p>
+        <div class="tags"><span>การ์ดเบนโตะ</span><span>พาสเทล</span><span>ตัวเลขใหญ่</span></div>
+      </div>
+      <div class="style-actions">
+        <a class="open-home" href="bento-pastel.html" target="_blank" rel="noopener" style="--accent:#D98E6C;--ink:#211E18;--bg:#F4EDE1">เปิดหน้าหลัก <span aria-hidden="true">↗</span></a>
+      </div>
+    </header>
+    <div class="screens">
+      
+      <div class="screen-card">
+        <div class="screen-meta">
+          <span class="screen-name"><b>หน้าหลัก</b><small>HOME</small></span>
+          <a href="bento-pastel.html" target="_blank" rel="noopener" aria-label="เปิดหน้าหน้าหลัก Bento Pastel">เปิดหน้า ↗</a>
+        </div>
+        <div class="frame-wrap" data-href="bento-pastel.html" style="--page-bg:#F4EDE1">
+          <div class="frame-inner"><iframe src="bento-pastel.html" title="Bento Pastel — หน้าหลัก" loading="lazy"></iframe></div>
+          <a class="frame-link" href="bento-pastel.html" target="_blank" rel="noopener" aria-label="เปิดหน้าหน้าหลัก Bento Pastel"></a>
+        </div>
+      </div>
+      <div class="screen-card">
+        <div class="screen-meta">
+          <span class="screen-name"><b>ถ่ายรูป</b><small>CAPTURE</small></span>
+          <a href="bento-pastel-capture.html" target="_blank" rel="noopener" aria-label="เปิดหน้าถ่ายรูป Bento Pastel">เปิดหน้า ↗</a>
+        </div>
+        <div class="frame-wrap" data-href="bento-pastel-capture.html" style="--page-bg:#F4EDE1">
+          <div class="frame-inner"><iframe src="bento-pastel-capture.html" title="Bento Pastel — ถ่ายรูป" loading="lazy"></iframe></div>
+          <a class="frame-link" href="bento-pastel-capture.html" target="_blank" rel="noopener" aria-label="เปิดหน้าถ่ายรูป Bento Pastel"></a>
+        </div>
+      </div>
+      <div class="screen-card">
+        <div class="screen-meta">
+          <span class="screen-name"><b>ประวัติ</b><small>HISTORY</small></span>
+          <a href="bento-pastel-history.html" target="_blank" rel="noopener" aria-label="เปิดหน้าประวัติ Bento Pastel">เปิดหน้า ↗</a>
+        </div>
+        <div class="frame-wrap" data-href="bento-pastel-history.html" style="--page-bg:#F4EDE1">
+          <div class="frame-inner"><iframe src="bento-pastel-history.html" title="Bento Pastel — ประวัติ" loading="lazy"></iframe></div>
+          <a class="frame-link" href="bento-pastel-history.html" target="_blank" rel="noopener" aria-label="เปิดหน้าประวัติ Bento Pastel"></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="style-row" id="zine-collage" data-style="zine-collage">
+    <header class="style-head">
+      <div class="style-title-wrap">
+        <div class="swatches" aria-hidden="true"><span style="background:#F2ECE0"></span><span style="background:#17140F"></span><span style="background:#BE1B22"></span><span style="background:#EDE5D5"></span><span style="background:#C7BEAA"></span></div>
+        <p class="style-no">ซีนคอลลาจ</p>
+        <h2>Zine Collage</h2>
+        <p class="style-desc">กระดาษตัดแปะ ขอบหมึกหนา เทปใส ตัวอักษร Anton + Noto Serif Thai แดงตัดดำ มีคาแรกเตอร์แบบนิตยสารซีน</p>
+        <div class="tags"><span>คอลลาจ</span><span>ขอบหนา</span><span>แดง-ดำ</span></div>
+      </div>
+      <div class="style-actions">
+        <a class="open-home" href="zine-collage.html" target="_blank" rel="noopener" style="--accent:#B5161D;--ink:#17140F;--bg:#F2ECE0">เปิดหน้าหลัก <span aria-hidden="true">↗</span></a>
+      </div>
+    </header>
+    <div class="screens">
+      
+      <div class="screen-card">
+        <div class="screen-meta">
+          <span class="screen-name"><b>หน้าหลัก</b><small>HOME</small></span>
+          <a href="zine-collage.html" target="_blank" rel="noopener" aria-label="เปิดหน้าหน้าหลัก Zine Collage">เปิดหน้า ↗</a>
+        </div>
+        <div class="frame-wrap" data-href="zine-collage.html" style="--page-bg:#F2ECE0">
+          <div class="frame-inner"><iframe src="zine-collage.html" title="Zine Collage — หน้าหลัก" loading="lazy"></iframe></div>
+          <a class="frame-link" href="zine-collage.html" target="_blank" rel="noopener" aria-label="เปิดหน้าหน้าหลัก Zine Collage"></a>
+        </div>
+      </div>
+      <div class="screen-card">
+        <div class="screen-meta">
+          <span class="screen-name"><b>ถ่ายรูป</b><small>CAPTURE</small></span>
+          <a href="zine-collage-capture.html" target="_blank" rel="noopener" aria-label="เปิดหน้าถ่ายรูป Zine Collage">เปิดหน้า ↗</a>
+        </div>
+        <div class="frame-wrap" data-href="zine-collage-capture.html" style="--page-bg:#F2ECE0">
+          <div class="frame-inner"><iframe src="zine-collage-capture.html" title="Zine Collage — ถ่ายรูป" loading="lazy"></iframe></div>
+          <a class="frame-link" href="zine-collage-capture.html" target="_blank" rel="noopener" aria-label="เปิดหน้าถ่ายรูป Zine Collage"></a>
+        </div>
+      </div>
+      <div class="screen-card">
+        <div class="screen-meta">
+          <span class="screen-name"><b>ประวัติ</b><small>HISTORY</small></span>
+          <a href="zine-collage-history.html" target="_blank" rel="noopener" aria-label="เปิดหน้าประวัติ Zine Collage">เปิดหน้า ↗</a>
+        </div>
+        <div class="frame-wrap" data-href="zine-collage-history.html" style="--page-bg:#F2ECE0">
+          <div class="frame-inner"><iframe src="zine-collage-history.html" title="Zine Collage — ประวัติ" loading="lazy"></iframe></div>
+          <a class="frame-link" href="zine-collage-history.html" target="_blank" rel="noopener" aria-label="เปิดหน้าประวัติ Zine Collage"></a>
+        </div>
+      </div>
+    </div>
+  </section>
+  </main>
+
+  <footer class="foot">
+    <span>ทุกหน้าเป็น mockup แบบ standalone — ยังไม่แก้โค้ดแอปจริง</span>
+    <span><a href="index.html">คลังแบบทั้งหมด</a> · <a href="home.html">แบบแรก v0</a></span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var chips = Array.prototype.slice.call(document.querySelectorAll('.filter-chip'));
+  var rows = Array.prototype.slice.call(document.querySelectorAll('.style-row'));
+  chips.forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      var filter = chip.getAttribute('data-filter');
+      chips.forEach(function (c) { c.setAttribute('aria-pressed', c === chip ? 'true' : 'false'); });
+      rows.forEach(function (row) {
+        row.hidden = filter !== 'all' && row.getAttribute('data-style') !== filter;
+      });
+      fitAll();
+    });
+  });
+  function fitFrame(wrap) {
+    var inner = wrap.querySelector('.frame-inner');
+    if (!inner) return;
+    var scale = wrap.clientWidth / 390;
+    inner.style.transform = 'scale(' + scale + ')';
+  }
+  function fitAll() {
+    document.querySelectorAll('.frame-wrap').forEach(fitFrame);
+  }
+  if ('ResizeObserver' in window) {
+    var ro = new ResizeObserver(function (entries) {
+      entries.forEach(function (entry) { fitFrame(entry.target); });
+    });
+    document.querySelectorAll('.frame-wrap').forEach(function (w) { ro.observe(w); });
+  }
+  window.addEventListener('resize', fitAll);
+  fitAll();
+})();
+</script>
+</body>
+</html>

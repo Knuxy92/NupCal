@@ -1,28 +1,51 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Bricolage_Grotesque, IBM_Plex_Sans_Thai } from "next/font/google";
+import BottomNav from "@/components/BottomNav";
+import InputMode from "@/components/InputMode";
 import "./globals.css";
 
-// ใช้ฟอนต์ Inter จาก Google Fonts
-const inter = Inter({
-  variable: "--font-inter",
+const displayFont = Bricolage_Grotesque({
+  variable: "--font-bricolage",
   subsets: ["latin"],
+  display: "swap",
 });
 
-// ดึงค่าจาก .env สำหรับ metadata (server component ใช้ process.env ไ้ด้ตรง)
+const bodyFont = IBM_Plex_Sans_Thai({
+  variable: "--font-plex-thai",
+  subsets: ["thai", "latin"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: `${process.env.NEXT_PUBLIC_APP_NAME || "NupCal"} — นับแคลอรี่ด้วยการถ่ายรูป`,
   description:
     process.env.NEXT_PUBLIC_APP_DESCRIPTION ||
     "แอปนับแคลอรี่อาหารจากรูปถ่าย รองรับทั้ง Mobile และ PC",
+  applicationName: "NupCal",
+  manifest: "/manifest.webmanifest",
+  icons: {
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    shortcut: "/icon-192.png",
+    apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
+  },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "NupCal",
+  },
 };
 
-// viewport สำหรับ PWA-like experience
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
-  themeColor: "#0a0a0f",
+  themeColor: "#F4EDE1",
 };
 
 export default function RootLayout({
@@ -31,9 +54,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="th" className="dark">
-      <body className={`${inter.variable} antialiased`}>
+    <html lang="th" className={`${displayFont.variable} ${bodyFont.variable}`}>
+      <body className="antialiased">
+        <InputMode />
         {children}
+        <BottomNav />
       </body>
     </html>
   );

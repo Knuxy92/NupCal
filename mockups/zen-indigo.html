@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F3EEE3">
+<title>NupCal — หน้าหลัก · Zen Indigo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Noto+Serif+Thai:wght@500;600;700&family=Shippori+Mincho:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Hallmark · pre-emit critique: P5 H4 E5 S5 R5 V5 */
+/* Hallmark · macrostructure: Quiet Ledger · genre: editorial · tone: austere · anchor hue: indigo */
+:root {
+  --color-paper: #F3EEE3;
+  --color-paper-deep: #EAE3D4;
+  --color-paper-light: #FAF6EC;
+  --color-indigo: #1B2944;
+  --color-indigo-raised: #243657;
+  --color-ink-soft: #4E5A73;
+  --color-vermilion: #B53729;
+  --color-vermilion-deep: #992B1F;
+  --color-seal-text: #F8F1E3;
+  --color-cream-soft: #D9D5CB;
+  --color-hairline: rgba(27, 41, 68, 0.16);
+  --color-hairline-strong: rgba(27, 41, 68, 0.34);
+  --color-focus: #B53729;
+  --color-backdrop: rgba(17, 26, 45, 0.5);
+  --color-shadow: rgba(17, 25, 42, 0.34);
+
+  --thumb-butter: #EFE3C4;
+  --thumb-sky: #DCE4E5;
+  --thumb-sage: #DEE5D8;
+  --thumb-cream: #FAF5E9;
+  --thumb-peach: #E3B899;
+  --thumb-peach-deep: #C99272;
+  --thumb-green: #8CA58A;
+  --thumb-green-deep: #5F7F65;
+  --thumb-coffee: #C49B7C;
+  --thumb-coffee-deep: #A67F61;
+  --thumb-vermilion-soft: #D7836F;
+
+  --font-latin: "Shippori Mincho", "Noto Serif Thai", "Times New Roman", serif;
+  --font-serif-th: "Noto Serif Thai", "Sarabun", "Leelawadee UI", "Times New Roman", serif;
+  --font-body: "IBM Plex Sans Thai", "Noto Sans Thai", "Leelawadee UI", Tahoma, sans-serif;
+
+  --space-3xs: 0.125rem;
+  --space-2xs: 0.25rem;
+  --space-xs: 0.5rem;
+  --space-sm: 0.75rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --space-2xl: 2.75rem;
+
+  --radius-xs: 0.25rem;
+  --radius-seal: 0.2rem;
+  --radius-sm: 0.375rem;
+
+  --dur-fast: 140ms;
+  --dur-base: 220ms;
+  --ease-out: cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { overflow-x: clip; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-height: 100dvh;
+  overflow-x: clip;
+  font-family: var(--font-body);
+  color: var(--color-indigo);
+  background-color: var(--color-paper);
+  background-image:
+    radial-gradient(86% 52% at 94% -6%, color-mix(in srgb, var(--color-vermilion) 5%, transparent), transparent 64%),
+    radial-gradient(80% 50% at -8% 102%, color-mix(in srgb, var(--color-indigo) 6%, transparent), transparent 62%);
+  background-repeat: no-repeat;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button { touch-action: manipulation; }
+a { color: inherit; }
+h1, h2, p, ul, dl, dd { margin: 0; }
+ul { padding: 0; list-style: none; }
+svg { display: block; }
+
+:where(a, button):focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+.skip-link {
+  position: fixed; top: 0.75rem; left: 0.75rem; z-index: 100;
+  display: inline-flex; align-items: center; min-height: 2.75rem;
+  padding: 0.65rem 1rem; border-radius: var(--radius-xs);
+  background: var(--color-indigo); color: var(--color-seal-text);
+  font-size: 0.875rem; font-weight: 500; text-decoration: none;
+  transform: translateY(-200%);
+}
+.skip-link:focus { transform: none; }
+
+.page {
+  width: 100%;
+  max-width: 30rem;
+  margin-inline: auto;
+  padding: max(1.25rem, env(safe-area-inset-top)) clamp(1.125rem, 5vw, 1.75rem) calc(6.75rem + env(safe-area-inset-bottom));
+}
+
+/* ---------- Header ---------- */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.95rem;
+  border-bottom: 1px solid var(--color-hairline);
+}
+.brand { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+.wordmark {
+  font-family: var(--font-latin);
+  font-weight: 600;
+  font-size: clamp(0.875rem, 3.6vw, 1rem);
+  line-height: 1;
+  letter-spacing: 0.16em;
+  color: var(--color-indigo);
+  white-space: nowrap;
+}
+.seal {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding-bottom: 0.06em;
+  border-radius: var(--radius-seal);
+  background: var(--color-vermilion);
+  color: var(--color-seal-text);
+  font-family: var(--font-serif-th);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1;
+  transform: rotate(-3deg);
+  box-shadow: inset 0 0 0 2px var(--color-vermilion), inset 0 0 0 3px color-mix(in srgb, var(--color-seal-text) 52%, transparent);
+}
+.date {
+  flex: none;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  color: var(--color-ink-soft);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Today ---------- */
+.today {
+  display: grid;
+  grid-template-columns: 0.875rem minmax(0, 1fr);
+  gap: 0.875rem;
+  margin-top: 2.375rem;
+}
+.today-rail { position: relative; }
+.today-rail::before {
+  content: "";
+  position: absolute;
+  top: 0.15rem;
+  bottom: 0;
+  left: 0.375rem;
+  width: 1px;
+  background: var(--color-hairline-strong);
+}
+.today-rail::after {
+  content: "";
+  position: absolute;
+  top: 0.1rem;
+  left: 0.2rem;
+  width: 4px;
+  height: 4.5rem;
+  border-radius: 2px;
+  background: var(--color-vermilion);
+}
+.today-content { min-width: 0; }
+.today-kicker { display: flex; align-items: center; gap: 0.625rem; }
+.kicker-main {
+  font-family: var(--font-serif-th);
+  font-weight: 600;
+  font-size: 1rem;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  color: var(--color-indigo);
+  white-space: nowrap;
+}
+.kicker-dot { flex: none; width: 0.25rem; height: 0.25rem; border-radius: 50%; background: var(--color-vermilion); }
+.kicker-sub {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  color: var(--color-ink-soft);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.total {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  min-width: 0;
+  margin-top: 0.95rem;
+  white-space: nowrap;
+}
+.total-num {
+  font-family: var(--font-latin);
+  font-weight: 500;
+  font-size: clamp(3.9rem, 23vw, 7rem);
+  line-height: 0.86;
+  letter-spacing: -0.045em;
+  color: var(--color-indigo);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.total-unit {
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: clamp(0.75rem, 3.2vw, 0.875rem);
+  line-height: 1;
+  letter-spacing: 0.08em;
+  color: var(--color-ink-soft);
+}
+.macros {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 1.625rem;
+  border-top: 1px solid var(--color-hairline);
+  border-bottom: 1px solid var(--color-hairline);
+}
+.macro { min-width: 0; padding: 0.8125rem 0 0.75rem; }
+.macro + .macro { padding-left: 0.875rem; border-left: 1px solid var(--color-hairline); }
+.macro dt {
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  color: var(--color-ink-soft);
+  white-space: nowrap;
+}
+.macro dd {
+  display: flex;
+  align-items: baseline;
+  gap: 0.2rem;
+  margin: 0.3rem 0 0;
+  line-height: 1;
+  white-space: nowrap;
+}
+.macro-num {
+  font-family: var(--font-serif-th);
+  font-weight: 600;
+  font-size: clamp(1.3125rem, 5.6vw, 1.625rem);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  color: var(--color-indigo);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.macro-unit { font-size: 0.75rem; font-weight: 500; line-height: 1; color: var(--color-ink-soft); }
+/* ---------- Primary CTA ---------- */
+.cta {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 4.75rem;
+  margin-top: 2rem;
+  padding: 0.875rem 0.875rem 0.875rem 1rem;
+  border: 1px solid var(--color-indigo);
+  border-radius: var(--radius-xs);
+  background: var(--color-indigo);
+  color: var(--color-seal-text);
+  font-family: var(--font-body);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out);
+}
+.cta-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.375rem;
+  height: 2.375rem;
+  border-radius: var(--radius-seal);
+  background: var(--color-vermilion);
+  color: var(--color-seal-text);
+  box-shadow: inset 0 0 0 2px var(--color-vermilion), inset 0 0 0 3px color-mix(in srgb, var(--color-seal-text) 48%, transparent);
+}
+.cta-mark svg { width: 1.2rem; height: 1.2rem; }
+.cta-copy { display: block; min-width: 0; }
+.cta-title {
+  display: block;
+  font-family: var(--font-serif-th);
+  font-weight: 600;
+  font-size: clamp(1.0625rem, 4.4vw, 1.1875rem);
+  line-height: 1.25;
+  color: var(--color-seal-text);
+  white-space: nowrap;
+}
+.cta-sub {
+  display: block;
+  margin-top: 0.22rem;
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: clamp(0.6875rem, 3.05vw, 0.8125rem);
+  line-height: 1.35;
+  letter-spacing: 0.005em;
+  color: var(--color-cream-soft);
+  white-space: nowrap;
+}
+.cta-arrow {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  color: var(--color-seal-text);
+  transition: transform var(--dur-base) var(--ease-out);
+}
+.cta-arrow svg { width: 1.5rem; height: 1.5rem; }
+.cta:active { transform: translateY(1px); }
+.cta:focus-visible { outline-offset: 4px; }
+
+/* ---------- Recent meals ledger ---------- */
+.recent { margin-top: 2.125rem; }
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  margin-bottom: 0.25rem;
+}
+.section-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--font-serif-th);
+  font-weight: 600;
+  font-size: 1.1875rem;
+  line-height: 1.2;
+  letter-spacing: 0.005em;
+  color: var(--color-indigo);
+  white-space: nowrap;
+}
+.title-mark { flex: none; width: 3px; height: 1.05em; border-radius: 1px; background: var(--color-vermilion); }
+.see-all {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  min-height: 2.75rem;
+  padding: 0 0.25rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: var(--color-indigo);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+.see-all-text { padding-bottom: 0.22rem; border-bottom: 1px solid var(--color-hairline-strong); transition: border-color var(--dur-fast) var(--ease-out); }
+.meal-list { border-top: 1px solid var(--color-hairline-strong); }
+.meal {
+  display: flex;
+  align-items: center;
+  gap: 0.8125rem;
+  min-height: 4.75rem;
+  padding-block: 0.8125rem;
+}
+.meal + .meal { border-top: 1px solid var(--color-hairline); }
+.meal-thumb {
+  flex: none;
+  width: 3.125rem;
+  height: 3.125rem;
+  border: 1px solid var(--color-hairline-strong);
+  border-radius: 0.2rem;
+  overflow: hidden;
+  line-height: 0;
+  background: var(--color-paper-deep);
+}
+.meal-thumb svg { width: 100%; height: 100%; }
+.meal-body { flex: 1 1 auto; min-width: 0; }
+.meal-name {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+  font-size: clamp(0.875rem, 3.4vw, 0.9375rem);
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--color-indigo);
+  white-space: nowrap;
+}
+.meal-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tag {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.4rem;
+  border: 1px solid var(--color-hairline-strong);
+  border-radius: 0.125rem;
+  background: color-mix(in srgb, var(--color-paper-light) 60%, transparent);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.1;
+  color: var(--color-ink-soft);
+  white-space: nowrap;
+}
+.meal-meta {
+  margin-top: 0.2rem;
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  color: var(--color-ink-soft);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.meal-kcal {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.15rem;
+  white-space: nowrap;
+}
+.meal-kcal strong {
+  font-family: var(--font-latin);
+  font-weight: 600;
+  font-size: 1.25rem;
+  line-height: 1;
+  letter-spacing: -0.015em;
+  color: var(--color-indigo);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.meal-kcal span {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: var(--color-ink-soft);
+}
+
+/* ---------- Quiet tab bar ---------- */
+.tabbar {
+  position: fixed;
+  z-index: 50;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  width: min(100%, 30rem);
+  padding: 0.375rem 0.75rem calc(0.375rem + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--color-hairline-strong);
+  background: color-mix(in srgb, var(--color-paper) 94%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.tab {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  min-width: 0;
+  min-height: 3.5rem;
+  padding: 0.3rem 0.25rem;
+  border: 0;
+  border-radius: 0.125rem;
+  background: transparent;
+  color: var(--color-ink-soft);
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+.tab:focus-visible { outline-offset: -3px; }
+.tab-icon { display: grid; place-items: center; flex: none; width: 1.75rem; height: 1.75rem; }
+.tab-icon svg { width: 1.25rem; height: 1.25rem; }
+.tab[aria-current="page"] { color: var(--color-indigo); font-weight: 600; }
+.tab[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 1.25rem;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--color-vermilion);
+  transform: translateX(-50%);
+}
+.tab-capture .tab-icon {
+  border-radius: var(--radius-seal);
+  background: var(--color-vermilion);
+  color: var(--color-seal-text);
+  transform: rotate(-2deg);
+  box-shadow: inset 0 0 0 2px var(--color-vermilion), inset 0 0 0 3px color-mix(in srgb, var(--color-seal-text) 46%, transparent);
+}
+.tab-capture .tab-icon svg { width: 1.05rem; height: 1.05rem; }
+
+/* ---------- Capture sheet ---------- */
+.sheet {
+  width: min(calc(100% - 1.5rem), 28rem);
+  max-height: calc(100dvh - 1.5rem);
+  margin: auto auto max(0.75rem, env(safe-area-inset-bottom));
+  padding: 1.25rem;
+  border: 1px solid var(--color-hairline-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-paper);
+  color: var(--color-indigo);
+  box-shadow: 0 1.5rem 3.75rem -1.5rem var(--color-shadow);
+  overflow: auto;
+}
+.sheet::backdrop { background: var(--color-backdrop); }
+.sheet[open] { animation: sheet-in 240ms var(--ease-out); }
+@keyframes sheet-in {
+  from { opacity: 0; transform: translateY(1rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.sheet-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.375rem;
+  padding-bottom: 0.875rem;
+  border-bottom: 1px solid var(--color-hairline);
+}
+.sheet-eyebrow { display: flex; align-items: center; gap: 0.45rem; font-size: 0.75rem; font-weight: 500; color: var(--color-ink-soft); }
+.sheet-eyebrow::before { content: ""; width: 3px; height: 0.85rem; background: var(--color-vermilion); }
+.sheet-title { margin-top: 0.3rem; font-family: var(--font-serif-th); font-weight: 600; font-size: 1.25rem; line-height: 1.3; }
+.icon-btn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--color-hairline-strong);
+  border-radius: var(--radius-seal);
+  background: transparent;
+  color: var(--color-indigo);
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+.icon-btn svg { width: 1.125rem; height: 1.125rem; }
+.sheet-options { display: grid; }
+.sheet-option {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 3.5rem;
+  padding: 0.5rem 0.25rem;
+  border: 0;
+  border-bottom: 1px solid var(--color-hairline);
+  background: transparent;
+  color: var(--color-indigo);
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out), padding-left var(--dur-fast) var(--ease-out);
+}
+.sheet-option:last-child { border-bottom: 0; }
+.opt-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--color-hairline-strong);
+  border-radius: var(--radius-seal);
+  color: var(--color-indigo);
+}
+.opt-icon svg { width: 1.1rem; height: 1.1rem; }
+.opt-capture { border-color: var(--color-vermilion); background: var(--color-vermilion); color: var(--color-seal-text); }
+.opt-label { flex: 1 1 auto; min-width: 0; font-family: var(--font-serif-th); font-weight: 600; font-size: 1rem; }
+.opt-go { flex: none; width: 1.125rem; height: 1.125rem; color: var(--color-ink-soft); }
+/* ---------- Thumbnail illustration tokens ---------- */
+.z-k-bg { fill: var(--thumb-butter); }
+.z-l-bg { fill: var(--thumb-sky); }
+.z-s-bg { fill: var(--thumb-sage); }
+.z-wash { fill: color-mix(in srgb, var(--thumb-cream) 55%, transparent); }
+.z-plate { fill: var(--thumb-cream); stroke: var(--color-indigo); stroke-width: 1.5; }
+.z-rice { fill: var(--thumb-cream); stroke: var(--color-indigo); stroke-width: 1.4; stroke-linejoin: round; }
+.z-chicken { fill: var(--thumb-peach); stroke: var(--color-indigo); stroke-width: 1.3; stroke-linejoin: round; }
+.z-chicken-deep { fill: var(--thumb-peach-deep); stroke: var(--color-indigo); stroke-width: 1.3; stroke-linejoin: round; }
+.z-cuke { fill: var(--thumb-green); stroke: var(--color-indigo); stroke-width: 1.2; }
+.z-sauce { fill: var(--thumb-coffee-deep); stroke: var(--color-indigo); stroke-width: 1.2; }
+.z-glass { fill: var(--thumb-cream); }
+.z-coffee { fill: var(--thumb-coffee); }
+.z-milk { fill: var(--thumb-cream); }
+.z-ice { fill: var(--thumb-sky); stroke: var(--color-indigo); stroke-width: 1.2; }
+.z-line { fill: none; stroke: var(--color-indigo); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.z-leaf { fill: var(--thumb-green); stroke: var(--color-indigo); stroke-width: 1.25; stroke-linejoin: round; }
+.z-leaf-deep { fill: var(--thumb-green-deep); stroke: var(--color-indigo); stroke-width: 1.25; stroke-linejoin: round; }
+.z-bowl { fill: var(--thumb-cream); stroke: var(--color-indigo); stroke-width: 1.6; stroke-linejoin: round; }
+.z-tomato { fill: var(--thumb-vermilion-soft); stroke: var(--color-indigo); stroke-width: 1.2; }
+
+@media (hover: hover) {
+  .cta:hover { background: var(--color-indigo-raised); }
+  .cta:hover .cta-arrow { transform: translateX(3px); }
+  .see-all:hover { color: var(--color-vermilion); }
+  .see-all:hover .see-all-text { border-color: var(--color-vermilion); }
+  .tab:hover { color: var(--color-indigo); }
+  .icon-btn:hover { background: var(--color-paper-deep); }
+  .sheet-option:hover { background: color-mix(in srgb, var(--color-paper-deep) 70%, transparent); padding-left: 0.5rem; }
+}
+
+@media (min-width: 26rem) {
+  .today { grid-template-columns: 1rem minmax(0, 1fr); gap: 1rem; margin-top: 2.75rem; }
+  .today-rail::before { left: 0.4375rem; }
+  .today-rail::after { left: 0.25rem; }
+  .macros { margin-top: 1.875rem; }
+  .cta { margin-top: 2.25rem; padding: 1rem 1rem 1rem 1.125rem; }
+  .recent { margin-top: 2.5rem; }
+}
+@media (max-width: 21.25rem) {
+  .page { padding-inline: 1rem; }
+  .meal { gap: 0.625rem; }
+  .meal-thumb { width: 2.875rem; height: 2.875rem; }
+  .cta { gap: 0.625rem; padding-left: 0.875rem; padding-right: 0.75rem; }
+  .total { gap: 0.375rem; }
+  .macro + .macro { padding-left: 0.6875rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">ข้ามไปที่เนื้อหา</a>
+
+<div class="page" id="home">
+  <header class="topbar">
+    <div class="brand">
+      <h1 class="wordmark" lang="en" aria-label="NupCal">NUP/CAL</h1>
+      <span class="seal" aria-hidden="true">น</span>
+    </div>
+    <p class="date"><time datetime="2026-12-30">อ. 30 ธ.ค. · 2569</time></p>
+  </header>
+
+  <main id="main">
+    <h2 class="sr-only">สรุปอาหารวันนี้</h2>
+
+    <section class="today" aria-labelledby="today-label">
+      <div class="today-rail" aria-hidden="true"></div>
+      <div class="today-content">
+        <p class="today-kicker" id="today-label">
+          <span class="kicker-main">วันนี้</span>
+          <span class="kicker-dot" aria-hidden="true"></span>
+          <span class="kicker-sub">3 มื้อ</span>
+        </p>
+        <p class="total">
+          <span class="total-num">1,240</span>
+          <span class="total-unit" lang="en">kcal</span>
+        </p>
+        <dl class="macros" aria-label="สารอาหารวันนี้">
+          <div class="macro">
+            <dt>โปรตีน</dt>
+            <dd><span class="macro-num">62</span><span class="macro-unit">g</span></dd>
+          </div>
+          <div class="macro">
+            <dt>คาร์บ</dt>
+            <dd><span class="macro-num">148</span><span class="macro-unit">g</span></dd>
+          </div>
+          <div class="macro">
+            <dt>ไขมัน</dt>
+            <dd><span class="macro-num">41</span><span class="macro-unit">g</span></dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <button class="cta" type="button" data-open-capture aria-haspopup="dialog" aria-controls="captureSheet">
+      <span class="cta-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M4 8.5h3.2l1.4-2.3h6.8l1.4 2.3H20a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13.5" r="3.4"/></svg>
+      </span>
+      <span class="cta-copy">
+        <span class="cta-title">บันทึกอาหารใหม่</span>
+        <span class="cta-sub">ถ่ายรูป · สแกนฉลาก · พิมพ์ชื่อ</span>
+      </span>
+      <span class="cta-arrow" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M4 12h16M13.5 5.5 20 12l-6.5 6.5"/></svg>
+      </span>
+    </button>
+    <section class="recent" id="recent" aria-labelledby="recent-title">
+      <div class="section-head">
+        <h2 id="recent-title"><span class="title-mark" aria-hidden="true"></span>มื้อล่าสุด</h2>
+        <a class="see-all" href="#recent-list"><span class="see-all-text">ดูทั้งหมด</span></a>
+      </div>
+      <ul class="meal-list" id="recent-list">
+        <li class="meal">
+          <span class="meal-thumb" aria-hidden="true">
+            <svg class="thumb-khao" viewBox="0 0 64 64" focusable="false">
+              <rect class="z-k-bg" width="64" height="64"/>
+              <circle class="z-wash" cx="32" cy="34" r="26"/>
+              <circle class="z-plate" cx="32" cy="35" r="22"/>
+              <circle class="z-line" cx="32" cy="35" r="17.5" stroke-width="1" opacity=".28"/>
+              <path class="z-rice" d="M17.5 33.8c-.8-6.4 4.2-11.6 11.2-11.8 5.7-.2 9.3 3 8.7 7.3-.5 3.8-4.7 7.2-10.5 8.2-4.3.8-8.8-.1-9.4-3.7Z"/>
+              <g transform="rotate(16 38 30)">
+                <rect class="z-chicken" x="29" y="21.5" width="17" height="6.2" rx="3.1"/>
+                <rect class="z-chicken" x="31" y="28" width="17" height="6.2" rx="3.1"/>
+                <rect class="z-chicken-deep" x="33" y="34.5" width="15" height="6.2" rx="3.1"/>
+              </g>
+              <circle class="z-cuke" cx="22" cy="42.5" r="3.4"/>
+              <circle class="z-cuke" cx="28.5" cy="45.8" r="3.4"/>
+              <circle class="z-cuke" cx="35.5" cy="46" r="3.4"/>
+              <circle class="z-sauce" cx="43.5" cy="45" r="4.2"/>
+            </svg>
+          </span>
+          <div class="meal-body">
+            <p class="meal-name"><span class="meal-title">ข้าวมันไก่ไม่เอาหนัง</span></p>
+            <p class="meal-meta">12:42 · วันนี้</p>
+          </div>
+          <p class="meal-kcal"><strong>540</strong><span lang="en">kcal</span></p>
+        </li>
+        <li class="meal">
+          <span class="meal-thumb" aria-hidden="true">
+            <svg class="thumb-latte" viewBox="0 0 64 64" focusable="false">
+              <rect class="z-l-bg" width="64" height="64"/>
+              <circle class="z-wash" cx="32" cy="34" r="26"/>
+              <path class="z-line" d="M42 10 36.5 27" stroke-width="2.1"/>
+              <path class="z-glass" d="M22 15h20l-3.6 35.2a3 3 0 0 1-3 2.7H28.6a3 3 0 0 1-3-2.7L22 15Z"/>
+              <path class="z-coffee" d="M24 27h16l-2.5 23.2a2 2 0 0 1-2 1.7h-7a2 2 0 0 1-2-1.7L24 27Z"/>
+              <path class="z-milk" d="M23.6 29.5c4-3 12.8-3 17 0l-1 8.2c-4.4 2.1-10.8 2.2-15.1 0l-.9-8.2Z"/>
+              <rect class="z-ice" x="27" y="20.5" width="7" height="7" rx="1.8" transform="rotate(-10 30.5 24)"/>
+              <rect class="z-ice" x="35" y="32" width="6" height="6" rx="1.6" transform="rotate(12 38 35)"/>
+              <rect class="z-ice" x="27.5" y="36.5" width="5.5" height="5.5" rx="1.5" transform="rotate(-8 30.2 39.2)"/>
+              <path class="z-line" d="M22 15h20l-3.6 35.2a3 3 0 0 1-3 2.7H28.6a3 3 0 0 1-3-2.7L22 15Z"/>
+              <path class="z-line" d="M20.5 15h23"/>
+            </svg>
+          </span>
+          <div class="meal-body">
+            <p class="meal-name"><span class="meal-title">ลาเต้เย็นไม่หวาน</span><span class="tag">ของว่าง</span></p>
+            <p class="meal-meta">09:15 · วันนี้</p>
+          </div>
+          <p class="meal-kcal"><strong>120</strong><span lang="en">kcal</span></p>
+        </li>
+        <li class="meal">
+          <span class="meal-thumb" aria-hidden="true">
+            <svg class="thumb-salad" viewBox="0 0 64 64" focusable="false">
+              <rect class="z-s-bg" width="64" height="64"/>
+              <circle class="z-wash" cx="32" cy="34" r="26"/>
+              <path class="z-leaf" d="M21 32c-2.5-7 1.5-12.5 7-14 2 5 0 10.5-3.5 14Z"/>
+              <path class="z-leaf-deep" d="M31 31c1-7 6.5-10 12-8.5-1 5.5-4 9.5-9 10.5Z"/>
+              <path class="z-leaf" d="M39 32c3-4.5 8.5-4.5 11.5-1.5-3 3.5-7.5 4.5-11 3.5Z"/>
+              <path class="z-chicken" d="m27 26 12-4.5 1.8 4.6L29 30.7Z"/>
+              <path class="z-chicken" d="m35 29 9.5-3.5 1.6 4.2-9.5 3.7Z"/>
+              <circle class="z-tomato" cx="23.5" cy="28.5" r="3.3"/>
+              <circle class="z-tomato" cx="43.5" cy="33" r="3"/>
+              <path class="z-bowl" d="M11.5 32.5h41c-.8 12.3-8.9 20-20.5 20s-19.7-7.7-20.5-20Z"/>
+              <path class="z-line" d="M11.5 32.5h41"/>
+              <path class="z-line" d="M25 53.5h14"/>
+              <path class="z-line" d="M26.5 38.5c3 2.4 8 2.4 11 0" stroke-width="1.3" opacity=".35"/>
+            </svg>
+          </span>
+          <div class="meal-body">
+            <p class="meal-name"><span class="meal-title">สลัดอกไก่ย่าง</span></p>
+            <p class="meal-meta">07:50 · วันนี้</p>
+          </div>
+          <p class="meal-kcal"><strong>580</strong><span lang="en">kcal</span></p>
+        </li>
+      </ul>
+    </section>
+  </main>
+</div>
+<nav class="tabbar" aria-label="นำทางหลัก">
+  <a class="tab" href="#home" aria-current="page">
+    <span class="tab-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M4 11.2 12 4.5l8 6.7V20h-5.2v-5.6H9.2V20H4z"/></svg>
+    </span>
+    <span>หน้าหลัก</span>
+  </a>
+  <button class="tab tab-capture" type="button" data-open-capture aria-haspopup="dialog" aria-controls="captureSheet">
+    <span class="tab-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M4 8.5h3.2l1.4-2.3h6.8l1.4 2.3H20a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13.5" r="3.4"/></svg>
+    </span>
+    <span>ถ่ายรูป</span>
+  </button>
+  <a class="tab" href="#recent">
+    <span class="tab-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M5.2 12a6.8 6.8 0 1 0 2.1-4.9"/><path d="M4 4.2v3.6h3.6"/><path d="M12 8.2V12l2.6 1.8"/></svg>
+    </span>
+    <span>ประวัติ</span>
+  </a>
+</nav>
+
+<dialog class="sheet" id="captureSheet" aria-labelledby="sheet-title">
+  <div class="sheet-head">
+    <div>
+      <p class="sheet-eyebrow">บันทึกอาหารใหม่</p>
+      <h2 class="sheet-title" id="sheet-title">เลือกวิธีบันทึก</h2>
+    </div>
+    <form method="dialog">
+      <button class="icon-btn" type="submit" aria-label="ปิดหน้าต่าง">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+    </form>
+  </div>
+  <form class="sheet-options" method="dialog">
+    <button class="sheet-option" type="submit" value="camera">
+      <span class="opt-icon opt-capture" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M4 8.5h3.2l1.4-2.3h6.8l1.4 2.3H20a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13.5" r="3.4"/></svg>
+      </span>
+      <span class="opt-label">ถ่ายรูป</span>
+      <svg class="opt-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h16M13.5 5.5 20 12l-6.5 6.5"/></svg>
+    </button>
+    <button class="sheet-option" type="submit" value="label">
+      <span class="opt-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3"/><path d="M7.5 8.5v7M10.5 8.5v7M14 8.5v7M17 8.5v7"/></svg>
+      </span>
+      <span class="opt-label">สแกนฉลาก</span>
+      <svg class="opt-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h16M13.5 5.5 20 12l-6.5 6.5"/></svg>
+    </button>
+    <button class="sheet-option" type="submit" value="text">
+      <span class="opt-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M5 6.5h14M12 6.5V19M8.5 19h7"/></svg>
+      </span>
+      <span class="opt-label">พิมพ์ชื่อ</span>
+      <svg class="opt-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h16M13.5 5.5 20 12l-6.5 6.5"/></svg>
+    </button>
+  </form>
+</dialog>
+
+<script>
+(function () {
+  var sheet = document.getElementById("captureSheet");
+  if (!sheet) return;
+  document.querySelectorAll("[data-open-capture]").forEach(function (trigger) {
+    trigger.addEventListener("click", function () {
+      if (!sheet.open) sheet.showModal();
+    });
+  });
+  sheet.addEventListener("click", function (event) {
+    if (event.target === sheet) sheet.close();
+  });
+})();
+</script>
+</body>
+</html>

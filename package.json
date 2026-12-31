@@ -3,12 +3,15 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev -H 0.0.0.0",
-    "build": "next build",
-    "start": "next start -H 0.0.0.0",
-    "lint": "eslint"
+    "dev": "bun --bun next dev -H 0.0.0.0",
+    "build": "bun --bun next build",
+    "start": "bun --bun next start -H 0.0.0.0",
+    "lint": "bun --bun eslint"
   },
   "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/cli": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
     "@google/genai": "^1.44.0",
     "browser-image-compression": "^2.0.2",
     "lucide-react": "^0.577.0",
@@ -25,5 +28,6 @@
     "eslint-config-next": "16.1.6",
     "tailwindcss": "^4",
     "typescript": "^5"
-  }
+  },
+  "packageManager": "bun@1.5.0"
 }

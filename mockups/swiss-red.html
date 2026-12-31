@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F2F0EA">
+<meta name="color-scheme" content="light">
+<title>NupCal · หน้าหลัก — Swiss Red</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23D3231A'/%3E%3Cpath d='M16 48V16h7l18 21V16h7v32h-7L23 27v21z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Hallmark · genre: modern-minimal · macrostructure: Stat-Led (Swiss grid) · theme: Signal Red · enrichment: inline SVG */
+:root {
+  --paper: #F2F0EA;
+  --paper-outer: #DFDBD2;
+  --ink: #141311;
+  --ink-soft: #5A554D;
+  --hair: rgba(20, 19, 17, .28);
+  --guide: rgba(20, 19, 17, .105);
+  --signal: #D3231A;
+  --signal-deep: #B51A12;
+  --signal-hover: #B01810;
+  --font-thai: "IBM Plex Sans Thai", "IBM Plex Sans", "Noto Sans Thai", "Leelawadee UI", Tahoma, sans-serif;
+  --font-latin: "IBM Plex Sans", "IBM Plex Sans Thai", "Noto Sans Thai", "Leelawadee UI", Tahoma, sans-serif;
+  --pad: clamp(1.125rem, 5.2vw, 1.75rem);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { overflow-x: clip; background: var(--paper-outer); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-width: 0;
+  overflow-x: clip;
+  background: var(--paper-outer);
+  color: var(--ink);
+  font-family: var(--font-thai);
+  font-size: 1rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+button { font: inherit; color: inherit; }
+a { color: inherit; }
+svg { display: block; }
+::selection { background: var(--signal); color: #fff; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.skip-link {
+  position: fixed; top: 8px; left: 8px; z-index: 100;
+  display: inline-flex; align-items: center; min-height: 44px;
+  padding: 0 16px; background: var(--ink); color: var(--paper);
+  font-size: .875rem; font-weight: 600; text-decoration: none;
+  transform: translateY(-170%); transition: transform .16s ease;
+}
+.skip-link:focus { transform: translateY(0); outline: 3px solid var(--signal); outline-offset: 2px; }
+
+/* ---------- Page & visible grid ---------- */
+.page {
+  position: relative;
+  width: 100%;
+  max-width: 30rem;
+  min-height: 100dvh;
+  margin-inline: auto;
+  padding: 0 var(--pad) calc(6.75rem + env(safe-area-inset-bottom));
+  background: var(--paper);
+  overflow: clip;
+}
+.guides {
+  position: absolute;
+  inset: 0 var(--pad);
+  z-index: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: 12px;
+  pointer-events: none;
+}
+.guides i { border-right: 1px solid var(--guide); }
+.page > header,
+.page > main { position: relative; z-index: 1; }
+
+@media (min-width: 480px) {
+  .page { border-inline: 1px solid var(--ink); }
+}
+
+/* ---------- Header ---------- */
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  padding-top: max(4px, env(safe-area-inset-top));
+  border-bottom: 2px solid var(--ink);
+}
+.wordmark {
+  display: inline-block;
+  line-height: 44px;
+  font-family: var(--font-latin);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -.015em;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.wordmark .slash { color: var(--signal-deep); margin-inline: 1px; }
+.wordmark:hover .slash { color: var(--ink); }
+.wordmark:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.date {
+  margin: 0;
+  padding-top: 2px;
+  font-family: var(--font-thai);
+  font-size: .8125rem;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Today: typographic poster ---------- */
+.hero { padding: 14px 0 20px; }
+.hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: clamp(.7rem, 3vw, 1.05rem);
+}
+.today { margin: 0; font-size: 1rem; font-weight: 600; line-height: 1.3; letter-spacing: 0; }
+.meal-count {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: .9375rem;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.meal-count::before { content: ""; width: 8px; height: 8px; flex: none; background: var(--signal); }
+.total {
+  margin: 0;
+  white-space: nowrap;
+}
+.num {
+  margin-left: -.045em;
+  font-family: var(--font-latin);
+  font-weight: 700;
+  font-size: clamp(4.75rem, 26.5vw, 8.25rem);
+  line-height: .82;
+  letter-spacing: -.06em;
+  color: var(--ink);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.comma { color: var(--signal-deep); }
+.unit {
+  margin-left: clamp(.12rem, .8vw, .45rem);
+  font-family: var(--font-latin);
+  font-size: clamp(1rem, 4.2vw, 1.375rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -.02em;
+  color: var(--ink);
+}
+
+/* ---------- Macros: ruled table ---------- */
+.macros {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0 0 22px;
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+}
+.macro { min-width: 0; padding: 11px 9px 12px; }
+.macro:first-child { padding-left: 0; }
+.macro:last-child { padding-right: 0; }
+.macro + .macro { border-left: 1px solid var(--ink); }
+.macro-label { display: block; margin-bottom: 6px; font-size: .8125rem; font-weight: 500; line-height: 1.3; color: var(--ink); }
+.macro-value {
+  display: block;
+  font-family: var(--font-latin);
+  font-size: clamp(1.5rem, 6.4vw, 1.875rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -.025em;
+  white-space: nowrap;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.macro-value .g { margin-left: 1px; font-size: .58em; font-weight: 600; letter-spacing: 0; }
+.macro-track { display: block; height: 3px; margin-top: 11px; background: rgba(20, 19, 17, .14); }
+.macro-fill { display: block; height: 100%; background: var(--signal); }
+
+/* ---------- Primary CTA ---------- */
+.cta {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: 84px;
+  margin: 0;
+  padding: 16px 18px 15px;
+  border: 0;
+  border-radius: 0;
+  background: var(--signal);
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color .18s ease, transform .12s ease;
+}
+.cta-title {
+  display: block;
+  padding-right: 48px;
+  font-family: var(--font-thai);
+  font-size: clamp(1.1875rem, 5vw, 1.375rem);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -.01em;
+  white-space: nowrap;
+}
+.cta-sub {
+  display: block;
+  margin-top: 5px;
+  font-family: var(--font-thai);
+  font-size: clamp(.8125rem, 3.55vw, .9375rem);
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: .005em;
+  color: #fff;
+  white-space: nowrap;
+}
+.cta-icon {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  background: var(--ink);
+  color: #fff;
+  transition: transform .2s cubic-bezier(.2, .8, .2, 1);
+}
+.cta-icon svg { width: 20px; height: 20px; }
+.cta:hover { background: var(--signal-hover); }
+.cta:hover .cta-icon { transform: translate(2px, -2px); }
+.cta:active { transform: translateY(1px); }
+.cta:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+/* ---------- Recent meals ---------- */
+.recent { margin-top: 22px; }
+.recent-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--ink);
+}
+.recent-head h2 { margin: 0; font-size: 1.125rem; font-weight: 700; line-height: 1.3; letter-spacing: -.01em; }
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  margin: 0 -2px 0 0;
+  padding: 0 2px 0 10px;
+  border: 0;
+  background: none;
+  color: var(--signal-deep);
+  font-family: var(--font-thai);
+  font-size: .875rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+}
+.text-link svg { width: 15px; height: 15px; transition: transform .18s ease; }
+.text-link:hover { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+.text-link:hover svg { transform: translateX(2px); }
+.text-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+
+.meals { list-style: none; margin: 0; padding: 0; }
+.meal {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr) auto;
+  column-gap: 12px;
+  align-items: center;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--hair);
+}
+.meal:last-child { border-bottom-color: var(--ink); }
+.thumb { width: 54px; height: 54px; overflow: hidden; background: #DAD4C9; line-height: 0; }
+.thumb svg { width: 100%; height: 100%; }
+.meal-copy { min-width: 0; }
+.meal-name {
+  margin: 0;
+  font-family: var(--font-thai);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -.005em;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+.meal-name .tag { margin-left: 2px; font-size: .75rem; font-weight: 600; color: var(--signal-deep); white-space: nowrap; }
+.meal-meta {
+  margin: 3px 0 0;
+  font-size: .8125rem;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.meal-meta .time { font-family: var(--font-latin); font-weight: 600; letter-spacing: .01em; color: var(--ink); }
+.meal-kcal {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  line-height: 1;
+  white-space: nowrap;
+}
+.meal-kcal strong {
+  font-family: var(--font-latin);
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -.025em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.meal-kcal span { margin-top: 4px; font-family: var(--font-latin); font-size: .75rem; font-weight: 500; line-height: 1; letter-spacing: .02em; color: var(--ink-soft); }
+
+/* ---------- Bottom navigation ---------- */
+.bottom-nav {
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  z-index: 50;
+  width: 100%;
+  max-width: 30rem;
+  transform: translateX(-50%);
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--paper);
+  border-top: 2px solid var(--ink);
+}
+.bottom-nav ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.bottom-nav li + li { border-left: 1px solid var(--ink); }
+.tab {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+  min-height: 62px;
+  margin: 0;
+  padding: 6px 4px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-thai);
+  font-size: .8125rem;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .16s ease, color .16s ease;
+}
+.tab svg { width: 20px; height: 20px; }
+.tab:hover { background: rgba(20, 19, 17, .06); }
+.tab[aria-current="page"] { background: var(--ink); color: var(--paper); font-weight: 600; }
+.tab[aria-current="page"]::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--signal); }
+.tab[aria-current="page"]:hover { background: var(--ink); }
+.tab:focus-visible { outline: 3px solid var(--signal); outline-offset: -4px; }
+
+@media (min-width: 480px) {
+  .bottom-nav { border-inline: 1px solid var(--ink); }
+}
+
+/* ---------- Bottom sheets (native dialog) ---------- */
+.sheet {
+  position: fixed;
+  inset: auto 0 0 0;
+  width: 100%;
+  max-width: 30rem;
+  max-height: 88dvh;
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  border-top: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.sheet::backdrop { background: rgba(20, 19, 17, .58); }
+.sheet[open] { display: block; animation: sheet-in .28s cubic-bezier(.16, 1, .3, 1) both; }
+.sheet[open]::backdrop { animation: fade-in .2s ease both; }
+@keyframes sheet-in { from { transform: translateY(28px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+.sheet-inner { padding: 18px var(--pad) calc(18px + env(safe-area-inset-bottom)); }
+.sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.sheet-title { margin: 0; font-size: 1.375rem; font-weight: 700; line-height: 1.3; letter-spacing: -.015em; }
+.sheet-sub { margin: 4px 0 0; font-size: .875rem; font-weight: 500; line-height: 1.45; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.sheet-close {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: -4px -4px 0 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color .16s ease, color .16s ease;
+}
+.sheet-close svg { width: 18px; height: 18px; }
+.sheet-close:hover { background: var(--ink); color: var(--paper); }
+.sheet-close:focus-visible { outline: 3px solid var(--signal); outline-offset: 2px; }
+
+.options { list-style: none; margin: 14px 0 0; padding: 0; border-top: 1px solid var(--ink); }
+.option {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) 20px;
+  align-items: center;
+  column-gap: 10px;
+  width: 100%;
+  min-height: 66px;
+  padding: 10px 2px;
+  border: 0;
+  border-bottom: 1px solid var(--hair);
+  border-radius: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color .15s ease;
+}
+.options li:last-child .option { border-bottom-color: var(--ink); }
+.option-no { font-family: var(--font-latin); font-size: .8125rem; font-weight: 600; letter-spacing: .02em; color: var(--signal-deep); font-variant-numeric: tabular-nums; }
+.option-copy { min-width: 0; }
+.option-title { display: block; font-size: 1rem; font-weight: 600; line-height: 1.35; color: var(--ink); }
+.option-desc { display: block; margin-top: 2px; font-size: .8125rem; font-weight: 400; line-height: 1.45; color: var(--ink-soft); }
+.option-arrow { width: 18px; height: 18px; color: var(--ink); transition: transform .18s ease; }
+.option:hover { background: rgba(20, 19, 17, .055); }
+.option:hover .option-arrow { transform: translateX(3px); }
+.option:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; background: rgba(20, 19, 17, .055); }
+
+.log { list-style: none; margin: 14px 0 0; padding: 0; border-top: 1px solid var(--ink); }
+.log li {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: 10px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--hair);
+  font-size: .9375rem;
+  line-height: 1.4;
+}
+.log li:last-child { border-bottom-color: var(--ink); }
+.log-time { font-family: var(--font-latin); font-size: .8125rem; font-weight: 600; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.log-name { min-width: 0; font-weight: 600; }
+.log-tag { font-size: .75rem; font-weight: 500; color: var(--ink-soft); white-space: nowrap; }
+.log-kcal { font-family: var(--font-latin); font-size: .875rem; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+@media (min-width: 480px) {
+  .sheet { border-inline: 1px solid var(--ink); }
+}
+
+/* ---------- Toast ---------- */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(78px + env(safe-area-inset-bottom));
+  z-index: 80;
+  max-width: min(26rem, calc(100% - 32px));
+  padding: 11px 14px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: .8125rem;
+  font-weight: 500;
+  line-height: 1.45;
+  text-align: center;
+  opacity: 0;
+  transform: translate(-50%, 8px);
+  pointer-events: none;
+  transition: opacity .2s ease, transform .2s ease;
+}
+.toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">ข้ามไปที่เนื้อหา</a>
+
+<div class="page" id="top">
+  <div class="guides" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+  <header class="top">
+    <a class="wordmark" href="#top" aria-label="NUP/CAL หน้าหลัก">NUP<span class="slash">/</span>CAL</a>
+    <p class="date"><time datetime="2026-12-30">อ. 30 ธ.ค. · 2569</time></p>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="today-title">
+      <div class="hero-top">
+        <h1 class="today" id="today-title">วันนี้</h1>
+        <p class="meal-count">3 มื้อ</p>
+      </div>
+      <p class="total">
+        <span class="num">1<span class="comma">,</span>240</span> <span class="unit">kcal</span>
+      </p>
+    </section>
+
+    <section class="macros" aria-label="สารอาหารหลัก">
+      <div class="macro">
+        <span class="macro-label">โปรตีน</span>
+        <span class="macro-value">62<span class="g">g</span></span>
+        <span class="macro-track" aria-hidden="true"><span class="macro-fill" style="width:42%"></span></span>
+      </div>
+      <div class="macro">
+        <span class="macro-label">คาร์บ</span>
+        <span class="macro-value">148<span class="g">g</span></span>
+        <span class="macro-track" aria-hidden="true"><span class="macro-fill" style="width:100%"></span></span>
+      </div>
+      <div class="macro">
+        <span class="macro-label">ไขมัน</span>
+        <span class="macro-value">41<span class="g">g</span></span>
+        <span class="macro-track" aria-hidden="true"><span class="macro-fill" style="width:28%"></span></span>
+      </div>
+    </section>
+
+    <button class="cta" type="button" data-open="capture" aria-haspopup="dialog" aria-controls="capture-sheet">
+      <span class="cta-title">บันทึกอาหารใหม่</span>
+      <span class="cta-sub">ถ่ายรูป · สแกนฉลาก · พิมพ์ชื่อ</span>
+      <span class="cta-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      </span>
+    </button>
+
+    <section class="recent" aria-labelledby="recent-title">
+      <div class="recent-head">
+        <h2 id="recent-title">มื้อล่าสุด</h2>
+        <button class="text-link" type="button" data-open="history" aria-haspopup="dialog" aria-controls="history-sheet">
+          ดูทั้งหมด
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5"/></svg>
+        </button>
+      </div>
+
+      <ol class="meals">
+        <li class="meal">
+          <div class="thumb" role="img" aria-label="ภาพประกอบข้าวมันไก่">
+            <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+              <rect width="64" height="64" fill="#DAD4C9"/>
+              <circle cx="32" cy="34" r="22" fill="#F2F0EA" stroke="#141311" stroke-width="2"/>
+              <path d="M15 35c0-9.5 7-17 16.5-17 5 0 9 2.2 11.5 5.8-2.6 3.4-6.4 5.4-11 6.2L15 35z" fill="#141311"/>
+              <g fill="none" stroke="#F2F0EA" stroke-width="1.3" stroke-linecap="square">
+                <path d="M23 24l3 2M28 21l3 2M34 21l2.5 2M22 30l3 1.5"/>
+              </g>
+              <g fill="#D3231A" stroke="#141311" stroke-width="1.3" stroke-linejoin="round">
+                <rect x="27" y="30" width="22" height="7.5" rx="2" transform="rotate(-7 27 30)"/>
+                <rect x="25.5" y="36.5" width="23" height="7.5" rx="2" transform="rotate(-2 25.5 36.5)"/>
+                <rect x="25" y="43" width="21" height="7" rx="2" transform="rotate(4 25 43)"/>
+              </g>
+              <circle cx="18.5" cy="41.5" r="5.5" fill="#F2F0EA" stroke="#141311" stroke-width="1.4"/>
+              <circle cx="21" cy="47.5" r="4.5" fill="#F2F0EA" stroke="#141311" stroke-width="1.4"/>
+              <circle cx="18.5" cy="41.5" r="2" fill="none" stroke="#141311" stroke-width="1"/>
+              <circle cx="21" cy="47.5" r="1.5" fill="none" stroke="#141311" stroke-width="1"/>
+            </svg>
+          </div>
+          <div class="meal-copy">
+            <h3 class="meal-name">ข้าวมันไก่ไม่เอาหนัง</h3>
+            <p class="meal-meta"><span class="time">12:42</span> <span aria-hidden="true">·</span> <span>วันนี้</span></p>
+          </div>
+          <p class="meal-kcal"><strong>540</strong><span>kcal</span></p>
+        </li>
+
+        <li class="meal">
+          <div class="thumb" role="img" aria-label="ภาพประกอบลาเต้เย็น">
+            <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+              <rect width="64" height="64" fill="#DAD4C9"/>
+              <defs><clipPath id="sw-latte-clip"><path d="M21 12h22l-4 42c-4.5 2.6-9.5 2.6-14 0z"/></clipPath></defs>
+              <path d="M21 12h22l-4 42c-4.5 2.6-9.5 2.6-14 0z" fill="#F2F0EA"/>
+              <g clip-path="url(#sw-latte-clip)">
+                <rect x="20" y="27" width="24" height="10" fill="#141311"/>
+                <rect x="20" y="36" width="24" height="1.3" fill="#D3231A"/>
+                <g fill="#DAD4C9" stroke="#141311" stroke-width="1.3">
+                  <rect x="25" y="15.5" width="8" height="8" transform="rotate(-12 29 19.5)"/>
+                  <rect x="33" y="17" width="7.5" height="7.5" transform="rotate(9 36.75 20.75)"/>
+                </g>
+              </g>
+              <path d="M39.5 8.5 31 31" fill="none" stroke="#D3231A" stroke-width="3" stroke-linecap="square"/>
+              <path d="M21 12h22l-4 42c-4.5 2.6-9.5 2.6-14 0z" fill="none" stroke="#141311" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M24.5 22h15" fill="none" stroke="#141311" stroke-width="1.2" opacity=".5"/>
+            </svg>
+          </div>
+          <div class="meal-copy">
+            <h3 class="meal-name">ลาเต้เย็นไม่หวาน <span class="tag">[ของว่าง]</span></h3>
+            <p class="meal-meta"><span class="time">09:15</span> <span aria-hidden="true">·</span> <span>วันนี้</span></p>
+          </div>
+          <p class="meal-kcal"><strong>120</strong><span>kcal</span></p>
+        </li>
+
+        <li class="meal">
+          <div class="thumb" role="img" aria-label="ภาพประกอบสลัดอกไก่ย่าง">
+            <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+              <rect width="64" height="64" fill="#DAD4C9"/>
+              <g stroke="#141311" stroke-width="1.5" stroke-linejoin="round">
+                <path d="M20 30c-2.5-7 1-12.5 6.5-14 2 5.5-.3 11-4 14.5z" fill="#F2F0EA"/>
+                <path d="M31 29.5c0-7 4.5-12.5 10.5-13.5.3 6-2.8 11.3-8 13.8z" fill="#F2F0EA"/>
+                <path d="M39 30c3.2-4.5 8-5.5 12-4.2-1.6 4.5-5.2 6.6-10 6.6z" fill="#F2F0EA"/>
+                <path d="M14 30h36c-1 12-8 20-18 20s-17-8-18-20z" fill="#141311"/>
+              </g>
+              <path d="M25 23c2.8-1.2 5.4-2.8 7.5-4.8M35 23.5c2.2-1.9 4.6-3.7 7.2-5" fill="none" stroke="#141311" stroke-width="1"/>
+              <g transform="rotate(-8 24.5 26.2)">
+                <rect x="24.5" y="26.2" width="18" height="5.2" rx="2" fill="#D3231A" stroke="#141311" stroke-width="1.2"/>
+                <path d="M29 26.8v4M33 26.8v4M37 26.8v4" fill="none" stroke="#141311" stroke-width="1"/>
+              </g>
+              <path d="M17 34c4 2.5 8 3 12 3M18 39c3.5 1.6 7.5 2 11 1.5" fill="none" stroke="#F2F0EA" stroke-width="1.3" stroke-linecap="square"/>
+              <rect x="27" y="51" width="10" height="4" fill="#141311"/>
+            </svg>
+          </div>
+          <div class="meal-copy">
+            <h3 class="meal-name">สลัดอกไก่ย่าง</h3>
+            <p class="meal-meta"><span class="time">07:50</span> <span aria-hidden="true">·</span> <span>วันนี้</span></p>
+          </div>
+          <p class="meal-kcal"><strong>580</strong><span>kcal</span></p>
+        </li>
+      </ol>
+    </section>
+  </main>
+</div>
+
+<nav class="bottom-nav" aria-label="นำทางหลัก">
+  <ul>
+    <li>
+      <button class="tab" type="button" data-nav="home" aria-current="page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-6h-5v6H4z"/></svg>
+        <span>หน้าหลัก</span>
+      </button>
+    </li>
+    <li>
+      <button class="tab" type="button" data-open="capture" aria-haspopup="dialog" aria-controls="capture-sheet">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M4 8h4l1.5-2.5h5L16 8h4v11H4z"/><circle cx="12" cy="13.5" r="3.5"/></svg>
+        <span>ถ่ายรูป</span>
+      </button>
+    </li>
+    <li>
+      <button class="tab" type="button" data-open="history" aria-haspopup="dialog" aria-controls="history-sheet">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3.5 2"/></svg>
+        <span>ประวัติ</span>
+      </button>
+    </li>
+  </ul>
+</nav>
+
+<dialog class="sheet" id="capture-sheet" aria-labelledby="capture-title">
+  <div class="sheet-inner">
+    <div class="sheet-head">
+      <div>
+        <h2 class="sheet-title" id="capture-title">บันทึกอาหารใหม่</h2>
+        <p class="sheet-sub">เลือกวิธีบันทึกที่ถนัด</p>
+      </div>
+      <button class="sheet-close" type="button" data-close-dialog aria-label="ปิด">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true" focusable="false"><path d="M5 5l14 14M19 5 5 19"/></svg>
+      </button>
+    </div>
+    <ul class="options">
+      <li>
+        <button class="option" type="button" data-mode="ถ่ายรูปอาหาร">
+          <span class="option-no">01</span>
+          <span class="option-copy"><span class="option-title">ถ่ายรูปอาหาร</span><span class="option-desc">ส่องจานแล้วประเมินแคลอรี่</span></span>
+          <svg class="option-arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true" focusable="false"><path d="M3 10h13M11 5l5 5-5 5"/></svg>
+        </button>
+      </li>
+      <li>
+        <button class="option" type="button" data-mode="สแกนฉลากโภชนาการ">
+          <span class="option-no">02</span>
+          <span class="option-copy"><span class="option-title">สแกนฉลากโภชนาการ</span><span class="option-desc">อ่านค่าจากฉลากแล้วเพิ่มเข้าบันทึก</span></span>
+          <svg class="option-arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true" focusable="false"><path d="M3 10h13M11 5l5 5-5 5"/></svg>
+        </button>
+      </li>
+      <li>
+        <button class="option" type="button" data-mode="พิมพ์ชื่ออาหาร">
+          <span class="option-no">03</span>
+          <span class="option-copy"><span class="option-title">พิมพ์ชื่ออาหาร</span><span class="option-desc">ค้นเมนูและปริมาณจากรายการ</span></span>
+          <svg class="option-arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true" focusable="false"><path d="M3 10h13M11 5l5 5-5 5"/></svg>
+        </button>
+      </li>
+    </ul>
+  </div>
+</dialog>
+
+<dialog class="sheet" id="history-sheet" aria-labelledby="history-title">
+  <div class="sheet-inner">
+    <div class="sheet-head">
+      <div>
+        <h2 class="sheet-title" id="history-title">ประวัติวันนี้</h2>
+        <p class="sheet-sub">3 มื้อ · 1,240 kcal</p>
+      </div>
+      <button class="sheet-close" type="button" data-close-dialog aria-label="ปิด">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true" focusable="false"><path d="M5 5l14 14M19 5 5 19"/></svg>
+      </button>
+    </div>
+    <ol class="log">
+      <li><span class="log-time">12:42</span><span class="log-name">ข้าวมันไก่ไม่เอาหนัง</span><span class="log-kcal">540 kcal</span></li>
+      <li><span class="log-time">09:15</span><span class="log-name">ลาเต้เย็นไม่หวาน <span class="log-tag">[ของว่าง]</span></span><span class="log-kcal">120 kcal</span></li>
+      <li><span class="log-time">07:50</span><span class="log-name">สลัดอกไก่ย่าง</span><span class="log-kcal">580 kcal</span></li>
+    </ol>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+<script>
+(function () {
+  "use strict";
+  var dialogs = {
+    capture: document.getElementById("capture-sheet"),
+    history: document.getElementById("history-sheet")
+  };
+  var toast = document.getElementById("toast");
+  var toastTimer;
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  function closeAllSheets() {
+    Object.keys(dialogs).forEach(function (key) {
+      var sheet = dialogs[key];
+      if (sheet && sheet.open) sheet.close();
+    });
+  }
+
+  function openSheet(name) {
+    var sheet = dialogs[name];
+    if (!sheet) return;
+    closeAllSheets();
+    if (typeof sheet.showModal === "function") sheet.showModal();
+    else sheet.setAttribute("open", "");
+  }
+
+  function showToast(message) {
+    toast.textContent = message;
+    toast.classList.add("is-visible");
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(function () {
+      toast.classList.remove("is-visible");
+      toast.textContent = "";
+    }, 3200);
+  }
+
+  Object.keys(dialogs).forEach(function (key) {
+    var sheet = dialogs[key];
+    if (!sheet) return;
+    sheet.addEventListener("click", function (event) {
+      if (event.target === sheet) sheet.close();
+    });
+  });
+
+  document.addEventListener("click", function (event) {
+    var opener = event.target.closest("[data-open]");
+    if (opener) {
+      openSheet(opener.getAttribute("data-open"));
+      return;
+    }
+
+    var closer = event.target.closest("[data-close-dialog]");
+    if (closer) {
+      var parentSheet = closer.closest("dialog");
+      if (parentSheet) parentSheet.close();
+      return;
+    }
+
+    var homeTab = event.target.closest("[data-nav='home']");
+    if (homeTab) {
+      closeAllSheets();
+      window.scrollTo({ top: 0, behavior: reduceMotion.matches ? "auto" : "smooth" });
+      return;
+    }
+
+    var modeButton = event.target.closest("[data-mode]");
+    if (modeButton) {
+      var sheet = modeButton.closest("dialog");
+      if (sheet) sheet.close();
+      showToast("ตัวอย่าง mockup · เปิดโหมด" + modeButton.getAttribute("data-mode"));
+    }
+  });
+})();
+</script>
+</body>
+</html>

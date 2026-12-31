@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#04161c">
+<meta name="color-scheme" content="dark">
+<title>NupCal · หน้าหลัก · Aurora Glass</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Outfit:wght@500;600;700&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Hallmark · macrostructure: Orbital Glass Dashboard · genre: atmospheric · theme: custom (Tide & Amber) · enrichment: hand-built SVG thumbnails · pre-emit critique: P5 H4 E5 S5 R4 V5 · contrast: AA */
+:root {
+  color-scheme: dark;
+  --c-canvas: #04161c;
+  --c-canvas-deep: #031218;
+  --c-ink: #f2fbf9;
+  --c-ink-soft: #d7ece9;
+  --c-muted: #b4d0cd;
+  --c-faint: #8fb0ad;
+  --c-aqua: #67ebdb;
+  --c-aqua-strong: #a4f8ee;
+  --c-amber: #ffc46b;
+  --c-amber-strong: #ffd792;
+  --c-sky: #7bc0ff;
+  --c-focus: #b8fff5;
+  --c-on-warm: #062227;
+  --c-on-warm-soft: #1c3c3f;
+  --c-transparent: transparent;
+  --c-mask: #000;
+  --c-glass: rgba(203, 241, 236, 0.07);
+  --c-glass-strong: rgba(208, 243, 238, 0.105);
+  --c-glass-line: rgba(211, 248, 243, 0.17);
+  --c-glass-line-strong: rgba(222, 252, 247, 0.34);
+  --c-glass-tile: rgba(213, 246, 241, 0.055);
+  --c-glass-tile-line: rgba(213, 246, 241, 0.105);
+  --c-glass-track: rgba(213, 244, 239, 0.12);
+  --c-nav-bg: rgba(7, 29, 36, 0.78);
+  --c-nav-active: rgba(103, 235, 219, 0.15);
+  --c-nav-active-line: rgba(131, 244, 231, 0.30);
+  --c-toast-bg: rgba(5, 25, 31, 0.94);
+  --c-amber-wash: rgba(255, 196, 107, 0.14);
+  --c-amber-line: rgba(255, 196, 107, 0.24);
+  --c-line-soft: rgba(211, 248, 243, 0.10);
+  --c-white-08: rgba(255, 255, 255, 0.08);
+  --c-white-14: rgba(255, 255, 255, 0.14);
+  --c-white-40: rgba(255, 255, 255, 0.40);
+  --c-shadow-deep: rgba(0, 8, 11, 0.80);
+  --c-shadow-soft: rgba(0, 8, 11, 0.45);
+  --c-aqua-glow: rgba(103, 235, 219, 0.46);
+  --c-aqua-wash: rgba(103, 235, 219, 0.14);
+  --c-amber-glow: rgba(255, 171, 80, 0.58);
+  --c-toast-shadow: rgba(0, 6, 8, 0.70);
+  --grad-glass: linear-gradient(145deg, rgba(235, 253, 250, 0.115) 0%, rgba(235, 253, 250, 0.032) 40%, rgba(235, 253, 250, 0.065) 100%);
+  --grad-cta: linear-gradient(134deg, #ffd993 0%, #ffc46b 46%, #ffb35a 100%);
+  --grad-orb: radial-gradient(circle at 50% 22%, rgba(220, 250, 246, 0.18) 0%, rgba(9, 39, 46, 0.58) 56%, rgba(3, 18, 22, 0.80) 100%);
+  --grad-ring: conic-gradient(from -90deg, var(--c-aqua) 0 19.3%, var(--c-transparent) 19.3% 20.5%, var(--c-amber) 20.5% 67.9%, var(--c-transparent) 67.9% 69.1%, var(--c-sky) 69.1% 99%, var(--c-transparent) 99% 100%);
+  --shadow-glass: 0 26px 58px -30px var(--c-shadow-deep), inset 0 1px 0 rgba(255, 255, 255, 0.13);
+  --shadow-warm: 0 22px 46px -20px var(--c-amber-glow), inset 0 1px 0 rgba(255, 255, 255, 0.48);
+  --shadow-warm-hover: 0 28px 52px -20px rgba(255, 171, 80, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  --c-svg-shadow: #001014;
+  --c-svg-plate: #cde8e2;
+  --c-svg-plate-inner: #eefaf6;
+  --c-svg-rice: #f8fcf4;
+  --c-svg-rice-hi: #bdd7d1;
+  --c-svg-amber: #ffb65e;
+  --c-svg-amber-light: #ffd48e;
+  --c-svg-amber-deep: #8f4e1f;
+  --c-svg-sauce-dark: #6b351c;
+  --c-svg-sauce: #d27a2e;
+  --c-svg-leaf: #3aa981;
+  --c-svg-leaf-light: #7bdea4;
+  --c-svg-glass: rgba(216, 246, 242, 0.22);
+  --c-svg-glass-hi: #e7fbf8;
+  --c-svg-latte: #f1cf9d;
+  --c-svg-ice: #f4fffc;
+  --c-svg-straw: #67ebdb;
+  --c-svg-tomato: #ff8a5c;
+  --c-svg-bowl: #cdeae4;
+  --c-svg-bowl-hi: #f6fffd;
+  --font-display: "Prompt", "IBM Plex Sans Thai", "Noto Sans Thai", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans Thai", "Noto Sans Thai", system-ui, sans-serif;
+  --font-num: "Outfit", "Prompt", system-ui, sans-serif;
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.25rem;
+  --sp-6: 1.5rem;
+  --sp-7: 1.75rem;
+  --sp-8: 2rem;
+  --r-xl: 2rem;
+  --r-lg: 1.375rem;
+  --r-md: 1rem;
+  --r-pill: 999px;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 140ms;
+  --dur-base: 220ms;
+  --dur-slow: 520ms;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { overflow-x: clip; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-height: 100dvh;
+  overflow-x: clip;
+  background-color: var(--c-canvas);
+  background-image: radial-gradient(130% 78% at 50% -12%, #0a3038 0%, var(--c-transparent) 55%), linear-gradient(172deg, #061f27 0%, var(--c-canvas) 44%, var(--c-canvas-deep) 100%);
+  background-attachment: fixed;
+  color: var(--c-ink);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a, button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
+:where(a, button):focus-visible { outline: 3px solid var(--c-focus); outline-offset: 3px; }
+::selection { background: var(--c-aqua); color: var(--c-on-warm); }
+.skip-link {
+  position: fixed; top: 0.75rem; left: 50%; z-index: 100;
+  transform: translate(-50%, -180%);
+  padding: 0.7rem 1.1rem; border-radius: var(--r-pill);
+  background: var(--c-ink); color: var(--c-canvas);
+  font-weight: 600; text-decoration: none; white-space: nowrap;
+  transition: transform var(--dur-base) var(--ease-out);
+}
+.skip-link:focus-visible { transform: translate(-50%, 0); }
+.aurora { position: fixed; inset: 0; z-index: 0; overflow: clip; pointer-events: none; }
+.aurora::before, .aurora::after, .aurora__deep { position: absolute; border-radius: 50%; }
+.aurora::before, .aurora::after { content: ""; }
+.aurora::before {
+  width: 112vmax; height: 74vmax; left: -48vmax; top: -36vmax;
+  background: radial-gradient(closest-side, rgba(48, 208, 189, 0.50) 0%, rgba(32, 150, 145, 0.22) 42%, var(--c-transparent) 72%);
+  filter: blur(18px);
+  animation: drift-a 26s var(--ease-in-out) infinite alternate;
+}
+.aurora::after {
+  width: 84vmax; height: 70vmax; right: -44vmax; top: -4vmax;
+  background: radial-gradient(closest-side, rgba(255, 177, 89, 0.35) 0%, rgba(255, 160, 74, 0.12) 44%, var(--c-transparent) 72%);
+  filter: blur(22px);
+  animation: drift-b 31s var(--ease-in-out) infinite alternate;
+}
+.aurora__deep {
+  right: -22vmax; bottom: -56vmax; width: 112vmax; height: 86vmax;
+  background: radial-gradient(closest-side, rgba(35, 139, 176, 0.40) 0%, rgba(22, 103, 132, 0.15) 46%, var(--c-transparent) 72%);
+  filter: blur(20px);
+  animation: drift-c 34s var(--ease-in-out) infinite alternate;
+}
+.aurora__grain {
+  position: absolute; inset: 0; opacity: 0.12; mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E");
+}
+@keyframes drift-a { from { transform: translate3d(-3%, -2%, 0) rotate(-18deg) scale(1); } to { transform: translate3d(4%, 5%, 0) rotate(-11deg) scale(1.07); } }
+@keyframes drift-b { from { transform: translate3d(3%, -2%, 0) scale(1); } to { transform: translate3d(-4%, 5%, 0) scale(1.08); } }
+@keyframes drift-c { from { transform: translate3d(0, 2%, 0) scale(1); } to { transform: translate3d(-4%, -5%, 0) scale(1.06); } }
+.shell {
+  position: relative; z-index: 1;
+  width: 100%; max-width: 30rem; margin-inline: auto;
+  padding: max(0.9rem, env(safe-area-inset-top)) clamp(1rem, 4.6vw, 1.5rem) calc(7.6rem + env(safe-area-inset-bottom));
+}
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); margin-bottom: var(--sp-4); }
+.wordmark {
+  display: inline-flex; align-items: center; min-height: 44px;
+  padding-right: 0.35rem; text-decoration: none;
+  font-family: var(--font-display); font-weight: 600;
+  font-size: clamp(1.25rem, 5.4vw, 1.4rem); line-height: 1;
+  letter-spacing: 0.085em; color: var(--c-ink); white-space: nowrap;
+  border-radius: 0.5rem;
+}
+.wordmark .slash { color: var(--c-amber); margin-inline: 1px; text-shadow: 0 0 18px rgba(255, 196, 107, 0.45); }
+.date-chip {
+  margin: 0; display: inline-flex; align-items: center; gap: 0.4rem;
+  min-height: 2.05rem; padding: 0.42rem 0.72rem;
+  border-radius: var(--r-pill); border: 1px solid var(--c-glass-line);
+  background: var(--c-glass); color: var(--c-ink-soft);
+  font: 500 0.75rem/1.2 var(--font-body); letter-spacing: 0.01em; white-space: nowrap;
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+}
+.date-chip svg { width: 14px; height: 14px; flex: none; color: var(--c-amber); }
+.glass {
+  position: relative;
+  background-color: var(--c-glass); background-image: var(--grad-glass);
+  border: 1px solid var(--c-glass-line);
+  box-shadow: var(--shadow-glass);
+  -webkit-backdrop-filter: blur(22px) saturate(135%); backdrop-filter: blur(22px) saturate(135%);
+}
+.reveal { animation: rise-in var(--dur-slow) var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 70ms + 50ms); }
+@keyframes rise-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }.hero {
+  overflow: hidden; border-radius: var(--r-xl);
+  padding: clamp(1rem, 4.4vw, 1.4rem);
+  background-image:
+    radial-gradient(95% 85% at 94% -12%, rgba(255, 196, 107, 0.16) 0%, var(--c-transparent) 54%),
+    radial-gradient(95% 90% at -8% 112%, rgba(103, 235, 219, 0.14) 0%, var(--c-transparent) 58%),
+    var(--grad-glass);
+}
+.hero::before {
+  content: ""; position: absolute; left: 8%; right: 8%; top: 0; height: 1px;
+  background: linear-gradient(90deg, var(--c-transparent), rgba(255, 255, 255, 0.52), var(--c-transparent));
+  pointer-events: none;
+}
+.hero-top { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); margin-bottom: var(--sp-4); }
+.hero-title {
+  margin: 0; display: inline-flex; align-items: center; gap: 0.55rem;
+  font: 500 1.0625rem/1.25 var(--font-display); letter-spacing: 0.01em; color: var(--c-ink);
+}
+.hero-title::before {
+  content: ""; width: 8px; height: 8px; border-radius: 50%; flex: none;
+  background: var(--c-aqua); box-shadow: 0 0 0 4px var(--c-aqua-wash), 0 0 16px var(--c-aqua-glow);
+}
+.meal-count {
+  display: inline-flex; align-items: center; min-height: 1.95rem; padding: 0.28rem 0.8rem;
+  border-radius: var(--r-pill); border: 1px solid var(--c-amber-line);
+  background: var(--c-amber-wash); color: var(--c-amber);
+  font: 500 0.8125rem/1.2 var(--font-body); white-space: nowrap;
+}
+.hero-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); }
+.orb-wrap {
+  position: relative; display: grid; place-items: center; isolation: isolate;
+  width: 10.25rem; height: 10.25rem; margin: 0.1rem auto 0; flex: none;
+}
+.orb-wrap::before {
+  content: ""; position: absolute; inset: 10%; z-index: 0; border-radius: 50%;
+  background-image: var(--grad-orb);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -18px 24px var(--c-shadow-soft), 0 20px 32px -18px var(--c-shadow-deep);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+.orb-ring {
+  position: absolute; inset: 0; z-index: 1; border-radius: 50%;
+  background-image: var(--grad-ring);
+  -webkit-mask: radial-gradient(farthest-side, var(--c-transparent) calc(100% - 11px), var(--c-mask) calc(100% - 10.5px));
+  mask: radial-gradient(farthest-side, var(--c-transparent) calc(100% - 11px), var(--c-mask) calc(100% - 10.5px));
+  filter: drop-shadow(0 0 10px rgba(103, 235, 219, 0.24));
+}
+.orb-spark {
+  position: absolute; z-index: 2; top: 1px; right: 22%; width: 9px; height: 9px; border-radius: 50%;
+  background: var(--c-amber-strong); box-shadow: 0 0 0 4px rgba(255, 196, 107, 0.12), 0 0 16px rgba(255, 196, 107, 0.72);
+}
+.orb-core { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 0.5rem; }
+.orb-kicker { font: 500 0.6875rem/1.3 var(--font-body); letter-spacing: 0.04em; color: var(--c-muted); white-space: nowrap; }
+.orb-num {
+  display: block; margin-top: 0.12rem;
+  font: 600 2.75rem/1 var(--font-num); letter-spacing: -0.035em; color: var(--c-ink);
+  font-variant-numeric: tabular-nums; text-shadow: 0 2px 22px rgba(0, 12, 15, 0.45); white-space: nowrap;
+}
+.orb-unit { margin-top: 0.2rem; font: 600 0.75rem/1 var(--font-num); letter-spacing: 0.09em; color: var(--c-aqua); text-transform: lowercase; }
+.macros { min-width: 0; }
+.macros-caption {
+  margin: 0 0 0.5rem 0.15rem; font: 500 0.6875rem/1.3 var(--font-body);
+  letter-spacing: 0.035em; color: var(--c-muted);
+}
+.macro-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+.macro {
+  min-width: 0; padding: 0.5rem 0.55rem 0.6rem; border-radius: 1rem;
+  background: var(--c-glass-tile); border: 1px solid var(--c-glass-tile-line);
+}
+.macro-protein { --macro-c: var(--c-aqua); }
+.macro-carb { --macro-c: var(--c-amber); }
+.macro-fat { --macro-c: var(--c-sky); }
+.macro-row { display: flex; flex-direction: column; align-items: flex-start; gap: 0.08rem; min-width: 0; }
+.macro-name { display: inline-flex; align-items: center; gap: 0.35rem; font: 500 0.75rem/1.4 var(--font-body); color: var(--c-muted); white-space: nowrap; }
+.macro-dot { width: 7px; height: 7px; border-radius: 50%; flex: none; background: var(--macro-c); box-shadow: 0 0 10px var(--macro-c); }
+.macro-val {
+  font: 600 1.25rem/1.15 var(--font-num); color: var(--c-ink); letter-spacing: 0.005em;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.macro-val span { margin-left: 1px; font: 500 0.75rem/1 var(--font-body); color: var(--c-muted); }
+.macro-track { margin-top: 0.42rem; height: 4px; border-radius: var(--r-pill); background: var(--c-glass-track); overflow: hidden; }
+.macro-fill { display: block; width: var(--share); height: 100%; border-radius: inherit; background: var(--macro-c); box-shadow: 0 0 10px var(--macro-c); }
+.cta {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: flex; align-items: center; gap: 0.65rem;
+  width: 100%; min-height: 5rem; margin-top: var(--sp-4);
+  padding: 0.82rem 0.85rem; border-radius: 1.75rem;
+  color: var(--c-on-warm); text-decoration: none;
+  background-color: var(--c-amber); background-image: var(--grad-cta);
+  box-shadow: var(--shadow-warm);
+  transition: transform var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out), filter var(--dur-base) var(--ease-out);
+}
+.cta::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: radial-gradient(70% 150% at 100% 0%, rgba(255, 255, 255, 0.45) 0%, var(--c-transparent) 56%);
+  pointer-events: none;
+}
+.cta::after {
+  content: ""; position: absolute; z-index: -1; right: 18%; top: -55%; width: 9rem; height: 9rem; border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.26); pointer-events: none;
+}
+.cta:hover { transform: translateY(-2px); box-shadow: var(--shadow-warm-hover); filter: saturate(1.04); }
+.cta:active { transform: translateY(0) scale(0.992); transition-duration: 80ms; }
+.cta-icon {
+  flex: none; width: 2.5rem; height: 2.5rem; display: grid; place-items: center; border-radius: 50%;
+  background: var(--c-on-warm); color: var(--c-amber-strong);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 8px 14px -8px rgba(0, 0, 0, 0.55);
+}
+.cta-icon svg { width: 21px; height: 21px; }
+.cta-text { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 0.12rem; }
+.cta-title {
+  display: block; font: 600 clamp(1.1rem, 4.8vw, 1.25rem)/1.25 var(--font-display);
+  letter-spacing: 0; white-space: nowrap;
+}
+.cta-sub {
+  display: block; font: 500 clamp(0.7rem, 3.15vw, 0.75rem)/1.4 var(--font-body);
+  color: var(--c-on-warm-soft); white-space: nowrap; letter-spacing: 0.005em;
+}
+.cta-go {
+  flex: none; width: 1.9rem; height: 1.9rem; display: grid; place-items: center; border-radius: 50%;
+  background: var(--c-on-warm); color: var(--c-amber-strong);
+  transition: transform var(--dur-base) var(--ease-out);
+}
+.cta-go svg { width: 16px; height: 16px; }
+.cta:hover .cta-go { transform: translateX(2px); }.recent { margin-top: var(--sp-7); }
+.section-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); margin-bottom: 0.15rem; padding-left: 0.15rem; }
+.section-head h2 { margin: 0; font: 600 1.0625rem/1.3 var(--font-display); letter-spacing: 0.01em; color: var(--c-ink); }
+.see-all {
+  display: inline-flex; align-items: center; justify-content: flex-end; gap: 0.15rem;
+  min-height: 44px; padding: 0 0.1rem 0 0.8rem; border-radius: var(--r-pill);
+  color: var(--c-aqua); font: 500 0.8125rem/1 var(--font-body); text-decoration: none; white-space: nowrap;
+  transition: color var(--dur-base) var(--ease-out);
+}
+.see-all svg { width: 16px; height: 16px; transition: transform var(--dur-base) var(--ease-out); }
+.see-all:hover { color: var(--c-aqua-strong); }
+.see-all:hover svg { transform: translateX(2px); }
+.meal-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.65rem; }
+.meal {
+  display: flex; align-items: center; gap: 0.65rem; min-height: 4.65rem;
+  padding: 0.65rem 0.68rem; border-radius: 1.4rem; text-decoration: none; color: var(--c-ink);
+  transition: transform var(--dur-base) var(--ease-out), background-color var(--dur-base) var(--ease-out), border-color var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out);
+}
+.meal:hover { transform: translateY(-2px); background-color: var(--c-glass-strong); border-color: var(--c-glass-line-strong); }
+.meal:active { transform: translateY(0) scale(0.994); transition-duration: 80ms; }
+.meal:focus-visible { outline-offset: 2px; }
+.thumb {
+  flex: none; width: 3.05rem; height: 3.05rem; border-radius: 1.05rem; display: grid; place-items: center; overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.13), 0 10px 18px -12px var(--c-shadow-deep);
+}
+.thumb svg { width: 2.75rem; height: 2.75rem; display: block; }
+.thumb--rice { background: linear-gradient(145deg, #22666a 0%, #0d2f3a 100%); }
+.thumb--latte { background: linear-gradient(145deg, #2c5869 0%, #112836 100%); }
+.thumb--salad { background: linear-gradient(145deg, #1e634c 0%, #0d2e30 100%); }
+.meal-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.24rem; }
+.meal-title-row { display: flex; align-items: center; gap: 0.35rem; min-width: 0; }
+.meal-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 0.9375rem/1.35 var(--font-display); color: var(--c-ink); letter-spacing: 0.002em; }
+.tag {
+  flex: none; display: inline-flex; align-items: center; padding: 0.1rem 0.44rem; border-radius: var(--r-pill);
+  border: 1px solid var(--c-amber-line); background: var(--c-amber-wash); color: var(--c-amber);
+  font: 500 0.6875rem/1.4 var(--font-body); white-space: nowrap;
+}
+.meal-meta { display: flex; align-items: center; gap: 0.3rem; min-width: 0; font: 400 0.75rem/1.4 var(--font-body); color: var(--c-muted); white-space: nowrap; overflow: hidden; }
+.meal-kcal { font: 600 0.8125rem/1.3 var(--font-num); color: var(--c-amber); font-variant-numeric: tabular-nums; }
+.meal-sep { color: var(--c-faint); }
+.meal-chevron { flex: none; width: 16px; height: 16px; color: var(--c-faint); transition: transform var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out); }
+.meal:hover .meal-chevron { transform: translateX(2px); color: var(--c-aqua); }
+.f-shadow { fill: var(--c-svg-shadow); }
+.f-plate { fill: var(--c-svg-plate); }
+.f-plate-inner { fill: var(--c-svg-plate-inner); }
+.f-rice { fill: var(--c-svg-rice); }
+.f-amber { fill: var(--c-svg-amber); }
+.f-amber-light { fill: var(--c-svg-amber-light); }
+.f-leaf { fill: var(--c-svg-leaf); }
+.f-leaf-light { fill: var(--c-svg-leaf-light); }
+.f-sauce-dark { fill: var(--c-svg-sauce-dark); }
+.f-sauce { fill: var(--c-svg-sauce); }
+.f-glass { fill: var(--c-svg-glass); }
+.f-latte { fill: var(--c-svg-latte); }
+.f-ice { fill: var(--c-svg-ice); }
+.f-tomato { fill: var(--c-svg-tomato); }
+.f-bowl { fill: var(--c-svg-bowl); }
+.st-rice-hi { stroke: var(--c-svg-rice-hi); fill: none; }
+.st-amber-deep { stroke: var(--c-svg-amber-deep); fill: none; }
+.st-amber { stroke: var(--c-svg-amber); fill: none; }
+.st-straw { stroke: var(--c-svg-straw); fill: none; }
+.st-glass-hi { stroke: var(--c-svg-glass-hi); fill: none; }
+.st-ice { stroke: var(--c-svg-ice); fill: none; }
+.st-bowl-hi { stroke: var(--c-svg-bowl-hi); fill: none; }
+.st-rice { stroke: var(--c-svg-rice); fill: none; }
+.st-leaf { stroke: var(--c-svg-leaf); fill: none; }
+.bottom-nav {
+  position: fixed; left: 50%; bottom: calc(0.9rem + env(safe-area-inset-bottom)); z-index: 20;
+  width: min(calc(100% - 2rem), 26rem); transform: translateX(-50%);
+}
+.bottom-nav ul {
+  list-style: none; margin: 0; padding: 0.3rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.15rem;
+  border-radius: var(--r-pill); background: var(--c-nav-bg); border: 1px solid var(--c-glass-line);
+  box-shadow: 0 24px 46px -20px var(--c-shadow-deep), inset 0 1px 0 rgba(255, 255, 255, 0.13);
+  -webkit-backdrop-filter: blur(24px) saturate(140%); backdrop-filter: blur(24px) saturate(140%);
+}
+.nav-item {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  min-height: 50px; padding: 0.3rem 0.25rem 0.35rem; border-radius: var(--r-pill);
+  color: var(--c-muted); text-decoration: none; font: 500 0.75rem/1.2 var(--font-body); white-space: nowrap;
+  transition: color var(--dur-base) var(--ease-out), background-color var(--dur-base) var(--ease-out);
+}
+.nav-item svg { width: 20px; height: 20px; }
+.nav-item:hover { color: var(--c-ink); background-color: var(--c-white-08); }
+.nav-item.is-active { color: var(--c-ink); background: var(--c-nav-active); box-shadow: inset 0 0 0 1px var(--c-nav-active-line); }
+.nav-item.is-active svg { color: var(--c-aqua); filter: drop-shadow(0 0 6px var(--c-aqua-glow)); }
+.nav-item--capture svg { color: var(--c-amber); }
+.nav-item:focus-visible { outline-offset: 2px; }
+.toast {
+  position: fixed; left: 50%; bottom: calc(6rem + env(safe-area-inset-bottom)); z-index: 30;
+  transform: translate(-50%, 8px); max-width: calc(100% - 2.25rem); padding: 0.62rem 1rem;
+  border-radius: var(--r-pill); background: var(--c-toast-bg); border: 1px solid var(--c-glass-line-strong);
+  color: var(--c-ink); font: 500 0.8125rem/1.35 var(--font-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  box-shadow: 0 18px 36px -16px var(--c-toast-shadow); opacity: 0; pointer-events: none;
+  transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out);
+}
+.toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+@media (min-width: 23.4375rem) {
+  .hero-body { grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: clamp(0.85rem, 4vw, 1.15rem); }
+  .orb-wrap { width: clamp(8.5rem, 35vw, 9.75rem); height: clamp(8.5rem, 35vw, 9.75rem); margin: 0; }
+  .orb-kicker { font-size: 0.625rem; }
+  .orb-num { font-size: clamp(2.05rem, 8.7vw, 2.35rem); }
+  .orb-unit { font-size: 0.6875rem; }
+  .macros-caption { margin-bottom: 0.4rem; }
+  .macro-list { display: flex; flex-direction: column; gap: 0.4rem; }
+  .macro { padding: 0.42rem 0.7rem 0.5rem; border-radius: 0.95rem; }
+  .macro-row { flex-direction: row; align-items: baseline; justify-content: space-between; gap: 0.5rem; }
+  .macro-val { font-size: 1.0625rem; }
+  .macro-track { margin-top: 0.28rem; height: 3px; }
+  .cta { gap: 0.8rem; padding: 0.9rem 1rem; }
+  .cta-icon { width: 2.75rem; height: 2.75rem; }
+  .cta-go { width: 2rem; height: 2rem; }
+  .meal { gap: 0.75rem; padding: 0.7rem 0.75rem; }
+  .thumb { width: 3.25rem; height: 3.25rem; border-radius: 1.1rem; }
+  .thumb svg { width: 2.9rem; height: 2.9rem; }
+}
+@media (min-width: 26rem) {
+  .orb-num { font-size: 2.35rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  .reveal { animation: none !important; opacity: 1 !important; transform: none !important; }
+  .aurora::before, .aurora::after, .aurora__deep { animation: none !important; }
+}
+</style>
+</head><body>
+<a class="skip-link" href="#main">ข้ามไปยังเนื้อหาหลัก</a>
+<div class="aurora" aria-hidden="true">
+  <span class="aurora__deep"></span>
+  <span class="aurora__grain"></span>
+</div>
+<div class="shell" id="home">
+  <header class="topbar">
+    <a class="wordmark" href="#home" data-action="home" aria-label="NUP/CAL หน้าหลัก">NUP<span class="slash" aria-hidden="true">/</span>CAL</a>
+    <p class="date-chip">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="15.5" rx="4"/><path d="M8 3.2v3.4M16 3.2v3.4M3.8 10h16.4"/></svg>
+      <span>อ. 30 ธ.ค. · 2569</span>
+    </p>
+  </header>
+  <main id="main">
+    <section class="hero glass reveal" style="--i: 0" aria-labelledby="today-title">
+      <div class="hero-top">
+        <h1 class="hero-title" id="today-title">วันนี้</h1>
+        <span class="meal-count">3 มื้อ</span>
+      </div>
+      <div class="hero-body">
+        <div class="orb-wrap">
+          <span class="orb-ring" aria-hidden="true"></span>
+          <span class="orb-spark" aria-hidden="true"></span>
+          <div class="orb-core">
+            <span class="orb-kicker">พลังงานวันนี้</span>
+            <span class="orb-num">1,240</span>
+            <span class="orb-unit">kcal</span>
+          </div>
+        </div>
+        <div class="macros">
+          <p class="macros-caption">สัดส่วนพลังงาน</p>
+          <ul class="macro-list" aria-label="สารอาหารหลักวันนี้">
+            <li class="macro macro-protein">
+              <div class="macro-row">
+                <span class="macro-name"><i class="macro-dot" aria-hidden="true"></i>โปรตีน</span>
+                <span class="macro-val">62<span>g</span></span>
+              </div>
+              <div class="macro-track" aria-hidden="true"><span class="macro-fill" style="--share: 20.5%"></span></div>
+            </li>
+            <li class="macro macro-carb">
+              <div class="macro-row">
+                <span class="macro-name"><i class="macro-dot" aria-hidden="true"></i>คาร์บ</span>
+                <span class="macro-val">148<span>g</span></span>
+              </div>
+              <div class="macro-track" aria-hidden="true"><span class="macro-fill" style="--share: 49%"></span></div>
+            </li>
+            <li class="macro macro-fat">
+              <div class="macro-row">
+                <span class="macro-name"><i class="macro-dot" aria-hidden="true"></i>ไขมัน</span>
+                <span class="macro-val">41<span>g</span></span>
+              </div>
+              <div class="macro-track" aria-hidden="true"><span class="macro-fill" style="--share: 30.5%"></span></div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <a class="cta reveal" style="--i: 1" href="#capture" data-action="capture">
+      <span class="cta-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3.4"/></svg>
+      </span>
+      <span class="cta-text">
+        <span class="cta-title">บันทึกอาหารใหม่</span>
+        <span class="cta-sub">ถ่ายรูป · สแกนฉลาก · พิมพ์ชื่อ</span>
+      </span>
+      <span class="cta-go" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </span>
+    </a>    <section class="recent" aria-labelledby="recent-title">
+      <div class="section-head reveal" style="--i: 2">
+        <h2 id="recent-title">มื้อล่าสุด</h2>
+        <a class="see-all" href="#history" data-action="history">ดูทั้งหมด
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg>
+        </a>
+      </div>
+      <ul class="meal-list">
+        <li>
+          <a class="meal glass reveal" style="--i: 3" href="#meal-1" data-action="meal-1">
+            <span class="thumb thumb--rice" aria-hidden="true">
+              <svg viewBox="0 0 64 64" focusable="false">
+                <ellipse class="f-shadow" cx="32" cy="46" rx="24" ry="6.5" opacity=".45"/>
+                <ellipse class="f-plate" cx="32" cy="35.5" rx="24" ry="14"/>
+                <ellipse class="f-plate-inner" cx="32" cy="34.6" rx="19.2" ry="10.4"/>
+                <path class="f-rice" d="M18 33.5c.8-8 6.8-13.2 14-13.2 7.3 0 13 5 14.2 12.8-8.6 4.1-19.4 4.3-28.2.4Z"/>
+                <path class="st-rice-hi" d="M23 29.5c2.3-3.2 5.2-5 8.2-5.8M29.5 31.2c2.5-2.6 5.3-3.9 8.5-4.2M36 32.7c2-1.8 4.2-2.7 6.6-2.9" stroke-width="1.6" stroke-linecap="round"/>
+                <g transform="rotate(-12 28 25)">
+                  <rect class="f-amber-light" x="27" y="19.5" width="20" height="5.4" rx="2.7"/>
+                  <rect class="f-amber" x="25.5" y="23.6" width="22" height="5.6" rx="2.8"/>
+                  <rect class="f-amber-light" x="24" y="27.8" width="22.5" height="5.6" rx="2.8"/>
+                  <rect class="f-amber" x="22.5" y="31.8" width="21.5" height="5.4" rx="2.7"/>
+                  <path class="st-amber-deep" d="M31 21.8h9.5M29.5 26h10M28 30.1h10.5M26.5 34.1h10" stroke-width="1.2" stroke-linecap="round" opacity=".55"/>
+                </g>
+                <circle class="f-leaf" cx="17" cy="35.8" r="4.6"/>
+                <circle class="f-leaf" cx="20.8" cy="38.4" r="4.1"/>
+                <circle class="f-leaf" cx="14.6" cy="39.2" r="3.4"/>
+                <circle class="f-rice" cx="17" cy="35.8" r="2"/>
+                <circle class="f-rice" cx="20.8" cy="38.4" r="1.8"/>
+                <circle class="f-sauce-dark" cx="46.2" cy="41.3" r="5.3"/>
+                <circle class="f-sauce" cx="46.2" cy="41.3" r="3.8"/>
+                <ellipse class="f-amber-light" cx="45" cy="40" rx="1.2" ry=".7" opacity=".8"/>
+              </svg>
+            </span>
+            <span class="meal-body">
+              <span class="meal-title-row">
+                <span class="meal-name">ข้าวมันไก่ไม่เอาหนัง</span>
+              </span>
+              <span class="meal-meta">
+                <span class="meal-kcal">540 kcal</span>
+                <span class="meal-sep" aria-hidden="true">·</span>
+                <span>12:42 · วันนี้</span>
+              </span>
+            </span>
+            <svg class="meal-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg>
+          </a>
+        </li>
+        <li>
+          <a class="meal glass reveal" style="--i: 4" href="#meal-2" data-action="meal-2">
+            <span class="thumb thumb--latte" aria-hidden="true">
+              <svg viewBox="0 0 64 64" focusable="false">
+                <ellipse class="f-shadow" cx="32" cy="55.5" rx="15" ry="3.8" opacity=".4"/>
+                <path class="f-glass" d="M21.6 15.8h20.8L39.8 51c-.18 2.5-2 4.2-4.5 4.2h-6.6c-2.5 0-4.3-1.7-4.5-4.2L21.6 15.8Z"/>
+                <path class="f-latte" d="M23.6 29.2h16.8l-2.2 21.4c-.16 2-1.6 3.4-3.7 3.4h-5c-2.1 0-3.5-1.4-3.7-3.4L23.6 29.2Z"/>
+                <path class="f-amber" d="M24.4 33h15.2l-.4 3.8H24.8L24.4 33Z" opacity=".62"/>
+                <rect class="f-ice" x="25" y="18.2" width="6.8" height="6.4" rx="1.8" transform="rotate(-13 25 18.2)" opacity=".82"/>
+                <rect class="f-ice" x="31.6" y="19.8" width="7" height="6.8" rx="1.8" transform="rotate(11 31.6 19.8)" opacity=".72"/>
+                <rect class="f-ice" x="27.6" y="24" width="5.6" height="5.5" rx="1.5" transform="rotate(18 27.6 24)" opacity=".62"/>
+                <rect class="f-ice" x="34" y="26" width="4.6" height="4.6" rx="1.3" transform="rotate(-8 34 26)" opacity=".5"/>
+                <path class="st-straw" d="M39 8.2 34.8 23.6" stroke-width="3.2" stroke-linecap="round"/>
+                <rect class="f-ice" x="20.8" y="13" width="22.4" height="3.4" rx="1.7"/>
+                <path class="st-ice" d="M24.8 30.5 26 50.2" stroke-width="1.5" stroke-linecap="round" opacity=".5"/>
+                <path class="st-amber-deep" d="M27.4 44.2c3 1.5 6.4 1.5 9.4.1" stroke-width="1.3" stroke-linecap="round" opacity=".32"/>
+              </svg>
+            </span>
+            <span class="meal-body">
+              <span class="meal-title-row">
+                <span class="meal-name">ลาเต้เย็นไม่หวาน</span>
+                <span class="tag">ของว่าง</span>
+              </span>
+              <span class="meal-meta">
+                <span class="meal-kcal">120 kcal</span>
+                <span class="meal-sep" aria-hidden="true">·</span>
+                <span>09:15 · วันนี้</span>
+              </span>
+            </span>
+            <svg class="meal-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg>
+          </a>
+        </li>
+        <li>
+          <a class="meal glass reveal" style="--i: 5" href="#meal-3" data-action="meal-3">
+            <span class="thumb thumb--salad" aria-hidden="true">
+              <svg viewBox="0 0 64 64" focusable="false">
+                <ellipse class="f-shadow" cx="32" cy="52" rx="21" ry="5.6" opacity=".4"/>
+                <circle class="f-leaf" cx="23" cy="27" r="8.4"/>
+                <circle class="f-leaf" cx="34" cy="23.6" r="9.2"/>
+                <circle class="f-leaf" cx="44.2" cy="28.2" r="7.3"/>
+                <circle class="f-leaf-light" cx="19.6" cy="31.4" r="5.4"/>
+                <circle class="f-leaf-light" cx="29.6" cy="28.6" r="6.6"/>
+                <circle class="f-leaf-light" cx="40.4" cy="31" r="5.6"/>
+                <g transform="rotate(-15 20 25)">
+                  <rect class="f-amber-light" x="20" y="23" width="18" height="5.4" rx="2.7"/>
+                  <rect class="f-amber" x="24" y="27" width="19.5" height="5.6" rx="2.8"/>
+                  <rect class="f-amber-light" x="27" y="31.2" width="17.5" height="5.2" rx="2.6"/>
+                  <path class="st-amber-deep" d="M26 25.6h6M29 29.7h7M32 33.8h6" stroke-width="1.2" stroke-linecap="round" opacity=".55"/>
+                </g>
+                <circle class="f-tomato" cx="20.4" cy="35" r="3.6"/>
+                <circle class="f-tomato" cx="45" cy="34.6" r="3.3"/>
+                <circle class="f-leaf" cx="20.4" cy="33.8" r="1.2"/>
+                <path class="f-bowl" d="M10.5 34.6c1.1 12 9.2 19 21.5 19s20.4-7 21.5-19c-11.5 4.2-31.5 4.2-43 0Z"/>
+                <path class="st-bowl-hi" d="M10.5 34.6c11.5 4.2 31.5 4.2 43 0M15.6 40.2c2.3 5.7 7.4 9.2 14.4 9.9" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <span class="meal-body">
+              <span class="meal-title-row">
+                <span class="meal-name">สลัดอกไก่ย่าง</span>
+              </span>
+              <span class="meal-meta">
+                <span class="meal-kcal">580 kcal</span>
+                <span class="meal-sep" aria-hidden="true">·</span>
+                <span>07:50 · วันนี้</span>
+              </span>
+            </span>
+            <svg class="meal-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg>
+          </a>
+        </li>
+      </ul>
+    </section>
+  </main>
+</div><nav class="bottom-nav" aria-label="นำทางหลัก">
+  <ul>
+    <li>
+      <a class="nav-item is-active" href="#home" data-action="home" aria-current="page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 10.8 12 3.8l8.5 7"/><path d="M5.6 9.5v9.6c0 .6.4 1 1 1h3.7v-5.2h3.4v5.2h3.7c.6 0 1-.4 1-1V9.5"/></svg>
+        <span>หน้าหลัก</span>
+      </a>
+    </li>
+    <li>
+      <a class="nav-item nav-item--capture" href="#capture" data-action="capture">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3.4"/></svg>
+        <span>ถ่ายรูป</span>
+      </a>
+    </li>
+    <li>
+      <a class="nav-item" href="#history" data-action="history">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.4V12l3.1 1.9"/></svg>
+        <span>ประวัติ</span>
+      </a>
+    </li>
+  </ul>
+</nav>
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+<script>
+(() => {
+  const toast = document.getElementById('toast');
+  const messages = {
+    home: 'อยู่ที่หน้าหลักแล้ว',
+    capture: 'ตัวอย่าง mockup · เปิดหน้าบันทึกอาหารใหม่',
+    history: 'ตัวอย่าง mockup · เปิดประวัติมื้ออาหาร',
+    'meal-1': 'ตัวอย่าง mockup · ข้าวมันไก่ไม่เอาหนัง',
+    'meal-2': 'ตัวอย่าง mockup · ลาเต้เย็นไม่หวาน',
+    'meal-3': 'ตัวอย่าง mockup · สลัดอกไก่ย่าง'
+  };
+  let hideTimer;
+  document.querySelectorAll('[data-action]').forEach((el) => {
+    el.addEventListener('click', (event) => {
+      event.preventDefault();
+      const text = messages[el.dataset.action];
+      if (!text) return;
+      toast.textContent = text;
+      toast.classList.add('is-on');
+      window.clearTimeout(hideTimer);
+      hideTimer = window.setTimeout(() => toast.classList.remove('is-on'), 1900);
+    });
+  });
+})();
+</script>
+</body>
+</html>

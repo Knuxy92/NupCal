@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NupCal — Horizontal Logo Concepts (12)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --canvas:#F4EDE1; --cream:#FFFDF7; --ink:#211E18; --ink-soft:#5B5449;
+  --butter:#F2D88C; --butter-deep:#D9B55B; --sky:#B9DAEE; --sky-deep:#6F9FBE;
+  --peach:#F3C6B1; --peach-deep:#D98E6C; --mint:#C6E3D1; --mint-deep:#4F8A67;
+  --line:#E4D9C6; --line-strong:#CFC2AA;
+  --display:'Bricolage Grotesque',sans-serif; --body:'IBM Plex Sans Thai',sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--canvas);color:var(--ink);font-family:var(--body)}
+.page{max-width:1140px;margin:0 auto;padding:40px 24px 64px}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:24px}
+.kicker{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);font-weight:600;margin:0 0 8px}
+h1{font-family:var(--display);font-weight:800;font-size:38px;line-height:1;letter-spacing:-.04em;margin:0 0 10px}
+.head p{margin:0;color:var(--ink-soft);font-size:13px;max-width:62ch;line-height:1.6}
+.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line-strong);border-radius:999px;padding:7px 12px;background:var(--cream);font-size:12px;font-weight:600;white-space:nowrap}
+.pill i{display:block;width:8px;height:8px;border-radius:50%;background:var(--butter-deep)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.concept{background:var(--cream);border:1px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:0 18px 40px -32px rgba(33,30,24,.35)}
+.stage{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;min-height:196px;padding:38px 20px 20px;background:
+  radial-gradient(circle at 1px 1px, rgba(33,30,24,.085) 1px, transparent 0) 0 0/18px 18px, var(--canvas)}
+.tag{position:absolute;top:12px;left:14px;font-family:var(--display);font-size:9.5px;font-weight:700;letter-spacing:.11em;color:var(--ink-soft);background:color-mix(in srgb,var(--cream) 88%,transparent);border:1px solid var(--line);padding:4px 8px;border-radius:999px}
+.meta{padding:13px 18px 16px;border-top:1px solid var(--line)}
+.meta h2{font-family:var(--display);font-size:16px;font-weight:700;letter-spacing:-.02em;margin:0 0 3px}
+.meta p{font-size:12px;line-height:1.5;color:var(--ink-soft);margin:0}
+.size-row{display:flex;align-items:center;gap:9px}
+.size-label{font-family:var(--display);font-size:9px;font-weight:700;letter-spacing:.08em;color:var(--ink-soft);text-transform:uppercase}
+.sm-wrap{display:inline-flex;align-items:center;padding:6px 9px;border-radius:999px;background:color-mix(in srgb,var(--cream) 72%,transparent);border:1px solid var(--line)}
+
+/* shared logo base */
+.logo{--size:56px;display:inline-flex;align-items:center;font-family:var(--display);font-size:var(--size);line-height:1;white-space:nowrap;user-select:none;color:var(--ink)}
+.logo.sm{--size:22px}
+.logo svg{display:block}
+
+/* 01 Ink Pill */
+.c-pill{background:var(--ink);color:var(--cream);border-radius:999px;padding:.34em .64em .39em;font-weight:600;letter-spacing:-.04em;box-shadow:0 .16em .4em -.24em rgba(33,30,24,.65)}
+.c-pill .cal{font-weight:800;color:var(--butter);margin-left:.02em}
+
+/* 02 Highlighter */
+.c-mark{font-weight:800;letter-spacing:-.055em}
+.c-mark .cal{position:relative;display:inline-block;padding:0 .04em;z-index:0}
+.c-mark .cal::after{content:"";position:absolute;left:-.02em;right:-.02em;bottom:.02em;height:.33em;border-radius:.18em;background:var(--butter);z-index:-1;transform:rotate(-1.6deg)}
+
+/* 03 Lowercase Dot */
+.c-dot{font-weight:800;letter-spacing:-.06em;align-items:flex-end}
+.c-dot .dot{display:inline-block;width:.2em;height:.2em;border-radius:50%;background:var(--butter-deep);margin-left:.08em;margin-bottom:.12em}
+
+/* 04 Two-Block Bento */
+.c-blocks{gap:.07em;font-weight:800;letter-spacing:-.04em}
+.c-blocks .nup{background:var(--ink);color:var(--cream);padding:.16em .28em .22em;border-radius:.28em}
+.c-blocks .cal{background:var(--butter);color:var(--ink);padding:.16em .28em .22em;border-radius:.28em}
+
+/* 05 Tile Lockup */
+.c-tile{gap:.3em;font-weight:600;letter-spacing:-.045em}
+.c-tile .tile{flex:none;width:.98em;height:.98em;border-radius:.29em;background:var(--ink);display:grid;place-items:center;overflow:hidden;box-shadow:0 .12em .24em -.16em rgba(33,30,24,.55)}
+.c-tile .tile svg{width:100%;height:100%}
+.c-tile .cal{font-weight:800}
+
+/* 06 Monogram Pill */
+.c-monopill{background:var(--ink);color:var(--cream);border-radius:999px;padding:.24em .58em .29em .26em;gap:.26em;font-weight:600;letter-spacing:-.04em;box-shadow:0 .16em .4em -.24em rgba(33,30,24,.65)}
+.c-monopill .mark{flex:none;width:1.08em;height:1.08em;display:grid;place-items:center}
+.c-monopill .mark svg{width:100%;height:100%}
+.c-monopill .cal{font-weight:800;color:var(--butter)}
+
+/* 07 Sticker */
+.c-sticker{background:var(--cream);color:var(--ink);border:.055em solid var(--ink);border-radius:.42em;padding:.26em .46em .34em .44em;gap:.06em;font-weight:800;letter-spacing:-.045em;box-shadow:.1em .12em 0 var(--ink)}
+.c-sticker .cal{background:var(--butter);border-radius:.25em;padding:.02em .16em .08em;margin-left:-.02em}
+
+/* 08 Meal Ticket */
+.c-ticket{background:var(--butter);color:var(--ink);border:.055em solid var(--ink);border-radius:.46em;padding:.24em .24em .28em .5em;gap:.36em;font-weight:800;letter-spacing:-.045em;box-shadow:.09em .1em 0 var(--ink)}
+.c-ticket .stub{display:flex;align-items:center;align-self:stretch;padding-left:.34em;border-left:.05em dashed color-mix(in srgb,var(--ink) 55%, transparent)}
+.c-ticket .stub .badge{width:1.35em;height:1.35em;border-radius:.3em;display:grid;place-items:center;overflow:hidden}
+.c-ticket .stub .badge svg{width:100%;height:100%}
+
+/* 09 Outline Pill */
+.c-outline{background:var(--cream);border:.06em solid var(--ink);border-radius:999px;padding:.29em .6em .34em;font-weight:600;letter-spacing:-.045em;align-items:flex-end;box-shadow:0 .07em 0 color-mix(in srgb,var(--ink) 12%, transparent)}
+.c-outline .cal{font-weight:800;color:#a77a12;margin-left:.015em}
+.c-outline .dot{display:inline-block;width:.15em;height:.15em;border-radius:50%;background:var(--butter-deep);margin-left:.16em;margin-bottom:.16em}
+
+/* 10 Circle Badge */
+.c-badge{gap:.28em}
+.c-badge .badge{flex:none;width:1.5em;height:1.5em;display:grid;place-items:center}
+.c-badge .badge svg{width:100%;height:100%}
+.c-badge .words{display:flex;flex-direction:column;gap:.16em}
+.c-badge .name{font-weight:800;letter-spacing:-.045em;line-height:.88}
+.c-badge .sub{font-family:var(--body);font-size:.19em;font-weight:600;line-height:1;color:var(--ink-soft);white-space:nowrap}
+.logo.sm .c-badge .sub{display:none}
+
+/* 11 kcal Tag */
+.c-kcal{gap:.26em;font-weight:800;letter-spacing:-.05em}
+.c-kcal .ktag{font-family:var(--display);font-size:.32em;font-weight:700;letter-spacing:.1em;text-transform:uppercase;background:var(--ink);color:var(--butter);padding:.38em .66em .44em;border-radius:999px;line-height:1;transform:translateY(-.06em)}
+
+/* 12 App Lockup */
+.c-applock{gap:.28em}
+.c-applock .tile{flex:none;width:1.22em;height:1.22em;border-radius:.34em;display:grid;place-items:center;overflow:hidden;box-shadow:0 .12em .24em -.16em rgba(33,30,24,.55)}
+.c-applock .tile svg{width:100%;height:100%}
+.c-applock .words{display:flex;flex-direction:column;gap:.14em}
+.c-applock .name{font-weight:800;letter-spacing:-.045em;line-height:.88}
+.c-applock .sub{font-family:var(--body);font-size:.21em;font-weight:500;line-height:1;color:var(--ink-soft);white-space:nowrap}
+.logo.sm .c-applock .sub{display:none}
+
+.note{font-size:12px;color:var(--ink-soft);line-height:1.6;margin:20px 2px 0}
+@media (max-width:820px){
+  .grid{grid-template-columns:1fr}
+  .head{flex-direction:column;align-items:flex-start}
+  h1{font-size:32px}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="head">
+    <div>
+      <p class="kicker">NupCal · Identity study v3</p>
+      <h1>12 แนว Logo แนวนอน</h1>
+      <p>รวมทิศทางต่าง ๆ ตั้งแต่ wordmark ล้วน ไปจนถึงป้าย แสตมป์ ตั๋ว และล็อกอัปไอคอน แต่ละแบบแสดงทั้งขนาดใหญ่และขนาดหัวแอป 22px ให้เลือกได้เลย</p>
+    </div>
+    <span class="pill"><i></i>Ink / Cream / Butter · Bento Pastel</span>
+  </header>
+
+  <div class="grid">
+    <section class="concept">
+      <div class="stage">
+        <span class="tag">01 · CAPSULE</span>
+        <div class="logo c-pill">Nup<span class="cal">Cal</span></div>
+        <div class="size-row">
+          <span class="size-label">22 px</span>
+          <span class="sm-wrap"><div class="logo sm c-pill">Nup<span class="cal">Cal</span></div></span>
+        </div>
+      </div>
+      <div class="meta">
+        <div>
+          <h2>Ink Pill</h2>
+          <p>แคปซูล Ink ทึบ “Nup” ครีม + “Cal” เนย — แบบที่ใช้อยู่ในแอปตอนนี้</p>
+        </div>
+      </div>
+    </section>
+    <section class="concept">
+      <div class="stage">
+        <span class="tag">02 · TEXT ONLY</span>
+        <div class="logo c-mark">Nup<span class="cal">Cal</span></div>
+        <div class="size-row">
+          <span class="size-label">22 px</span>
+          <span class="sm-wrap"><div class="logo sm c-mark">Nup<span class="cal">Cal</span></div></span>
+        </div>
+      </div>
+      <div class="meta">
+        <div>
+          <h2>Butter Highlighter</h2>
+          <p>ตัวหนาล้วน ไม่มีกล่อง ขีดไฮไลต์สีเนยเฉียงใต้ “Cal” ให้ฟีลจดบันทึกการกิน</p>
+        </div>
+      </div>
+    </section>
+    <section class="concept">
+      <div class="stage">
+        <span class="tag">03 · TEXT ONLY</span>
+        <div class="logo c-dot">nupcal<span class="dot"></span></div>
+        <div class="size-row">
+          <span class="size-label">22 px</span>
+          <span class="sm-wrap"><div class="logo sm c-dot">nupcal<span class="dot"></span></div></span>
+        </div>
+      </div>
+      <div class="meta">
+        <div>
+          <h2>Lowercase Dot</h2>
+          <p>ตัวพิมพ์เล็กหนักแน่น ปิดท้ายด้วยจุดเนยเหมือนจบประโยค — เบา เท่มาก</p>
+        </div>
+      </div>
+    </section>
+    <section class="concept">
+      <div class="stage">
+        <span class="tag">04 · BENTO BLOCKS</span>
+        <div class="logo c-blocks"><span class="nup">Nup</span><span class="cal">Cal</span></div>
+        <div class="size-row">
+          <span class="size-label">22 px</span>
+          <span class="sm-wrap"><div class="logo sm c-blocks"><span class="nup">Nup</span><span class="cal">Cal</span></div></span>
+        </div>
+      </div>
+      <div class="meta">
+        <div>
+          <h2>Two-Block Bento</h2>
+          <p>สองบล็อกชนกัน “Nup” บน Ink + “Cal” บนเนย เหมือนกล่องเบนโตะสองช่อง</p>
+        </div>
+      </div>
+    </section>
+    <section class="concept">
+      <div class="stage">
+        <span class="tag">05 · ICON LOCKUP</span>
+        <div class="logo c-tile"><span class="tile"><svg viewBox="0 0 512 512"><rect width="512" height="512" rx="150" fill="#211E18"/><path d="M102 382V134L260 382V134" fill="none" stroke="#FFFDF7" stroke-width="66" stroke-linecap="round" stroke-linejoin="round"/><path d="M346 380L412 132" fill="none" stroke="#F2D88C" stroke-width="62" stroke-linecap="round"/></svg></span><span>Nup<span class="cal">Cal</span></span></div>
+        <div class="size-row">
+          <span class="size-label">22 px</span>
+          <span class="sm-wrap"><div class="logo sm c-tile"><span class="tile"><svg viewBox="0 0 512 512"><rect width="512" height="512" rx="150" fill="#211E18"/><path d="M102 382V134L260 382V134" fill="none" stroke="#FFFDF7" stroke-width="66" stroke-linecap="round" stroke-linejoin="round"/><path d="M346 380L412 132" fill="none" stroke="#F2D88C" stroke-width="62" stroke-linecap="round"/></svg></span><span>Nup<span class="cal">Cal</span></span></div></span>
+        </div>
+      </div>
+      <div class="meta">
+        <div>
+          <h2>N/ Tile + NupCal</h2>
+          <p>ไอคอน N/ ในสี่เหลี่ยมมนนำหน้าชื่อ เข้ากับไอคอนแอปโดยตรง</p>
+        </div>
+      </div>
+    </section>
+    <section class="concept">
+      <div class="stage">
+        <span class="tag">06 · MONOGRAM PILL</span>
+        <div class="logo c-monopill"><span class="mark"><svg viewBox="0 0 512 512"><circle cx="256" cy="256" r="256" fill="#F2D88C"/><path d="M118 378V138L250 378V138" fill="none" stroke="#211E18" stroke-width="58" stroke-linecap="round" stroke-linejoin="round"/><path d="M338 376L398 138" fill="none" stroke="#211E18" stroke-width="54" stroke-linecap="round"/></svg></span><span class="name">Nup<span class="cal">Cal</span></span></div>
+        <div class="size-row">
+          <span class="size-label">22 px</span>
+          <span class="sm-wrap"><div class="logo sm c-monopill"><span class="mark"><svg viewBox="0 0 512 512"><circle cx="256" cy="256" r="256" fill="#F2D88C"/><path d="M118 378V138L250 378V138" fill="none" stroke="#211E18" stroke-width="58" stroke-linecap="round" stroke-linejoin="round"/><path d="M338 376L398 138" fill="none" stroke="#211E18" stroke-width="54" stroke-linecap="round"/></svg></span><span class="name">Nup<span class="cal">Cal</span></span></div></span>
+        </div>
+      </div>
+      <div class="meta">
+        <div>
+          <h2>Monogram Pill</h2>
+          <p>แคปซูล Ink ที่มีตรา N/ วงกลมเนยอยู่ซ้าย ตามด้วยชื่อแบรนด์สองสี</p>
+        </div>
+      </div>
+    </section>
+    <section class="concept">
+      <div class="stage">
+        <span class="tag">07 · STICKER</span>
+        <div class="logo c-sticker">Nup<span class="cal">Cal</span></div>
+        <div class="size-row">
+          <span class="size-label">22 px</span>
+          <span class="sm-wrap"><div class="logo sm c-sticker">Nup<span class="cal">Cal</span></div></span>
+        </div>
+      </div>
+      <div class="meta">
+        <div>
+          <h2>Bento Sticker</h2>
+          <p>สติกเกอร์ขอบ Ink หนา เงาเหลี่ยมoffset และป้าย “Cal” สีเนยซ้อนในตัว</p>
+        </div>
+      </div>
+    </section>
+    <section class="concept">
+      <div class="stage">
+        <span class="tag">08 · TICKET</span>
+        <div class="logo c-ticket"><span>NupCal</span><span class="stub"><span class="badge"><svg viewBox="0 0 512 512"><rect width="512" height="512" rx="150" fill="#211E18"/><path d="M102 382V134L260 382V134" fill="none" stroke="#FFFDF7" stroke-width="66" stroke-linecap="round" stroke-linejoin="round"/><path d="M346 380L412 132" fill="none" stroke="#F2D88C" stroke-width="62" stroke-linecap="round"/></svg></span></span></div>
+        <div class="size-row">
+          <span class="size-label">22 px</span>
+          <span class="sm-wrap"><div class="logo sm c-ticket"><span>NupCal</span><span class="stub"><span class="badge"><svg viewBox="0 0 512 512"><rect width="512" height="512" rx="150" fill="#211E18"/><path d="M102 382V134L260 382V134" fill="none" stroke="#FFFDF7" stroke-width="66" stroke-linecap="round" stroke-linejoin="round"/><path d="M346 380L412 132" fill="none" stroke="#F2D88C" stroke-width="62" stroke-linecap="round"/></svg></span></span></div></span>
+        </div>
+      </div>
+      <div class="meta">
+        <div>
+          <h2>Meal Ticket</h2>
+          <p>ตั๋วมื้ออาหารสีเนย ขอบ Ink มีรอยปรุและตรา N/ ในตั๋ว — สนุกแบบคูปอง</p>
+        </div>
+      </div>
+    </section>
+    <section class="concept">
+      <div class="stage">
+        <span class="tag">09 · OUTLINE</span>
+        <div class="logo c-outline">Nup<span class="cal">Cal</span><span class="dot"></span></div>
+        <div class="size-row">
+          <span class="size-label">22 px</span>
+          <span class="sm-wrap"><div class="logo sm c-outline">Nup<span class="cal">Cal</span><span class="dot"></span></div></span>
+        </div>
+      </div>
+      <div class="meta">
+        <div>
+          <h2>Outline Pill</h2>
+          <p>แคปซูลโปร่งขอบ Ink ตัวหนังสือ Ink กับ “Cal” ตัวหนาและจุดเนย — เวอร์ชันเบาของ 01</p>
+        </div>
+      </div>
+    </section>
+    <section class="concept">
+      <div class="stage">
+        <span class="tag">10 · BADGE + SUBLINE</span>
+        <div class="logo c-badge"><span class="badge"><svg viewBox="0 0 512 512"><circle cx="256" cy="256" r="256" fill="#F2D88C"/><path d="M118 378V138L250 378V138" fill="none" stroke="#211E18" stroke-width="58" stroke-linecap="round" stroke-linejoin="round"/><path d="M338 376L398 138" fill="none" stroke="#211E18" stroke-width="54" stroke-linecap="round"/></svg></span><span class="words"><span class="name">NupCal</span><span class="sub">นับแคลอรี่ด้วยรูป</span></span></div>
+        <div class="size-row">
+          <span class="size-label">22 px</span>
+          <span class="sm-wrap"><div class="logo sm c-badge"><span class="badge"><svg viewBox="0 0 512 512"><circle cx="256" cy="256" r="256" fill="#F2D88C"/><path d="M118 378V138L250 378V138" fill="none" stroke="#211E18" stroke-width="58" stroke-linecap="round" stroke-linejoin="round"/><path d="M338 376L398 138" fill="none" stroke="#211E18" stroke-width="54" stroke-linecap="round"/></svg></span><span class="words"><span class="name">NupCal</span><span class="sub">นับแคลอรี่ด้วยรูป</span></span></div></span>
+        </div>
+      </div>
+      <div class="meta">
+        <div>
+          <h2>Circle Badge Lockup</h2>
+          <p>ตราวงกลมเนยคู่ชื่อแบรนด์ พร้อมบรรทัดย่อย “นับแคลอรี่ด้วยรูป” แบบล็อกอัปเต็ม</p>
+        </div>
+      </div>
+    </section>
+    <section class="concept">
+      <div class="stage">
+        <span class="tag">11 · TAG</span>
+        <div class="logo c-kcal">NupCal<span class="ktag">kcal</span></div>
+        <div class="size-row">
+          <span class="size-label">22 px</span>
+          <span class="sm-wrap"><div class="logo sm c-kcal">NupCal<span class="ktag">kcal</span></div></span>
+        </div>
+      </div>
+      <div class="meta">
+        <div>
+          <h2>NupCal + kcal Tag</h2>
+          <p>ชื่อแบรนด์สไตล์ตัวหนาเดิม เติมป้าย “kcal” สี Ink ต่อท้าย บอกหมวดแอปทันที</p>
+        </div>
+      </div>
+    </section>
+    <section class="concept">
+      <div class="stage">
+        <span class="tag">12 · STACKED LOCKUP</span>
+        <div class="logo c-applock"><span class="tile"><svg viewBox="0 0 512 512"><rect width="512" height="512" rx="150" fill="#211E18"/><path d="M102 382V134L260 382V134" fill="none" stroke="#FFFDF7" stroke-width="66" stroke-linecap="round" stroke-linejoin="round"/><path d="M346 380L412 132" fill="none" stroke="#F2D88C" stroke-width="62" stroke-linecap="round"/></svg></span><span class="words"><span class="name">NupCal</span><span class="sub">นับแคลอรี่ง่าย ๆ</span></span></div>
+        <div class="size-row">
+          <span class="size-label">22 px</span>
+          <span class="sm-wrap"><div class="logo sm c-applock"><span class="tile"><svg viewBox="0 0 512 512"><rect width="512" height="512" rx="150" fill="#211E18"/><path d="M102 382V134L260 382V134" fill="none" stroke="#FFFDF7" stroke-width="66" stroke-linecap="round" stroke-linejoin="round"/><path d="M346 380L412 132" fill="none" stroke="#F2D88C" stroke-width="62" stroke-linecap="round"/></svg></span><span class="words"><span class="name">NupCal</span><span class="sub">นับแคลอรี่ง่าย ๆ</span></span></div></span>
+        </div>
+      </div>
+      <div class="meta">
+        <div>
+          <h2>App Lockup + Tagline</h2>
+          <p>ไอคอน N/ คู่ชื่อแบรนด์สองบรรทัด มีคำโปรยไทยตัวเล็กด้านล่าง — เหมาะกับหน้าAbout/สแปลช</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <p class="note">ทุกแบบใช้ฟอนต์ Bricolage Grotesque และสีชุด Bento Pastel เดิม — บอกหมายเลขที่ชอบได้เลย เดี๋ยวเอาไปใช้ในหัวแอปทั้ง 4 หน้า (และปรับขนาด/ระยะให้พอดีจริงอีกที)</p>
+</div>
+</body>
+</html>
