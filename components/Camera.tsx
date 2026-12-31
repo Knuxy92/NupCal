@@ -483,18 +483,14 @@ export default function CameraComponent({ initialMode = "food", onCapture }: Cam
         finalBase64 = images[0];
         finalImages = images;
         if (mode === "food") {
-          setLoadingText(
-            many ? `กำลังให้ AI วิเคราะห์ ${current.length} รูป...` : "กำลังให้ AI วิเคราะห์..."
-          );
+          setLoadingText("กำลังให้ AI วิเคราะห์...");
           finalData = await requestAnalysis({
             mode: "food",
             images,
             description: userDescription,
           });
         } else {
-          setLoadingText(
-            many ? `กำลังอ่านฉลากโภชนาการ ${current.length} รูป...` : "กำลังอ่านฉลากโภชนาการ..."
-          );
+          setLoadingText("กำลังอ่านฉลากโภชนาการ...");
           finalData = await requestAnalysis({
             mode: "label",
             images,
