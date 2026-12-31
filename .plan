@@ -27,13 +27,13 @@
 - component กองการ์ด SVG ตาม spec ที่อนุมัติแล้ว
 - ต่อ UI ใน result card, recent หน้าแรก, การ์ดประวัติ และ detail dialog
 - breakdown รายการย่อยใน result และรายละเอียดมื้อ
+- เก็บรูปถ่ายทุกใบของมื้อไว้ใน IndexedDB และแสดงเป็น carousel ใน history detail
 
 นอกขอบเขต
 - ไม่แยก 1 มื้อเป็นหลาย Meal record
 - ไม่เปลี่ยนสูตรสรุปยอดวัน จำนวนมื้อหลัก หรือการนับของว่าง
 - ไม่เปลี่ยน request payload ไป `/api/analyze`
 - ไม่เปลี่ยนโมเดล Gemini ที่ใช้อยู่
-- ไม่เก็บรูปถ่ายทุกใบลง IndexedDB รอบนี้ `imageData` ยังเป็นรูปแรกเหมือนเดิม
 - ไม่ bump IndexedDB version และไม่ย้ายข้อมูลเก่า
 - ไม่ commit `mockups/`
 
@@ -48,7 +48,8 @@
 - รายการย่อยมี `{ name, amount?, calories, protein, carbs, fat, artId }`
 - Server normalize รายการย่อย คำนวณยอดรวมใหม่ และประกอบ description ให้ตรงกัน
 - Storage เพิ่ม `items?: MealItem[]` แบบไม่บังคับ ไม่ bump IndexedDB version
-- มื้อเก่าที่ไม่มี `items` แสดงผลเหมือนเดิมทุกจุด
+- Storage เก็บรูปทุกใบของมื้อ: `imageData` ยังเป็นรูปแรกไว้ให้โค้ดเดิม และเพิ่ม `imageDatas?: string[]` สำหรับรูปทั้งหมด โดย index 0 คือรูปแรก
+- มื้อเก่าที่ไม่มี `items` แสดงผลเหมือนเดิมทุกจุด; มื้อเก่าที่มีแค่ `imageData` ใช้รูปนั้นรูปเดียว
 - รายการที่ได้ `artId` ซ้ำกันก็นับรวมในจำนวนทั้งหมด ไม่ยุบจำนวน
 
 ### หน้าตากองการ์ด (ห้ามเปลี่ยนตัวเลขและตำแหน่ง)
@@ -116,6 +117,7 @@
 - `components/CalorieResult.tsx` ใช้ `resolveMealArtId` + `getArtBackground` + `MealArt` แสดง SVG เดียว
 - `app/page.tsx` recent list ใช้ `recent-thumb` แสดง `MealArt` เดียว
 - `components/PhotoHistory.tsx` การ์ดและ detail dialog ใช้ SVG เดียว/รูปอาหารเดิม ยังไม่มี breakdown
+- ปัจจุบัน `Camera.tsx` เก็บเฉพาะ `images[0]` เป็น `finalBase64` ส่งเข้า `saveMeal`; รูปที่เหลือไม่ได้บันทึก และ detail dialog แสดง `<img>` เดียวเฉพาะ `selectedMeal.imageData`
 - `components/MealArt.tsx` รับ `id` แล้ว render SVG ผ่าน `getArtEntry(id)`
 - `lib/art/index.ts` มี `resolveMealArtId`, `getArtBackground`, `getArtEntry`, `ART_CATALOG`; artId ที่มีจริงเช่น `rice-fried`, `drink-cola`, `fallback-label`, `fallback-meal`, `other`
 - `package.json` ใช้ Bun 1.5.0, สคริปต์ `bun run lint`, build `bun run build`
@@ -172,12 +174,16 @@ Check
 งาน
 - เพิ่ม `items?: MealItem[]` ใน `Meal` ที่ `lib/storage.ts`
 - `saveMeal` รับ `items` ใน metadata และบันทึกลง record
+- เพิ่ม `imageDatas?: string[]` ใน `Meal` และรับรูปทุกใบผ่าน `saveMeal`; `imageData` ยังเป็นรูปแรกเพื่อ backward compatibility
+- แก้ `components/Camera.tsx` โหมด food/label ให้ส่งรูปทุกใบจาก state `images` เข้า `saveMeal` (ไม่ใช่แค่ `images[0]`); โหมด text ไม่มีรูปเหมือนเดิม
+- ตรวจ call site ของ `saveMeal` ทั้งหมดก่อนเปลี่ยน signature
 - ไม่ bump `DB_VERSION`
-- ตรวจว่า `restoreMeal`/IndexedDB round-trip เก็บ items ครบ
+- ตรวจว่า `restoreMeal`/IndexedDB round-trip เก็บ items และรูปครบ
 
 Check
 - บันทึกเมนู 2 อย่างแล้วอ่านกลับได้ items ครบ
-- record เก่าที่ไม่มี items ยังโหลดและแสดงผลได้
+- บันทึกมื้อ 2 รูปและ 8 รูปแล้วอ่านกลับได้ `imageDatas` ครบตามลำดับ, `imageData === imageDatas[0]`
+- record เก่าที่ไม่มี items และมีแค่ imageData ยังโหลดและแสดงผลได้
 - `bunx tsc --noEmit`, `bun run lint` ผ่าน
 
 ### เรื่อง 4: `MealArtStack` component + CSS
@@ -203,11 +209,14 @@ Check
 - `components/CalorieResult.tsx`: ใช้ `MealArtStack` แทน SVG เดียว, แสดง breakdown 3 แถวแรก + ปุ่มดูทั้งหมดเมื่อเกิน, ชื่อมื้อ `A + B`
 - `app/page.tsx`: recent list ใช้ stack ขนาด sm ใน `recent-thumb`
 - `components/PhotoHistory.tsx`: การ์ดใช้ stack, detail dialog แสดงรายการย่อยครบ (SVG, ชื่อ, amount, kcal, macro ต่อรายการ) + ยอดรวม
+- `components/PhotoHistory.tsx`: detail dialog hero เปลี่ยนเป็น carousel รูปอาหารทุกใบจาก `imageDatas` (fallback `[imageData]`) พร้อมปุ่มลูกศร `<>` และตัวนับ `1/N`; รูปเดียว/มื้อเก่าไม่มีลูกศร; โหมด text ที่ไม่มีรูปใช้ทางเดิม
+- Carousel reset เป็นรูปแรกทุกครั้งที่เปิดมื้อใหม่ รองรับคีย์บอร์ดและปุ่มaccessible; การ์ดใน history ยังเป็น thumbnail เดิม
 - มื้อเก่าที่ไม่มี `items` ใช้ทางเดิมทุกจุด
 - รักษาสูตร snack/ยอดรวมวันเดิม
 
 Check
 - จำลองมื้อ 1, 2, 4 รายการและมื้อเก่าใน result, home, history, detail
+- ทดสอบ carousel: มื้อ 2 รูปและ 8 รูปเลื่อน `<>` ครบทุกใบและวนกลับได้, รูปเดียวไม่มีลูกศร, มื้อเก่าใช้รูปเดียว, เปิดมื้อใหม่แล้วเริ่มที่รูปแรก
 - ทดสอบ flow จริง 1 มื้อ 2 รูป และ 1 มื้อพิมพ์หลายเมนู
 - ตรวจ mobile viewport ว่า layout ไม่แตกและ scroll ทำงาน
 - `bunx tsc --noEmit`, `bun run lint` ผ่าน
@@ -242,8 +251,13 @@ Check
 - มื้อเก่าแสดงเหมือนเดิม
 - lint, tsc, build ผ่าน
 
+## การตัดสินใจเพิ่มจากผู้ใช้ (2026-12-31)
+
+- History ต้องแสดงรูปอาหารทุกใบของมื้อเป็น carousel แบบลูกศร `<>`; ยกเลิกสมมติฐานเดิมที่ไม่เก็บรูปใบที่ 2 ขึ้นไปลง IndexedDB
+
 ## สมมติฐานที่ยังเปิดอยู่
 
 - Text mode: ถ้าจำนวน items จาก AI ไม่ตรงกับจำนวนแถวผู้ใช้ จะ fallback เป็นรายการเดียวจากยอดรวม
 - รายการที่ artId ซ้ำกันนับรวมในจำนวนทั้งหมดตาม spec ล่าสุด (ไม่ยุบจำนวน)
-- ยังไม่เก็บรูปถ่ายใบที่ 2 ขึ้นไปลง IndexedDB รอบนี้
+- Carousel อยู่ใน detail dialog ของ history เท่านั้น; การ์ดมื้อใน history ยังเป็น thumbnail เดิม
+- ปุ่ม `<>` เลื่อนวนจากรูปสุดท้ายไปรูปแรกได้ และแสดงตัวนับ `1/N`; ยังไม่ทำ swipe gesture นอกจากการกดปุ่มและคีย์บอร์ด
