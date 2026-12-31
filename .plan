@@ -1,0 +1,245 @@
+# NupCal Meal Stack Implementation Plan
+
+> เริ่ม 2026-12-31
+> Baseline: main @ `3815342 feat(ai): use gemini-helium with gemini-3.8-flash fallback`
+> สถานะรวม: เรื่อง 1 เสร็จแล้ว (รอผู้ใช้สั่งเรื่อง 2)
+> วิธีทำงาน: ทำทีละเรื่องตามลำดับ จบเรื่อง 1 แล้วหยุดรายงานรอผู้ใช้สั่งเรื่อง 2
+> ไฟล์นี้ผู้ใช้เลือกให้ commit เข้า repo
+
+## แหล่งอ้างอิงหน้าตา (source of truth)
+
+- Handoff ในเครื่อง `C:\Users\xmalo\AppData\Local\Temp\opencode\nupcal-meal-stack-handoff.md`
+- Wiki summary `C:\Users\xmalo\global-wiki\wiki\nupcal\meal-stack-visual-spec.md`
+- Raw spec `C:\Users\xmalo\global-wiki\raw\nupcal\2026-12-31-meal-stack-visual-spec.md`
+- Mockup `mockups/meal-stack-preview.html` (gitignored อยู่เฉพาะในเครื่อง ห้าม commit)
+- ตัวสร้าง mockup `C:\Users\xmalo\AppData\Local\Temp\opencode\nupcal-stack\build.mjs` กับ `style.css`
+- ถ้าข้อมูลขัดกัน ให้ยึด wiki, raw และ mockup ล่าสุดก่อน ห้าม redesign หน้าตาเอง
+
+## เป้าหมาย
+
+หนึ่งมื้อที่มีหลายรายการยังเป็น Meal record เดียว ยอด kcal และสารอาหารรวมเหมือนเดิม แต่แสดงเป็นกองการ์ดอาหารซ้อนกัน บอกจำนวนรายการที่ซ่อนได้ กดค้างเพื่อแยกรายการพร้อมชื่อกับ kcal และกดเปิดรายละเอียดเพื่อดูรายการย่อยครบทุกอย่าง
+
+## ขอบเขต
+
+ในขอบเขต
+- เพิ่มข้อมูลรายการย่อย `items` ในผลวิเคราะห์ ฝั่ง client และ IndexedDB
+- normalize รายการย่อยและคำนวณยอดรวมใหม่ฝั่งเซิร์ฟเวอร์
+- component กองการ์ด SVG ตาม spec ที่อนุมัติแล้ว
+- ต่อ UI ใน result card, recent หน้าแรก, การ์ดประวัติ และ detail dialog
+- breakdown รายการย่อยใน result และรายละเอียดมื้อ
+
+นอกขอบเขต
+- ไม่แยก 1 มื้อเป็นหลาย Meal record
+- ไม่เปลี่ยนสูตรสรุปยอดวัน จำนวนมื้อหลัก หรือการนับของว่าง
+- ไม่เปลี่ยน request payload ไป `/api/analyze`
+- ไม่เปลี่ยนโมเดล Gemini ที่ใช้อยู่
+- ไม่เก็บรูปถ่ายทุกใบลง IndexedDB รอบนี้ `imageData` ยังเป็นรูปแรกเหมือนเดิม
+- ไม่ bump IndexedDB version และไม่ย้ายข้อมูลเก่า
+- ไม่ commit `mockups/`
+
+## สิ่งที่ตัดสินและล็อกแล้ว
+
+### สัญญาข้อมูล
+
+- หนึ่งมื้อเป็น Meal record เดียว kcal และสารอาหารรวมอยู่ใน record เดิม
+- หัวข้อมื้อแสดงเป็น `A + B` จากชื่อรายการย่อยเรียงตามลำดับ
+- Request เดิมไม่เปลี่ยน ทั้ง food, label และ text
+- Response เพิ่ม `items: MealItem[]` สูงสุด 12 รายการ
+- รายการย่อยมี `{ name, amount?, calories, protein, carbs, fat, artId }`
+- Server normalize รายการย่อย คำนวณยอดรวมใหม่ และประกอบ description ให้ตรงกัน
+- Storage เพิ่ม `items?: MealItem[]` แบบไม่บังคับ ไม่ bump IndexedDB version
+- มื้อเก่าที่ไม่มี `items` แสดงผลเหมือนเดิมทุกจุด
+- รายการที่ได้ `artId` ซ้ำกันก็นับรวมในจำนวนทั้งหมด ไม่ยุบจำนวน
+
+### หน้าตากองการ์ด (ห้ามเปลี่ยนตัวเลขและตำแหน่ง)
+
+- 1 รายการ แสดงการ์ดอาหาร 1 ใบ ไม่มี `+N`
+- 2 รายการ แสดงการ์ดอาหาร 2 ใบ (ซ้ายกับขวา) ไม่มี `+N`
+- 3 รายการ แสดงการ์ดอาหาร 3 ใบ (ซ้าย ขวา หน้า) ไม่มี `+N`
+- 4 รายการขึ้นไป แสดงการ์ดอาหารจริง 2 ใบ (ซ้ายกับหน้า) และการ์ดใบที่ 3 เป็น `.stack-tile--more` พื้นเขียวอ่อนเรียบ `#E4EEDB` ซ้อนด้านหลังฝั่งขวา
+  - ใบ more ใช้ขอบ เงา มุมโค้ง ขนาด และองศาเอียงเหมือนใบอื่น
+  - `--dx: calc(var(--tile) * 0.44)`, `--r: 13deg`, `z-index: 2`
+  - ห้ามใส่ภาพอาหาร ประกาย ฟิลเตอร์สีเทา หรือลด opacity
+- ตัวเลข `+N` โดย `N = total - 3` เช่น 4 รายการ `+1`, 5 รายการ `+2`, 12 รายการ `+9`, 15 รายการ `+12`
+  - สี `#4A3B30` ตัวหนา ไม่มีวงกลมหรือกรอบ
+  - อยู่กลางส่วนที่โผล่พ้นใบหน้า ตำแหน่งที่ตรวจแล้วคือ `left: calc(50% + 5px); top: 50%; transform: translate(-50%, -50%);`
+  - เลขสองหลักใช้ `.stack-more-count--wide` ขนาด `calc(var(--count-font) * 0.78)` และ `letter-spacing: -0.05em`
+  - ขนาด `sm` ใช้ 0.54rem และแบบ wide 0.42rem
+- ขนาดจาก mockup
+  - `sm`: tile 1.62rem, stack-w 2.15 x tile, stack-h 1.42 x tile, radius 0.5rem, count-font 0.58rem
+  - `md`: tile 2.75rem, radius 0.86rem, count-font 0.94rem
+  - `lg`: tile 3.5rem, radius 1.08rem, count-font 1.08rem
+  - `.stack--count`: stack-w 2.3 x tile
+- รูปแบบใบและองศา
+  - leaf: left dx `-0.34 * tile`, rotate `-12deg`, z-index 1
+  - right dx `+0.34 * tile`, rotate `13deg`, z-index 2
+  - front dx 0, rotate 0deg, z-index 4
+  - สำหรับ 2 ใบ: left dx `-0.27 * tile`, rotate `-9deg`, z-index 1; right dx `+0.27 * tile`, rotate `8deg`, z-index 4
+  - tile: absolute, border `1.5px solid var(--ink)`, shadow `0 2px 0 rgba(33, 30, 24, 0.14)`, `transform-origin: 50% 100%`, svg 112% x 112%
+- DOM ตาม mockup
+  - 1 ใบ: front(arr[0])
+  - 2 ใบ: left(arr[1]) + right(arr[0])
+  - 3 ใบ: left(arr[1]) + right(arr[2]) + front(arr[0])
+  - 4+ ใบ: left(arr[1]) + `.stack-tile--right.stack-tile--more` (`+N`) + front(arr[0])
+  - root `.stack.stack--{size}.stack--items-{min(total,3)}` และเพิ่ม `.stack--count` เมื่อ total > 3
+  - มี `.stack-fan` ครอบใบทั้งหมด
+
+### Interaction
+
+- กดค้างนิ่งประมาณ 350ms เพื่อกางรายการพร้อมชื่อและ kcal
+- ปล่อยนิ้วเพื่อยุบกลับ
+- เลื่อน pointer เกินประมาณ 8px เพื่อยกเลิก
+- แตะสั้นเพื่อเปิด dialog รายละเอียดรายการ
+- รองรับคีย์บอร์ด Enter/Space
+- reduced motion เปิด-ปิดทันทีไม่ต้องมี animation
+- ไม่บล็อกการเลื่อนหน้าหรือ context menu ทั้งหน้า ทำเฉพาะ stack
+- Hold fan โชว์ได้สูงสุด 4 รายการ ถ้าเกินให้ใบที่ 5 เป็น tile `+N` (`N = total - 4`) พร้อมข้อความ `อีก N รายการ`
+- aria-label ตัวอย่าง `N รายการ ชื่อ1 ชื่อ2 ...`
+
+### หน้าจอ
+
+- Result card: stack ขนาด md, ชื่อมื้อ `A + B` ตัด 2 บรรทัด, kcal ใหญ่พร้อมหมายเหตุ `รวมทั้งมื้อ`, breakdown หัวข้อ `ในมื้อนี้` + `N รายการ` แสดงไม่เกิน 3 แถว ถ้ามากกว่านั้นแสดงปุ่ม `ดูทั้งหมด N รายการ`
+- Breakdown แต่ละแถวมี SVG เล็ก 28px, ชื่อ (+ amount ถ้ามี), kcal ต่อรายการ
+- Home recent: stack ขนาด sm ใน `recent-thumb`
+- History meal card: stack ขนาด sm หรือ md ตามขนาดการ์ดเดิม
+- Detail dialog: แสดงรายการย่อยทั้งหมดพร้อม SVG, ชื่อ, amount, kcal, โปรตีน, คาร์บ, ไขมัน ต่อรายการ และยอดรวมของมื้อ
+- มื้อเก่าที่ไม่มี `items`: ใช้ `resolveMealArtId` แสดง SVG เดียวเหมือนเดิม ไม่มี stack และไม่มี breakdown
+
+## สิ่งที่เจอจากโค้ดตอนนี้
+
+- `lib/config.ts` ยังมีแค่ `AIAnalysisResult` แบบรายการเดียว ยังไม่มี `MealItem`
+- `lib/gemini.ts` มี schema รายการเดียว, `normalizeResult` แบบรายการเดียว, prompt food/label/text ยังรวมทุกอย่างเป็นยอดเดียว
+- `lib/aiClient.ts` ตรวจ response แค่ว่ามี `calories` แล้ว cast เป็น `AIAnalysisResult`
+- `app/api/analyze/route.ts` ตรวจ request เดิม (food/label รูปสูงสุด 8 รูป, text สูงสุด 12 รายการ) และคืนผลวิเคราะห์ตรง ๆ จึงไม่ต้องเปลี่ยน request
+- `lib/storage.ts` มี `DB_VERSION = 1`, store `meals` keyPath `id`, `saveMeal(imageData, metadata?)` spread metadata ลง Meal
+- `components/Camera.tsx` เรียก `saveMeal(finalBase64, { ...finalData, type: mealType })` จึงส่ง `items` ต่อไปได้เมื่อ type รองรับ
+- `components/CalorieResult.tsx` ใช้ `resolveMealArtId` + `getArtBackground` + `MealArt` แสดง SVG เดียว
+- `app/page.tsx` recent list ใช้ `recent-thumb` แสดง `MealArt` เดียว
+- `components/PhotoHistory.tsx` การ์ดและ detail dialog ใช้ SVG เดียว/รูปอาหารเดิม ยังไม่มี breakdown
+- `components/MealArt.tsx` รับ `id` แล้ว render SVG ผ่าน `getArtEntry(id)`
+- `lib/art/index.ts` มี `resolveMealArtId`, `getArtBackground`, `getArtEntry`, `ART_CATALOG`; artId ที่มีจริงเช่น `rice-fried`, `drink-cola`, `fallback-label`, `fallback-meal`, `other`
+- `package.json` ใช้ Bun 1.5.0, สคริปต์ `bun run lint`, build `bun run build`
+
+## แผนลงมือ (ทำทีละเรื่อง)
+
+### เรื่อง 1: Types — [เสร็จแล้ว]
+
+งาน
+- เพิ่ม `MealItem` ใน `lib/config.ts`
+- เพิ่ม `items?: MealItem[]` ใน `AIAnalysisResult`
+- `artId` ใน `MealItem` เป็น string ตาม spec (server จะ normalize ให้มีค่าเสมอ)
+
+Check
+- `bunx tsc --noEmit` ผ่าน
+- `bun run lint` ผ่าน
+- ยังไม่แตะ logic อื่น
+
+#### Progress log
+- [2026-12-31] เริ่มเรื่อง 1: เขียนแผนและเพิ่ม type ใน `lib/config.ts`
+- [2026-12-31] เรื่อง 1 เสร็จ: เพิ่ม `MealItem` และ `AIAnalysisResult.items?`; `bunx tsc --noEmit` ผ่าน, `bun run lint` ผ่าน (0 errors, 19 warnings เดิม)
+
+### เรื่อง 2: AI schema, prompt และ normalize
+
+งาน
+- เพิ่ม schema `items` แบบ array (max 12) ใน structured output ของ `lib/gemini.ts` โดยแต่ละรายการมี name, amount, calories, protein, carbs, fat, artId
+- แก้ prompt food: แยกอาหาร/เครื่องดื่มแต่ละอย่างเป็นรายการ, ไม่นับจานเดิมซ้ำจากหลายมุม, ภาพเดียวหลายอย่างแยกได้
+- แก้ prompt label: แต่ละผลิตภัณฑ์เป็น 1 รายการ ใช้ `artId = fallback-label`
+- แก้ prompt text: 1 แถวที่ผู้ใช้กรอกเป็น 1 รายการ เรียงตามลำดับ
+- ทำ normalize ฝั่งเซิร์ฟเวอร์
+  - trim ชื่อและ amount, ตัดรายการเกิน 12, ปัด kcal/macro เป็นจำนวนเต็มและไม่ติดลบ
+  - เติม artId สำรองเมื่อว่าง (label ใช้ `fallback-label`, อื่น ๆ ใช้ `other`)
+  - คำนวณยอดรวม kcal/protein/carbs/fat ใหม่จาก items
+  - ประกอบ `description` จากชื่อ items ด้วย `" + "`
+  - top-level `artId` ใช้ของรายการหลัก/รายการแรก
+  - ถ้า items ว่างหรือไม่มี ให้ fallback เป็นรายการเดียวจากยอดรวมเดิม
+  - text mode ถ้าจำนวน items ที่ AI คืนไม่ตรงกับจำนวนแถว 입력 ให้ fallback เป็นรายการเดียวจากยอดรวมเพื่อไม่ให้ breakdown ขาดรายการ
+- `lib/aiClient.ts` ตรวจ `items` เพิ่ม (ถ้า response เก่าไม่มี items ให้ใช้ต่อได้)
+- `app/api/analyze/route.ts` ไม่เปลี่ยน request; ตรวจว่า response ที่คืนมี items
+- อัปเดต README ส่วนที่เกี่ยวกับ response ถ้าจำเป็น
+
+Check
+- ทดสอบ normalize ด้วยข้อมูลจำลอง: items ว่าง, ค่าติดลบ, เกิน 12 รายการ, ชื่อมีช่องว่าง, artId ว่าง
+- เรียก `analyzeText` ด้วย 2 เมนู ได้ 2 items และยอดรวมเท่ากับผลบวก
+- เรียกด้วยรูป 2 รูป/2 ผลิตภัณฑ์ ได้ items แยกกัน
+- `bunx tsc --noEmit`, `bun run lint` ผ่าน
+
+### เรื่อง 3: Storage
+
+งาน
+- เพิ่ม `items?: MealItem[]` ใน `Meal` ที่ `lib/storage.ts`
+- `saveMeal` รับ `items` ใน metadata และบันทึกลง record
+- ไม่ bump `DB_VERSION`
+- ตรวจว่า `restoreMeal`/IndexedDB round-trip เก็บ items ครบ
+
+Check
+- บันทึกเมนู 2 อย่างแล้วอ่านกลับได้ items ครบ
+- record เก่าที่ไม่มี items ยังโหลดและแสดงผลได้
+- `bunx tsc --noEmit`, `bun run lint` ผ่าน
+
+### เรื่อง 4: `MealArtStack` component + CSS
+
+งาน
+- สร้าง `components/MealArtStack.tsx` รับ items/artIds, size, interactive
+- ทำ DOM/CSS ตาม spec เป๊ะ: 1, 2, 3 ใบ; 4+ เป็น more tile `#E4EEDB`; `+N`; wide count; sm/md/lg
+- ทำ hold fan ~350ms, release, move > 8px cancel, tap เปิด detail, keyboard Enter/Space, reduced motion
+- หลีกเลี่ยงการชนกับ scroll และ context menu ของหน้า
+- ใช้ `getArtBackground`/`MealArt` เดิม ไม่แก้โครง SVG
+- เพิ่ม CSS ใน `app/globals.css` ตามตัวแปรสีของแอป
+
+Check
+- ทดสอบ 1, 2, 3, 4, 5, 12, 15 รายการ, รายการ artId ซ้ำ, มื้อเก่าไม่มี items
+- ตรวจว่าใบ more มีพื้น `#E4EEDB`, ตัวเลข `#4A3B30`, ไม่มี SVG ข้างใน
+- ตรวจ viewport 360, 390, 412, 430px ว่าไม่ล้นแนวนอน
+- Hold แล้วเห็น fan, ปล่อยยุบ, เลื่อนหน้าตอนแตะ stack ได้, ไม่มี console error
+- `bunx tsc --noEmit`, `bun run lint` ผ่าน
+
+### เรื่อง 5: ต่อ UI จริง
+
+งาน
+- `components/CalorieResult.tsx`: ใช้ `MealArtStack` แทน SVG เดียว, แสดง breakdown 3 แถวแรก + ปุ่มดูทั้งหมดเมื่อเกิน, ชื่อมื้อ `A + B`
+- `app/page.tsx`: recent list ใช้ stack ขนาด sm ใน `recent-thumb`
+- `components/PhotoHistory.tsx`: การ์ดใช้ stack, detail dialog แสดงรายการย่อยครบ (SVG, ชื่อ, amount, kcal, macro ต่อรายการ) + ยอดรวม
+- มื้อเก่าที่ไม่มี `items` ใช้ทางเดิมทุกจุด
+- รักษาสูตร snack/ยอดรวมวันเดิม
+
+Check
+- จำลองมื้อ 1, 2, 4 รายการและมื้อเก่าใน result, home, history, detail
+- ทดสอบ flow จริง 1 มื้อ 2 รูป และ 1 มื้อพิมพ์หลายเมนู
+- ตรวจ mobile viewport ว่า layout ไม่แตกและ scroll ทำงาน
+- `bunx tsc --noEmit`, `bun run lint` ผ่าน
+
+### เรื่อง 6: ตรวจรวมและ commit
+
+งาน
+- รัน `bun run lint`, `bunx tsc --noEmit`, `bun run build`
+- ตรวจ diff ว่าไม่มี `mockups/` หรือ secret
+- commit แบบ conventional ทีละ logical unit
+- Deploy Vercel เฉพาะเมื่อผู้ใช้สั่ง (Android WebView ใช้เว็บ production ไม่ต้อง rebuild APK สำหรับเว็บ)
+
+Check
+- ทั้งสามคำสั่งผ่าน
+- `git status` สะอาดและไม่มีไฟล์ต้องห้าม
+- รายงานผลและสิ่งที่ยังไม่ได้ทดสอบ
+
+## ความเสี่ยงและ rollback
+
+- AI แยก/รวมรายการไม่คงที่ → prompt ชัด + server normalize + fallback เป็นรายการเดียว
+- ยอดรวมกับผลบวก items ไม่ตรง → คำนวณยอดรวมใหม่จาก items เสมอ
+- Hold ชนกับการเลื่อนหน้า → เริ่มจับเวลาบน stack เท่านั้น, ยกเลิกเมื่อขยับเกิน 8px, มี tap/detail เป็นทางสำรอง
+- SVG ซ้อนกันเล็กเกินใน thumb sm → ใช้ variant sm ตาม mockup ที่ตรวจแล้ว ไม่ยัดรายละเอียดเกิน
+- Rollback: แต่ละเรื่องเป็น commit แยก ย้อนด้วย `git revert` หรือ `git reset --soft` ได้; ไม่มี migration ฐานข้อมูลจึงย้อนโค้ดกลับได้ปลอดภัย
+
+## เกณฑ์สำเร็จรวม
+
+- มื้อ 2 รายการได้ response มี `items` 2 รายการ และยอดรวมเท่ากับผลบวก
+- หน้าจอแสดงกองการ์ดถูกต้องตามจำนวน และ `+N` เฉพาะ 4 รายการขึ้นไป
+- Hold แล้วแยกรายการพร้อมชื่อและ kcal ปล่อยแล้วยุบ
+- กด detail เห็นรายการย่อยทั้งหมดพร้อม macro ต่อรายการ
+- มื้อเก่าแสดงเหมือนเดิม
+- lint, tsc, build ผ่าน
+
+## สมมติฐานที่ยังเปิดอยู่
+
+- Text mode: ถ้าจำนวน items จาก AI ไม่ตรงกับจำนวนแถวผู้ใช้ จะ fallback เป็นรายการเดียวจากยอดรวม
+- รายการที่ artId ซ้ำกันนับรวมในจำนวนทั้งหมดตาม spec ล่าสุด (ไม่ยุบจำนวน)
+- ยังไม่เก็บรูปถ่ายใบที่ 2 ขึ้นไปลง IndexedDB รอบนี้
