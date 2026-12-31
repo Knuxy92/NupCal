@@ -291,7 +291,6 @@ export default function PhotoHistory({
                       >
                         {mealItems ? (
                           <span className="meal-thumb meal-thumb--stack">
-                            <MealArtStack items={mealItems} size="md" />
                             {meal.type === "snack" && <span className="meal-tag">ของว่าง</span>}
                           </span>
                         ) : (
@@ -319,6 +318,14 @@ export default function PhotoHistory({
                           <span className="meal-exp">เหลือ {left} วัน</span>
                         </span>
                       </button>
+                      {mealItems ? (
+                        <MealArtStack
+                          items={mealItems}
+                          size="md"
+                          onActivate={() => openDetail(meal)}
+                          className="meal-card-stack"
+                        />
+                      ) : null}
                       <button
                         className="meal-del"
                         type="button"

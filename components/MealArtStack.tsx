@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import type { CSSProperties, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from "react";
+import type { CSSProperties, DragEvent as ReactDragEvent, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from "react";
 import { createPortal } from "react-dom";
 import { MealArt } from "@/components/MealArt";
 import { getArtBackground, resolveMealArtId } from "@/lib/art";
@@ -240,7 +240,7 @@ export function MealArtStack({ items, size = "md", onActivate, holdable = true, 
   };
 
   const handleContextMenu = (event: ReactMouseEvent<HTMLElement>) => {
-    if (heldRef.current) event.preventDefault();
+    event.preventDefault();
   };
 
   const handleClick = (event: ReactMouseEvent<HTMLElement>) => {
@@ -268,7 +268,12 @@ export function MealArtStack({ items, size = "md", onActivate, holdable = true, 
     .join(" ");
 
   const holdHandlers = canHold
-    ? { onPointerDown: handlePointerDown, onContextMenu: handleContextMenu, onClick: handleClick }
+    ? {
+        onPointerDown: handlePointerDown,
+        onContextMenu: handleContextMenu,
+        onDragStart: (event: ReactDragEvent<HTMLElement>) => event.preventDefault(),
+        onClick: handleClick,
+      }
     : onActivate
       ? { onClick: handleClick }
       : {};

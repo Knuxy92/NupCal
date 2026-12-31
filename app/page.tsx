@@ -327,17 +327,37 @@ export default function DashboardPage() {
                     type: meal.type,
                     seed: meal.id,
                   });
+                  const href = `${ROUTES.HISTORY}?meal=${encodeURIComponent(meal.id)}`;
+                  const summary = (
+                    <>
+                      <div className="recent-body">
+                        <div className="recent-name">
+                          <span className="recent-title">{meal.description || "อาหาร"}</span>
+                          {meal.type === "snack" && <span className="recent-tag">ของว่าง</span>}
+                        </div>
+                        <p className="recent-meta">{formatTime(meal.createdAt)}</p>
+                      </div>
+                      <div className="recent-kcal">
+                        <strong>{meal.calories != null ? formatNumber(meal.calories) : "—"}</strong>
+                        <span>kcal</span>
+                      </div>
+                    </>
+                  );
                   return (
                     <li className="recent-entry" key={meal.id}>
-                      <Link
-                        className="recent-item recent-link"
-                        href={`${ROUTES.HISTORY}?meal=${encodeURIComponent(meal.id)}`}
-                      >
-                        {meal.items && meal.items.length > 0 ? (
-                          <span className="recent-thumb recent-thumb--stack" aria-hidden="true">
-                            <MealArtStack items={meal.items} size="sm" />
-                          </span>
-                        ) : (
+                      {meal.items && meal.items.length > 0 ? (
+                        <div className="recent-item recent-link recent-link--stack">
+                          <MealArtStack
+                            items={meal.items}
+                            size="sm"
+                            onActivate={() => router.push(href)}
+                          />
+                          <Link className="recent-row-link" href={href}>
+                            {summary}
+                          </Link>
+                        </div>
+                      ) : (
+                        <Link className="recent-item recent-link" href={href}>
                           <span
                             className="recent-thumb"
                             style={{ background: getArtBackground(artId) }}
@@ -345,19 +365,9 @@ export default function DashboardPage() {
                           >
                             <MealArt id={artId} />
                           </span>
-                        )}
-                        <div className="recent-body">
-                          <div className="recent-name">
-                            <span className="recent-title">{meal.description || "อาหาร"}</span>
-                            {meal.type === "snack" && <span className="recent-tag">ของว่าง</span>}
-                          </div>
-                          <p className="recent-meta">{formatTime(meal.createdAt)}</p>
-                        </div>
-                        <div className="recent-kcal">
-                          <strong>{meal.calories != null ? formatNumber(meal.calories) : "—"}</strong>
-                          <span>kcal</span>
-                        </div>
-                      </Link>
+                          {summary}
+                        </Link>
+                      )}
                     </li>
                   );
                 })}

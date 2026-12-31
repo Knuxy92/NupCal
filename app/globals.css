@@ -2359,3 +2359,52 @@ html[data-input="mouse"] .history-page .meal-card:hover .meal-thumb--stack svg {
     transform: none !important;
   }
 }
+
+
+/* ---------- Mobile stack hold fixes ---------- */
+.recent-row-link {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 0.75rem;
+}
+@media (min-width: 26rem) {
+  .recent-row-link { gap: 0.75rem; }
+}
+@media (max-width: 21.25rem) {
+  .recent-row-link { gap: 0.5rem; }
+}
+.history-page .meal-card > .stack.meal-card-stack {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.18 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0;
+}
+.history-page .meal-card > .stack.meal-card-stack:focus-visible {
+  outline-offset: -4px;
+  border-radius: 0.8rem;
+}
+.history-page .meal-thumb .meal-tag {
+  z-index: 3;
+  pointer-events: none;
+}
+.stack,
+.stack * {
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.stack svg {
+  pointer-events: none;
+}
