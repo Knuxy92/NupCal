@@ -2,8 +2,8 @@
 
 > เริ่ม 2026-12-31
 > Baseline: main @ `3815342 feat(ai): use gemini-helium with gemini-3.8-flash fallback`
-> สถานะรวม: เรื่อง 1–2 เสร็จแล้ว (รอผู้ใช้สั่งเรื่อง 3)
-> วิธีทำงาน: ทำทีละเรื่องตามลำดับ จบแต่ละเรื่องแล้วหยุดรายงานรอผู้ใช้สั่งเรื่องถัดไป
+> สถานะรวม: ผู้ใช้ Approve แผนสุดท้ายแล้ว (2026-12-31) — กำลังทำเรื่อง 3–6 ต่อเนื่องจนจบ
+> วิธีทำงาน: ทำเรื่อง 3–6 ต่อเนื่องจนจบ ใช้ subagent แบบขนานในไฟล์ที่ไม่ชนกัน แล้วรวม ตรวจ และ commit checkpoint
 > ไฟล์นี้ผู้ใช้เลือกให้ commit เข้า repo
 
 ## แหล่งอ้างอิงหน้าตา (source of truth)
@@ -122,7 +122,7 @@
 - `lib/art/index.ts` มี `resolveMealArtId`, `getArtBackground`, `getArtEntry`, `ART_CATALOG`; artId ที่มีจริงเช่น `rice-fried`, `drink-cola`, `fallback-label`, `fallback-meal`, `other`
 - `package.json` ใช้ Bun 1.5.0, สคริปต์ `bun run lint`, build `bun run build`
 
-## แผนลงมือ (ทำทีละเรื่อง)
+## แผนลงมือ (ทำต่อเนื่องจนจบ)
 
 ### เรื่อง 1: Types — [เสร็จแล้ว]
 
@@ -261,3 +261,7 @@ Check
 - รายการที่ artId ซ้ำกันนับรวมในจำนวนทั้งหมดตาม spec ล่าสุด (ไม่ยุบจำนวน)
 - Carousel อยู่ใน detail dialog ของ history เท่านั้น; การ์ดมื้อใน history ยังเป็น thumbnail เดิม
 - ปุ่ม `<>` เลื่อนวนจากรูปสุดท้ายไปรูปแรกได้ และแสดงตัวนับ `1/N`; ยังไม่ทำ swipe gesture นอกจากการกดปุ่มและคีย์บอร์ด
+
+
+## Progress log การ Approve
+- [2026-12-31] ผู้ใช้ Approve แผนสุดท้ายและสั่ง fanout subagents; เริ่มทำเรื่อง 3–6 ต่อเนื่องจนจบ
