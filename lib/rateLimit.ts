@@ -204,8 +204,11 @@ type UpstashConfig =
   | { status: "invalid" };
 
 function resolveUpstashConfig(env: RateLimitEnv): UpstashConfig {
-  const rawUrl = env.UPSTASH_REDIS_REST_URL;
-  const rawToken = env.UPSTASH_REDIS_REST_TOKEN;
+  const upstashUrl = typeof env.UPSTASH_REDIS_REST_URL === "string" ? env.UPSTASH_REDIS_REST_URL.trim() : "";
+  const upstashToken = typeof env.UPSTASH_REDIS_REST_TOKEN === "string" ? env.UPSTASH_REDIS_REST_TOKEN.trim() : "";
+  const hasUpstash = upstashUrl.length > 0 || upstashToken.length > 0;
+  const rawUrl = hasUpstash ? upstashUrl : env.KV_REST_API_URL;
+  const rawToken = hasUpstash ? upstashToken : env.KV_REST_API_TOKEN;
   const url = typeof rawUrl === "string" ? rawUrl.trim() : "";
   const token = typeof rawToken === "string" ? rawToken.trim() : "";
   if (url.length === 0 && token.length === 0) return { status: "absent" };

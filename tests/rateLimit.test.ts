@@ -198,6 +198,21 @@ describe("production fails closed on Redis config or errors", () => {
     expectServiceUnavailable(await authFailureRateLimit("203.0.113.1", options));
   });
 
+  test("supports Marketplace KV_REST_API_* names when UPSTASH_* is absent", async () => {
+    const fake = createFakeUpstash();
+    const result = await submitRateLimit("203.0.113.1", 1000, {
+      env: {
+        NODE_ENV: "production",
+        KV_REST_API_URL: UPSTASH_URL,
+        KV_REST_API_TOKEN: UPSTASH_TOKEN,
+      },
+      fetch: fake.fetch,
+      now: NOW,
+    });
+    expect(result.allowed).toBe(true);
+    expect(fake.requests).toHaveLength(1);
+  });
+
   test("missing token, missing URL, invalid URL, or bad protocol fail closed", async () => {
     const badEnvs: RateLimitEnv[] = [
       { NODE_ENV: "production", UPSTASH_REDIS_REST_URL: UPSTASH_URL },
