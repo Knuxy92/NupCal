@@ -42,3 +42,7 @@ next-env.d.ts
 
 # local design mockups
 /mockups/
+
+# workflow local world data
+/.workflow-data/
+/.swc
