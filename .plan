@@ -388,3 +388,4 @@ Reference (gitignored, ห้าม commit): `mockups/pending-analysis-preview-v
 ## 15. Progress log (implementation)
 
 - [2026-12-31] ผู้ใช้อนุมัติ Full Plan และสั่งให้ใช้ boss-loop + git-checkpoint + fanout subagents; เริ่ม Wave 1 (dependency/config + security core)
+- [2026-12-31] Wave 1 เสร็จ: เพิ่ม `workflow` + `withWorkflow` + `@types/bun` + `bun test`; สร้าง `lib/analyzeRequest.ts`, `lib/analysisResult.ts`, `lib/jobToken.ts`, `lib/rateLimit.ts` และ tests 70 ผ่าน; tsc/lint ผ่าน; commit `e8bf0f7`
