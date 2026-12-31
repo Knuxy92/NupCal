@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Camera, ScanLine, Type, X, ArrowUpRight, ArrowRight } from "lucide-react";
 import { MealArt } from "@/components/MealArt";
+import { MealArtStack } from "@/components/MealArtStack";
 import { getMeals, getTodayMeals, cleanupExpired, Meal } from "@/lib/storage";
 import { ROUTES } from "@/lib/routes";
 import { getArtBackground, resolveMealArtId } from "@/lib/art";
@@ -312,13 +313,19 @@ export default function DashboardPage() {
                         className="recent-item recent-link"
                         href={`${ROUTES.HISTORY}?meal=${encodeURIComponent(meal.id)}`}
                       >
-                        <span
-                          className="recent-thumb"
-                          style={{ background: getArtBackground(artId) }}
-                          aria-hidden="true"
-                        >
-                          <MealArt id={artId} />
-                        </span>
+                        {meal.items && meal.items.length > 0 ? (
+                          <span className="recent-thumb recent-thumb--stack" aria-hidden="true">
+                            <MealArtStack items={meal.items} size="sm" />
+                          </span>
+                        ) : (
+                          <span
+                            className="recent-thumb"
+                            style={{ background: getArtBackground(artId) }}
+                            aria-hidden="true"
+                          >
+                            <MealArt id={artId} />
+                          </span>
+                        )}
                         <div className="recent-body">
                           <div className="recent-name">
                             <span className="recent-title">{meal.description || "อาหาร"}</span>

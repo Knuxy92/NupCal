@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Camera, History, Sparkles } from "lucide-react";
+import { Camera, ChevronDown, ChevronUp, History, Sparkles } from "lucide-react";
 import { Meal } from "@/lib/storage";
 import { ROUTES } from "@/lib/routes";
 import { MealArt } from "@/components/MealArt";
+import { MealArtStack } from "@/components/MealArtStack";
 import { getArtBackground, resolveMealArtId } from "@/lib/art";
 import { formatNumber } from "@/lib/format";
 
@@ -17,6 +18,7 @@ interface CalorieResultProps {
 
 export default function CalorieResult({ isVisible, meal, onReset }: CalorieResultProps) {
   const resultRef = useRef<HTMLElement>(null);
+  const [expandedMealId, setExpandedMealId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!isVisible || !meal) return;
@@ -38,6 +40,8 @@ export default function CalorieResult({ isVisible, meal, onReset }: CalorieResul
 
   if (!isVisible || !meal) return null;
 
+  const expanded = expandedMealId === meal.id;
+  const toggleExpanded = () => setExpandedMealId((current) => (current === meal.id ? null : meal.id));
   const artId = resolveMealArtId({
     artId: meal.artId,
     description: meal.description,
@@ -46,6 +50,8 @@ export default function CalorieResult({ isVisible, meal, onReset }: CalorieResul
   });
   const mealTypeLabel = meal.type === "snack" ? "ของว่าง" : "มื้อหลัก";
   const sourceLabel = meal.imageData ? "จากรูปภาพ" : "จากข้อความ";
+  const items = meal.items && meal.items.length > 0 ? meal.items : null;
+  const visibleItems = items ? (expanded ? items : items.slice(0, 3)) : [];
 
   return (
     <section ref={resultRef} className="result" id="result" aria-labelledby="resultName" aria-live="polite">
@@ -57,14 +63,22 @@ export default function CalorieResult({ isVisible, meal, onReset }: CalorieResul
         <span className="result-mode-label">{sourceLabel}</span>
       </div>
 
-      <div className="result-top">
+      <div className={`result-top${items ? " result-top--stack" : ""}`}>
         <div
-          className="result-thumb"
-          data-kind={artId}
-          style={{ background: getArtBackground(artId) }}
-          aria-hidden="true"
+          className={`result-thumb${items ? " result-thumb--stack" : ""}`}
+          data-kind={items ? undefined : artId}
+          style={items ? undefined : { background: getArtBackground(artId) }}
+          aria-hidden={items ? undefined : true}
         >
-          <MealArt id={artId} />
+          {items ? (
+            <MealArtStack
+              items={items}
+              size="md"
+              onActivate={items.length > 3 ? toggleExpanded : undefined}
+            />
+          ) : (
+            <MealArt id={artId} />
+          )}
         </div>
         <div className="result-title">
           <h2 id="resultName">{meal.description || "อาหาร"}</h2>
@@ -77,7 +91,7 @@ export default function CalorieResult({ isVisible, meal, onReset }: CalorieResul
       <div className="result-energy">
         <span className="kcal-num">{meal.calories != null ? formatNumber(meal.calories) : "—"}</span>
         <span className="kcal-unit" lang="en">kcal</span>
-        <span className="kcal-note">ประมาณการ</span>
+        <span className="kcal-note">{items ? "รวมทั้งมื้อ" : "ประมาณการ"}</span>
       </div>
 
       <div className="macros">
@@ -112,6 +126,52 @@ export default function CalorieResult({ isVisible, meal, onReset }: CalorieResul
           </p>
         </div>
       </div>
+
+      {items && (
+        <div className="meal-breakdown">
+          <div className="meal-breakdown-head">
+            <span>ในมื้อนี้</span>
+            <span>{items.length} รายการ</span>
+          </div>
+          {visibleItems.map((item, index) => {
+            const itemArtId = resolveMealArtId({
+              artId: item.artId,
+              description: item.name,
+              type: meal.type,
+              seed: `${meal.id}-${index}`,
+            });
+            return (
+              <div className="meal-bd-row" key={`${item.name}-${index}`}>
+                <span
+                  className="meal-bd-art"
+                  style={{ background: getArtBackground(itemArtId) }}
+                  aria-hidden="true"
+                >
+                  <MealArt id={itemArtId} />
+                </span>
+                <span className="meal-bd-info">
+                  <span className="meal-bd-name">
+                    {item.name}
+                    {item.amount ? <small>{item.amount}</small> : null}
+                  </span>
+                </span>
+                <span className="meal-bd-kcal">{formatNumber(item.calories)} kcal</span>
+              </div>
+            );
+          })}
+          {items.length > 3 && (
+            <button
+              type="button"
+              className="meal-bd-more"
+              aria-expanded={expanded}
+              onClick={toggleExpanded}
+            >
+              <span>{expanded ? "ย่อรายการ" : `ดูทั้งหมด ${items.length} รายการ`}</span>
+              {expanded ? <ChevronUp aria-hidden="true" /> : <ChevronDown aria-hidden="true" />}
+            </button>
+          )}
+        </div>
+      )}
 
       <div className="result-actions">
         <button className="btn btn--butter" type="button" onClick={onReset}>

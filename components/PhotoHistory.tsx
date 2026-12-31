@@ -2,10 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Clock, Trash2, UtensilsCrossed, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Clock, Trash2, UtensilsCrossed, X } from "lucide-react";
 import { Meal, deleteMeal, restoreMeal } from "@/lib/storage";
 import { ROUTES } from "@/lib/routes";
 import { MealArt } from "@/components/MealArt";
+import { MealArtStack } from "@/components/MealArtStack";
 import { getArtBackground, resolveMealArtId } from "@/lib/art";
 import { DIALOG_CLOSE_MS, prefersReducedMotion } from "@/lib/motion";
 import {
@@ -68,6 +69,7 @@ export default function PhotoHistory({
   initialMealId,
 }: PhotoHistoryProps) {
   const [selectedMeal, setSelectedMeal] = useState<Meal | null>(null);
+  const [photoIndex, setPhotoIndex] = useState(0);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [toast, setToast] = useState<ToastState | null>(null);
   const detailDialogRef = useRef<HTMLDialogElement>(null);
@@ -80,7 +82,10 @@ export default function PhotoHistory({
     initialMealHandledRef.current = true;
     const target = meals.find((meal) => meal.id === initialMealId);
     if (!target) return;
-    const frame = window.requestAnimationFrame(() => setSelectedMeal(target));
+    const frame = window.requestAnimationFrame(() => {
+      setPhotoIndex(0);
+      setSelectedMeal(target);
+    });
     return () => window.cancelAnimationFrame(frame);
   }, [initialMealId, isLoaded, meals]);
 
@@ -106,6 +111,11 @@ export default function PhotoHistory({
       if (detailCloseTimerRef.current) window.clearTimeout(detailCloseTimerRef.current);
     };
   }, []);
+
+  const openDetail = (meal: Meal) => {
+    setPhotoIndex(0);
+    setSelectedMeal(meal);
+  };
 
   const requestCloseDetail = () => {
     const dialog = detailDialogRef.current;
@@ -178,6 +188,18 @@ export default function PhotoHistory({
       })
     : null;
   const selectedDaysLeft = selectedMeal ? daysLeft(selectedMeal.createdAt) : 0;
+  const selectedPhotos = selectedMeal
+    ? selectedMeal.imageDatas && selectedMeal.imageDatas.length > 0
+      ? selectedMeal.imageDatas
+      : selectedMeal.imageData
+        ? [selectedMeal.imageData]
+        : []
+    : [];
+  const safePhotoIndex = selectedPhotos.length > 0 ? photoIndex % selectedPhotos.length : 0;
+  const showPrevPhoto = () =>
+    setPhotoIndex((index) => (index - 1 + selectedPhotos.length) % selectedPhotos.length);
+  const showNextPhoto = () =>
+    setPhotoIndex((index) => (index + 1) % selectedPhotos.length);
 
   let content: React.ReactNode;
   if (!isLoaded) {
@@ -236,23 +258,31 @@ export default function PhotoHistory({
                   });
                   const description = meal.description || "อาหาร";
                   const left = daysLeft(meal.createdAt);
+                  const mealItems = meal.items && meal.items.length > 0 ? meal.items : null;
 
                   return (
                     <article className="meal-card" key={meal.id}>
                       <button
                         className="meal-open"
                         type="button"
-                        onClick={() => setSelectedMeal(meal)}
+                        onClick={() => openDetail(meal)}
                         aria-label={`ดูรายละเอียด ${description}`}
                       >
-                        <span
-                          className="meal-thumb"
-                          data-kind={artId}
-                          style={{ background: getArtBackground(artId) }}
-                        >
-                          <MealArt id={artId} />
-                          {meal.type === "snack" && <span className="meal-tag">ของว่าง</span>}
-                        </span>
+                        {mealItems ? (
+                          <span className="meal-thumb meal-thumb--stack">
+                            <MealArtStack items={mealItems} size="md" />
+                            {meal.type === "snack" && <span className="meal-tag">ของว่าง</span>}
+                          </span>
+                        ) : (
+                          <span
+                            className="meal-thumb"
+                            data-kind={artId}
+                            style={{ background: getArtBackground(artId) }}
+                          >
+                            <MealArt id={artId} />
+                            {meal.type === "snack" && <span className="meal-tag">ของว่าง</span>}
+                          </span>
+                        )}
                         <span className="meal-body">
                           <span className="meal-name">{description}</span>
                           <span className="meal-meta">
@@ -301,6 +331,16 @@ export default function PhotoHistory({
           e.preventDefault();
           requestCloseDetail();
         }}
+        onKeyDown={(e) => {
+          if (selectedPhotos.length <= 1 || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+          if (e.key === "ArrowLeft") {
+            e.preventDefault();
+            setPhotoIndex((index) => (index - 1 + selectedPhotos.length) % selectedPhotos.length);
+          } else if (e.key === "ArrowRight") {
+            e.preventDefault();
+            setPhotoIndex((index) => (index + 1) % selectedPhotos.length);
+          }
+        }}
         onClick={(e) => {
           if (e.target !== e.currentTarget) return;
           const rect = e.currentTarget.getBoundingClientRect();
@@ -320,14 +360,43 @@ export default function PhotoHistory({
         {selectedMeal && (
           <>
             <div
-              className={`detail-photo ${selectedMeal.imageData ? "has-photo" : ""}`}
-              data-kind={selectedArtId ?? undefined}
-              style={selectedArtId ? { background: getArtBackground(selectedArtId) } : undefined}
+              className={`detail-photo ${selectedPhotos.length > 0 ? "has-photo" : ""}`}
+              data-kind={selectedPhotos.length > 0 ? undefined : selectedArtId ?? undefined}
+              style={selectedPhotos.length > 0 ? undefined : selectedArtId ? { background: getArtBackground(selectedArtId) } : undefined}
             >
               {selectedMeal.type === "snack" && <span className="detail-tag">ของว่าง</span>}
-              {selectedMeal.imageData ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={selectedMeal.imageData} alt={selectedMeal.description || "อาหาร"} />
+              {selectedPhotos.length > 0 ? (
+                <div className="photo-carousel">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    className="photo-carousel-img"
+                    src={selectedPhotos[safePhotoIndex]}
+                    alt={`${selectedMeal.description || "อาหาร"} รูปที่ ${safePhotoIndex + 1} จาก ${selectedPhotos.length}`}
+                  />
+                  {selectedPhotos.length > 1 && (
+                    <>
+                      <button
+                        className="photo-carousel-btn photo-carousel-btn--prev"
+                        type="button"
+                        onClick={showPrevPhoto}
+                        aria-label="รูปก่อนหน้า"
+                      >
+                        <ChevronLeft aria-hidden="true" />
+                      </button>
+                      <button
+                        className="photo-carousel-btn photo-carousel-btn--next"
+                        type="button"
+                        onClick={showNextPhoto}
+                        aria-label="รูปถัดไป"
+                      >
+                        <ChevronRight aria-hidden="true" />
+                      </button>
+                      <span className="photo-carousel-count" aria-live="polite">
+                        {safePhotoIndex + 1}/{selectedPhotos.length}
+                      </span>
+                    </>
+                  )}
+                </div>
               ) : (
                 <MealArt id={selectedArtId ?? "fallback-meal"} />
               )}
@@ -368,6 +437,43 @@ export default function PhotoHistory({
                   <small> g</small>
                 </div>
               </div>
+              {selectedMeal.items && selectedMeal.items.length > 0 && (
+                <div className="meal-breakdown meal-breakdown--detail">
+                  <div className="meal-breakdown-head">
+                    <span>ในมื้อนี้</span>
+                    <span>{selectedMeal.items.length} รายการ</span>
+                  </div>
+                  {selectedMeal.items.map((item, index) => {
+                    const itemArtId = resolveMealArtId({
+                      artId: item.artId,
+                      description: item.name,
+                      type: selectedMeal.type,
+                      seed: `${selectedMeal.id}-${index}`,
+                    });
+                    return (
+                      <div className="meal-bd-row meal-bd-row--detail" key={`${item.name}-${index}`}>
+                        <span
+                          className="meal-bd-art"
+                          style={{ background: getArtBackground(itemArtId) }}
+                          aria-hidden="true"
+                        >
+                          <MealArt id={itemArtId} />
+                        </span>
+                        <span className="meal-bd-info">
+                          <span className="meal-bd-name">
+                            {item.name}
+                            {item.amount ? <small>{item.amount}</small> : null}
+                          </span>
+                          <span className="meal-bd-macros">
+                            โปรตีน {Math.round(item.protein)} g · คาร์บ {Math.round(item.carbs)} g · ไขมัน {Math.round(item.fat)} g
+                          </span>
+                        </span>
+                        <span className="meal-bd-kcal">{formatNumber(item.calories)} kcal</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
               <p className="detail-expiry">
                 <Clock aria-hidden="true" />
                 <span>เหลือ {selectedDaysLeft} วันก่อนลบอัตโนมัติ</span>
