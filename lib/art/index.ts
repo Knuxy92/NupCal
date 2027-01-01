@@ -16,6 +16,12 @@ import { DRINK_A_ART } from "./data/drink-a";
 import { DRINK_B_ART } from "./data/drink-b";
 import { DRINK_C_ART } from "./data/drink-c";
 import { DRINK_D_ART } from "./data/drink-d";
+import { SNACK_A_ART } from "./data/snack-a";
+import { SNACK_B_ART } from "./data/snack-b";
+import { SNACK_C_ART } from "./data/snack-c";
+import { SNACK_D_ART } from "./data/snack-d";
+import { SNACK_E_ART } from "./data/snack-e";
+import { SNACK_F_ART } from "./data/snack-f";
 import { EXTRAS_ART } from "./data/extras";
 
 export type { ArtCategory, ArtEntry } from "./types";
@@ -37,6 +43,12 @@ export const ART_CATALOG: ArtEntry[] = [
   ...DRINK_B_ART,
   ...DRINK_C_ART,
   ...DRINK_D_ART,
+  ...SNACK_A_ART,
+  ...SNACK_B_ART,
+  ...SNACK_C_ART,
+  ...SNACK_D_ART,
+  ...SNACK_E_ART,
+  ...SNACK_F_ART,
   ...EXTRAS_ART,
   ...FALLBACK_ART,
 ];
