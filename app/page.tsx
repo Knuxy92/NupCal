@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { Camera, ScanLine, Type, X, ArrowUpRight, ArrowRight } from "lucide-react";
 import { MealArt } from "@/components/MealArt";
 import { MealArtStack } from "@/components/MealArtStack";
+import { RecentListSkeleton } from "@/components/NupcalSkeleton";
 import { PendingAnalysisCard } from "@/components/PendingAnalysisCard";
 import { usePendingAnalyses } from "@/components/PendingAnalysisProvider";
 import { getMeals, getTodayMeals, cleanupExpired, Meal } from "@/lib/storage";
@@ -190,7 +191,7 @@ export default function DashboardPage() {
                 <span className="kcal-unit" lang="en">kcal</span>
               </div>
               <p className="kcal-num" aria-hidden="true">
-                {isLoaded ? formatNumber(displayedCalories) : "—"}
+                {isLoaded ? formatNumber(displayedCalories) : <span className="sk-block sk-on-tint sk-home-kcal" />}
               </p>
               <div className="meal-rail" aria-hidden="true">
                 {railMeals.map((meal, index) => (
@@ -209,8 +210,14 @@ export default function DashboardPage() {
             <article className={`tile tile-meals${isHighMeals ? " is-high" : ""}`}>
               <p className="tile-label">มื้ออาหาร</p>
               <p className="meals-count">
-                <span className="meals-num">{isLoaded ? mainMeals.length : "—"}</span>
-                <span className="meals-unit">มื้อ</span>
+                {isLoaded ? (
+                  <>
+                    <span className="meals-num">{mainMeals.length}</span>
+                    <span className="meals-unit">มื้อ</span>
+                  </>
+                ) : (
+                  <span className="sk-block sk-on-tint sk-home-meals" aria-hidden="true" />
+                )}
               </p>
               <div
                 className={`plates${isHighMeals ? " is-over" : ""}`}
@@ -253,8 +260,14 @@ export default function DashboardPage() {
                 โปรตีน
               </p>
               <p className="macro-value" aria-hidden="true">
-                <span className="macro-num">{Math.round(todaySummary.protein)}</span>
-                <span className="macro-unit">g</span>
+                {isLoaded ? (
+                  <>
+                    <span className="macro-num">{Math.round(todaySummary.protein)}</span>
+                    <span className="macro-unit">g</span>
+                  </>
+                ) : (
+                  <span className="sk-block sk-on-tint sk-home-macro" />
+                )}
               </p>
             </article>
 
@@ -264,8 +277,14 @@ export default function DashboardPage() {
                 คาร์บ
               </p>
               <p className="macro-value" aria-hidden="true">
-                <span className="macro-num">{Math.round(todaySummary.carbs)}</span>
-                <span className="macro-unit">g</span>
+                {isLoaded ? (
+                  <>
+                    <span className="macro-num">{Math.round(todaySummary.carbs)}</span>
+                    <span className="macro-unit">g</span>
+                  </>
+                ) : (
+                  <span className="sk-block sk-on-tint sk-home-macro" />
+                )}
               </p>
             </article>
 
@@ -275,8 +294,14 @@ export default function DashboardPage() {
                 ไขมัน
               </p>
               <p className="macro-value" aria-hidden="true">
-                <span className="macro-num">{Math.round(todaySummary.fat)}</span>
-                <span className="macro-unit">g</span>
+                {isLoaded ? (
+                  <>
+                    <span className="macro-num">{Math.round(todaySummary.fat)}</span>
+                    <span className="macro-unit">g</span>
+                  </>
+                ) : (
+                  <span className="sk-block sk-on-tint sk-home-macro" />
+                )}
               </p>
             </article>
           </section>
@@ -291,14 +316,7 @@ export default function DashboardPage() {
             </div>
 
             {!isLoaded || !pendingLoaded ? (
-              <div className="recent-list" aria-busy="true" aria-label="กำลังโหลดมื้อล่าสุด">
-                <div className="recent-item">
-                  <div className="skeleton-line" style={{ width: "100%" }} />
-                </div>
-                <div className="recent-item">
-                  <div className="skeleton-line" style={{ width: "100%" }} />
-                </div>
-              </div>
+              <RecentListSkeleton />
             ) : loadError ? (
               <div className="empty-recent" role="alert">
                 {loadError}

@@ -128,16 +128,24 @@ export default function HistoryPage() {
             <p>ย้อนดูทุกมื้อที่บันทึกไว้ในเครื่องนี้</p>
           </div>
 
-          <section className="summary" aria-label="สรุปรายการ">
+          <section className="summary" aria-label="สรุปรายการ" aria-busy={!isLoaded}>
             <div className="summary-top">
               <span className="summary-label">
                 <Clock aria-hidden="true" />
                 <span>{summaryLabel}</span>
               </span>
-              <span className="summary-count">{summaryMealCount} มื้อ</span>
+              {isLoaded ? (
+                <span className="summary-count">{summaryMealCount} มื้อ</span>
+              ) : (
+                <span className="sk-bar sk-on-dark sk-summary-pill" aria-hidden="true" />
+              )}
             </div>
             <div className="summary-energy">
-              <strong>{isLoaded ? formatNumber(summaryCalories) : "—"}</strong>
+              {isLoaded ? (
+                <strong>{formatNumber(summaryCalories)}</strong>
+              ) : (
+                <strong aria-hidden="true"><span className="sk-block sk-on-dark sk-summary-num" /></strong>
+              )}
               <span lang="en">kcal</span>
             </div>
             <p className="summary-foot">
@@ -148,7 +156,7 @@ export default function HistoryPage() {
             </p>
           </section>
 
-          <div className="filters" role="group" aria-label="กรองตามช่วงเวลา">
+          <div className="filters" role="group" aria-label="กรองตามช่วงเวลา" aria-busy={!isLoaded}>
             {FILTERS.map(({ value, label, count }) => (
               <button
                 key={value}
@@ -158,16 +166,26 @@ export default function HistoryPage() {
                 aria-pressed={filter === value}
                 onClick={() => setFilter(value)}
               >
-                {label} <span className="count">{count}</span>
+                {label}{" "}
+                {isLoaded ? (
+                  <span className="count">{count}</span>
+                ) : (
+                  <span className="sk-bar sk-filter-count" aria-hidden="true" />
+                )}
               </button>
             ))}
           </div>
 
           <div className="list-head">
             <p className="result-count" id="resultCount" aria-live="polite">
-              {!isLoaded
-                ? "กำลังโหลดรายการ..."
-                : `แสดง ${filteredMeals.length} รายการ · เรียงจากล่าสุด`}
+              {!isLoaded ? (
+                <>
+                  <span className="sk-bar sk-result-line" aria-hidden="true" />
+                  <span className="sr-only">กำลังโหลดรายการ...</span>
+                </>
+              ) : (
+                `แสดง ${filteredMeals.length} รายการ · เรียงจากล่าสุด`
+              )}
             </p>
           </div>
 

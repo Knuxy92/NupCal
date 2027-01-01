@@ -9,6 +9,7 @@ import CameraComponent, { type InputMode } from "@/components/Camera";
 import CalorieResult from "@/components/CalorieResult";
 import { ROUTES } from "@/lib/routes";
 import { STORAGE_CONFIG } from "@/lib/config";
+import { CaptureFlowSkeleton } from "@/components/NupcalSkeleton";
 import { Meal } from "@/lib/storage";
 
 function CaptureFlow() {
@@ -66,7 +67,7 @@ export default function CapturePage() {
             <p>ถ่ายรูปจานอาหาร สแกนฉลาก หรือพิมพ์ชื่อเมนูก็ได้</p>
           </div>
 
-          <Suspense fallback={<p className="privacy-note">กำลังเตรียมหน้าบันทึกอาหาร...</p>}>
+          <Suspense fallback={<CaptureFlowSkeleton />}>
             <CaptureFlow />
           </Suspense>
         </main>

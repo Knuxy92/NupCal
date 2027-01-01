@@ -8,6 +8,7 @@ import { ROUTES } from "@/lib/routes";
 import { MealArt } from "@/components/MealArt";
 import { MealArtStack } from "@/components/MealArtStack";
 import { PendingAnalysisCard } from "@/components/PendingAnalysisCard";
+import { MealGridSkeleton } from "@/components/NupcalSkeleton";
 import { getArtBackground, resolveMealArtId } from "@/lib/art";
 import { DIALOG_CLOSE_MS, prefersReducedMotion } from "@/lib/motion";
 import {
@@ -210,17 +211,7 @@ export default function PhotoHistory({
 
   let content: React.ReactNode;
   if (!isLoaded) {
-    content = (
-      <div className="meal-grid" aria-busy="true" aria-label="กำลังโหลดรายการ">
-        {[0, 1, 2, 3].map((item) => (
-          <div
-            key={item}
-            className="skeleton-line"
-            style={{ height: "10.5rem", borderRadius: "var(--radius-lg)" }}
-          />
-        ))}
-      </div>
-    );
+    content = <MealGridSkeleton />;
   } else if (meals.length === 0 && pendingDrafts.length === 0) {
     content = (
       <section className="empty-state" id="emptyState">

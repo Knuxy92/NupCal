@@ -14,10 +14,29 @@ export function MoneyTopbar() {
 
 export function MoneyLoading({ label = "กำลังโหลดข้อมูลเงิน" }: { label?: string }) {
   return (
-    <div className="money-state" role="status" aria-live="polite">
-      <span className="money-spinner" aria-hidden="true" />
-      {label}
-    </div>
+    <main className="app money-page" aria-busy="true">
+      <MoneyTopbar />
+      <p className="money-sr-only" role="status" aria-live="polite">{label}</p>
+      <div className="money-skel-head" aria-hidden="true">
+        <div className="money-skel-stack">
+          <span className="money-skeleton money-skeleton--eyebrow" />
+          <span className="money-skeleton money-skeleton--title" />
+        </div>
+        <span className="money-skeleton money-skeleton--icon" />
+      </div>
+      <span className="money-skeleton money-skeleton--hero" aria-hidden="true" />
+      <div className="money-skel-grid" aria-hidden="true">
+        <span className="money-skeleton money-skeleton--stat" />
+        <span className="money-skeleton money-skeleton--stat" />
+        <span className="money-skeleton money-skeleton--stat" />
+      </div>
+      <div className="money-skel-panel" aria-hidden="true">
+        <span className="money-skeleton money-skeleton--label" />
+        <span className="money-skeleton money-skeleton--row" />
+        <span className="money-skeleton money-skeleton--row" />
+        <span className="money-skeleton money-skeleton--row" />
+      </div>
+    </main>
   );
 }
 
