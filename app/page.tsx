@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandSwitch } from "@/components/BrandSwitch";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -168,9 +169,7 @@ export default function DashboardPage() {
 
       <div className="app" id="home">
         <header className="topbar">
-          <h1 className="wordmark" lang="en" aria-label="NupCal">
-            <svg className="nu" viewBox="0 0 232 270" aria-hidden="true"><path className="nu-n" d="M38 216V46L126 216V46" /><path className="nu-u" d="M126 196C126 228 146 238 168 236C188 234 204 220 206 188V108" /></svg><span className="wm-tail">pcal</span><span className="wm-dot" aria-hidden="true" />
-          </h1>
+          <BrandSwitch asHeading />
           <p className="date-chip">
             <time dateTime={new Date().toISOString().slice(0, 10)} suppressHydrationWarning>
               {formatThaiDateChip(new Date())}

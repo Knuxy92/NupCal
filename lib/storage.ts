@@ -10,9 +10,8 @@
 
 import { STORAGE_CONFIG, type AIAnalysisResult, type MealItem } from "@/lib/config";
 import type { AnalyzeJobRequest } from "@/lib/analyzeRequest";
+import { openNupcalDB } from "@/lib/db";
 
-const DB_NAME = "nupcal-db";
-const DB_VERSION = 2;
 const STORE_NAME = "meals";
 const PENDING_STORE_NAME = "pendingAnalyses";
 
@@ -450,24 +449,7 @@ export async function finalizePendingAnalysis(
 
 /** เปิด IndexedDB connection */
 function openDB(): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME, DB_VERSION);
-
-    request.onupgradeneeded = () => {
-      const db = request.result;
-      if (!db.objectStoreNames.contains(STORE_NAME)) {
-        const store = db.createObjectStore(STORE_NAME, { keyPath: "id" });
-        store.createIndex("createdAt", "createdAt", { unique: false });
-      }
-      if (!db.objectStoreNames.contains(PENDING_STORE_NAME)) {
-        const store = db.createObjectStore(PENDING_STORE_NAME, { keyPath: "id" });
-        store.createIndex("createdAt", "createdAt", { unique: false });
-      }
-    };
-
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(idbError("เปิดฐานข้อมูลไม่สำเร็จ", request.error));
-  });
+  return openNupcalDB();
 }
 
 /** บันทึกมื้ออาหารใหม่ */
