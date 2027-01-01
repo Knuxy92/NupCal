@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandSwitch } from "@/components/BrandSwitch";
 import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -53,9 +54,7 @@ export default function CapturePage() {
             <Link className="back-btn" href={ROUTES.HOME} aria-label="กลับหน้าหลัก">
               <ArrowLeft />
             </Link>
-            <span className="wordmark" lang="en" aria-label="NupCal">
-              <svg className="nu" viewBox="0 0 232 270" aria-hidden="true"><path className="nu-n" d="M38 216V46L126 216V46" /><path className="nu-u" d="M126 196C126 228 146 238 168 236C188 234 204 220 206 188V108" /></svg><span className="wm-tail">pcal</span><span className="wm-dot" aria-hidden="true" />
-            </span>
+            <BrandSwitch />
           </div>
           <p className="date-chip">บันทึกอาหาร</p>
         </header>
