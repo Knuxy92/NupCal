@@ -2605,12 +2605,32 @@ html[data-input="mouse"] .history-page .meal-card:hover .meal-thumb--stack svg {
 .money-sheet { width: min(calc(100% - 1.5rem), 28rem); }
 .money-sheet-close { width: 2rem; height: 2rem; flex: none; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--color-canvas); color: var(--color-ink); cursor: pointer; }
 .money-sheet-close svg { width: 1rem; height: 1rem; }
-.money-detail { display: grid; gap: 0.75rem; }
-.money-detail-amount { font-family: var(--font-display); font-size: 2rem; font-weight: 800; letter-spacing: -0.04em; }
-.money-detail-amount--income { color: var(--color-mint-deep); }
-.money-detail-amount--expense { color: #9B3F27; }
+.money-detail { display: grid; gap: 0.8rem; }
+.money-detail-hero { position: relative; overflow: hidden; display: flex; align-items: center; gap: 0.85rem; padding: 1rem; border: 1px solid var(--color-line-soft); border-radius: 1.2rem; background: var(--color-canvas); }
+.money-detail-hero::after { content: ""; position: absolute; width: 6.5rem; height: 6.5rem; right: -2rem; top: -2.4rem; border-radius: 50%; background: color-mix(in srgb, var(--color-cream) 55%, transparent); pointer-events: none; }
+.money-detail-hero--income { background: color-mix(in srgb, var(--color-mint) 42%, var(--color-cream)); }
+.money-detail-hero--expense { background: color-mix(in srgb, var(--color-peach) 32%, var(--color-cream)); }
+.money-detail-hero--transfer { background: color-mix(in srgb, var(--color-sky) 40%, var(--color-cream)); }
+.money-detail-hero-icon { position: relative; z-index: 1; flex: none; width: 2.6rem; height: 2.6rem; display: grid; place-items: center; border-radius: 0.95rem; color: var(--color-cream); background: var(--color-ink); }
+.money-detail-hero-icon svg { width: 1.25rem; height: 1.25rem; }
+.money-detail-hero--income .money-detail-hero-icon { background: var(--color-mint-deep); }
+.money-detail-hero--expense .money-detail-hero-icon { background: #9B3F27; }
+.money-detail-hero--transfer .money-detail-hero-icon { background: var(--color-sky-deep); }
+.money-detail-hero > div { position: relative; z-index: 1; min-width: 0; }
+.money-detail-hero-label { margin: 0; font-size: 0.68rem; font-weight: 600; color: var(--color-ink-soft); }
+.money-detail-amount { margin: 0.12rem 0 0; font-family: var(--font-display); font-size: clamp(1.8rem, 8vw, 2.2rem); font-weight: 800; line-height: 1.05; letter-spacing: -0.04em; overflow-wrap: anywhere; }
+.money-detail-amount--income { color: #1E5B3B; }
+.money-detail-amount--expense { color: #8A361F; }
 .money-detail-amount--transfer { color: var(--color-sky-deep); }
-.money-detail-list { display: grid; gap: 0.5rem; padding: 0.75rem; border-radius: 0.95rem; background: var(--color-canvas); }
+.money-detail-list { display: grid; margin: 0; padding: 0; border: 1px solid var(--color-line-soft); border-radius: 1.15rem; background: var(--color-cream); overflow: hidden; }
+.money-detail-row { display: flex; align-items: center; justify-content: space-between; gap: 0.85rem; padding: 0.68rem 0.8rem; }
+.money-detail-row + .money-detail-row { border-top: 1px dashed var(--color-line-soft); }
+.money-detail-row dt { display: inline-flex; align-items: center; gap: 0.5rem; flex: none; font-size: 0.76rem; font-weight: 600; color: var(--color-ink-soft); }
+.money-detail-row dd { margin: 0; min-width: 0; font-size: 0.83rem; font-weight: 600; color: var(--color-ink); text-align: right; overflow-wrap: anywhere; }
+.money-detail-row-icon { width: 1.65rem; height: 1.65rem; display: grid; place-items: center; flex: none; border-radius: 0.55rem; background: var(--color-canvas); color: var(--color-ink-soft); }
+.money-detail-row-icon svg { width: 0.88rem; height: 0.88rem; }
+.money-detail-row--note { flex-direction: column; align-items: stretch; gap: 0.35rem; }
+.money-detail-row--note dd { text-align: left; font-weight: 500; line-height: 1.5; color: var(--color-ink-soft); }
 .money-steps { display: flex; gap: 0.35rem; margin-bottom: 0.85rem; }
 .money-step-dot { flex: 1; height: 0.3rem; border-radius: 999px; background: var(--color-line-soft); }
 .money-step-dot.is-active { background: var(--color-ink); }
@@ -2720,6 +2740,8 @@ html[data-input="mouse"] .history-page .meal-card:hover .meal-thumb--stack svg {
 .money-placeholder-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.25rem; }
 .money-placeholder-icon { width: 2.9rem; height: 2.9rem; display: grid; place-items: center; border-radius: 1rem; background: color-mix(in srgb, var(--color-butter) 45%, var(--color-cream)); color: var(--color-ink); }
 .money-confirm-text { margin: 0 0 0.7rem; font-size: 0.84rem; line-height: 1.55; color: var(--color-ink-soft); }
+.money-sheet--confirm .sheet-head { margin-bottom: 0.25rem; }
+.money-sheet--confirm .sheet-title { margin: 0; }
 .money-sheet-inner { display: grid; gap: 0.15rem; }
 .money-sheet-inner .sheet-head { align-items: flex-start; margin-bottom: 0.55rem; }
 .money-sheet-heading { flex: 1 1 auto; min-width: 0; display: grid; gap: 0.12rem; }
@@ -2795,4 +2817,66 @@ html[data-input="mouse"] .history-page .meal-card:hover .meal-thumb--stack svg {
 .money-settings-card + .money-hint { margin-top: 0.65rem; }
 @media (prefers-reduced-motion: reduce) {
   .money-settings-chevron { transition: none; }
+}
+
+/* ---------- Pennora Safe-to-spend ---------- */
+.sts-card { position: relative; overflow: hidden; padding: 1.1rem; border-radius: var(--radius-lg); background: var(--color-ink); color: var(--color-cream); box-shadow: 0 0.75rem 1.6rem -1rem var(--color-shadow-deep); }
+.sts-card::after { content: ""; position: absolute; width: 7.5rem; height: 7.5rem; right: -2.2rem; top: -2.4rem; border-radius: 50%; background: color-mix(in srgb, var(--color-butter) 20%, transparent); pointer-events: none; }
+.sts-card--negative { background: #3A2019; }
+.sts-top { position: relative; display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; }
+.sts-kicker { margin: 0; font-size: 0.74rem; font-weight: 600; color: color-mix(in srgb, var(--color-butter) 88%, var(--color-cream)); }
+.sts-amount { margin: 0.2rem 0 0; font-family: var(--font-display); font-size: clamp(2.1rem, 10vw, 2.8rem); font-weight: 800; line-height: 1; letter-spacing: -0.04em; overflow-wrap: anywhere; }
+.sts-period { margin: 0.45rem 0 0; font-size: 0.72rem; color: color-mix(in srgb, var(--color-cream) 72%, transparent); }
+.sts-badge { flex: none; display: inline-flex; align-items: center; padding: 0.25rem 0.55rem; border-radius: 999px; font-size: 0.68rem; font-weight: 700; white-space: nowrap; }
+.sts-badge--normal { background: var(--color-mint); color: #1E4C33; }
+.sts-badge--tight { background: var(--color-butter); color: #5A3E0A; }
+.sts-badge--negative { background: var(--color-peach); color: #6B2A18; }
+.sts-daily { position: relative; display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; margin-top: 0.75rem; padding-top: 0.65rem; border-top: 1px dashed color-mix(in srgb, var(--color-cream) 20%, transparent); font-size: 0.75rem; color: color-mix(in srgb, var(--color-cream) 74%, transparent); }
+.sts-daily strong { font-family: var(--font-display); font-size: 0.95rem; color: var(--color-cream); }
+.sts-meter { position: relative; height: 0.5rem; margin-top: 0.8rem; border-radius: 999px; background: color-mix(in srgb, var(--color-cream) 18%, transparent); overflow: hidden; }
+.sts-meter-fill { display: block; height: 100%; border-radius: inherit; background: var(--color-mint); transition: width var(--dur-base) var(--ease-out); }
+.sts-card--tight .sts-meter-fill { background: var(--color-butter); }
+.sts-card--negative .sts-meter-fill { background: var(--color-peach); }
+.sts-meter-label { position: relative; display: flex; justify-content: space-between; gap: 0.5rem; margin: 0.35rem 0 0; font-size: 0.66rem; color: color-mix(in srgb, var(--color-cream) 70%, transparent); }
+.sts-breakdown { position: relative; display: grid; gap: 0.35rem; margin: 0.8rem 0 0; padding: 0.7rem 0.8rem; border-radius: 1rem; background: color-mix(in srgb, var(--color-cream) 8%, transparent); }
+.sts-breakdown > div { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; font-size: 0.73rem; }
+.sts-breakdown dt { min-width: 0; color: color-mix(in srgb, var(--color-cream) 76%, transparent); }
+.sts-breakdown dd { margin: 0; font-weight: 600; white-space: nowrap; }
+.sts-breakdown .sts-breakdown-total { padding-top: 0.35rem; border-top: 1px dashed color-mix(in srgb, var(--color-cream) 20%, transparent); font-size: 0.78rem; }
+.sts-breakdown .sts-breakdown-total dt { color: var(--color-cream); font-weight: 600; }
+.sts-breakdown .sts-breakdown-total dd { font-family: var(--font-display); font-weight: 700; }
+.sts-note { position: relative; margin: 0.65rem 0 0; font-size: 0.72rem; line-height: 1.45; color: color-mix(in srgb, var(--color-cream) 82%, transparent); }
+.sts-compact { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.65rem 0.75rem; margin-top: 0.65rem; padding: 0.8rem 0.9rem; border: 1px solid var(--color-line-soft); border-left: 4px solid var(--color-mint-deep); border-radius: 1.15rem; background: var(--color-cream); box-shadow: 0 0.4rem 1rem -0.85rem var(--color-shadow); }
+.sts-compact--tight { border-left-color: var(--color-butter-deep); }
+.sts-compact--negative { border-left-color: #B55338; background: color-mix(in srgb, var(--color-peach) 14%, var(--color-cream)); }
+.sts-compact-label { margin: 0; font-size: 0.68rem; font-weight: 600; color: var(--color-ink-soft); }
+.sts-compact-amount { margin: 0.1rem 0 0; font-family: var(--font-display); font-size: 1.35rem; font-weight: 800; line-height: 1.15; letter-spacing: -0.03em; overflow-wrap: anywhere; }
+.sts-compact-meta { margin: 0.12rem 0 0; font-size: 0.7rem; line-height: 1.35; color: var(--color-ink-soft); }
+.sts-compact-side { display: grid; justify-items: end; gap: 0.35rem; }
+.sts-compact-link { display: inline-flex; align-items: center; gap: 0.12rem; font-size: 0.72rem; font-weight: 700; color: var(--color-ink); text-decoration: underline; text-underline-offset: 2px; }
+.sts-compact-link svg { width: 0.8rem; height: 0.8rem; }
+.sts-list { list-style: none; margin: 0; padding: 0; display: grid; }
+.sts-list-row { display: flex; align-items: center; gap: 0.65rem; padding: 0.65rem 0; }
+.sts-list-row + .sts-list-row { border-top: 1px dashed var(--color-line-soft); }
+.sts-list-date { flex: none; min-width: 3.3rem; padding: 0.22rem 0.4rem; border-radius: 0.6rem; background: var(--color-canvas); color: var(--color-ink-soft); font-size: 0.68rem; font-weight: 600; text-align: center; white-space: nowrap; }
+.sts-list-info { flex: 1; min-width: 0; display: grid; gap: 0.06rem; }
+.sts-list-info strong { font-size: 0.82rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sts-list-info span { font-size: 0.66rem; color: var(--color-ink-soft); }
+.sts-list-amount { font-family: var(--font-display); font-size: 0.82rem; font-weight: 700; white-space: nowrap; color: #9B3F27; }
+.sts-list-total { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; margin-top: 0.15rem; padding-top: 0.6rem; border-top: 1px solid var(--color-line-soft); font-size: 0.72rem; color: var(--color-ink-soft); }
+.sts-list-total strong { font-family: var(--font-display); font-size: 0.88rem; color: var(--color-ink); }
+.sts-overview .sts-compact { margin-top: 0.15rem; padding: 1rem 1.05rem; }
+.sts-overview .sts-compact-amount { font-size: 1.85rem; }
+.sts-shortcuts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+.sts-shortcuts .money-btn { justify-content: center; }
+.sts-shortcut-list { display: grid; gap: 0.45rem; }
+.sts-shortcut-link { display: flex; align-items: center; justify-content: space-between; gap: 0.65rem; min-height: 3rem; padding: 0.65rem 0.8rem; border: 1px solid var(--color-line-soft); border-radius: 1rem; background: var(--color-cream); font-size: 0.82rem; font-weight: 600; color: var(--color-ink); }
+@media (max-width: 380px) { .sts-shortcuts { grid-template-columns: 1fr; } }
+@media (max-width: 380px) {
+  .sts-card { padding: 0.95rem; }
+  .sts-breakdown > div { font-size: 0.7rem; }
+  .sts-compact { padding: 0.75rem 0.8rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sts-meter-fill { transition: none; }
 }

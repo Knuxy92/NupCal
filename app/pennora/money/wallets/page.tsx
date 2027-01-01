@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { ChevronRight, Plus, Wallet } from "lucide-react";
+import { ArrowLeft, ChevronRight, Plus, Wallet } from "lucide-react";
 import { useMoney } from "@/components/money/MoneyProvider";
 import { MoneyTopbar, MoneyLoading, MoneyErrorState, Sheet, FormError } from "@/components/money/MoneyUi";
 import { computeWalletBalances } from "@/lib/money/selectors";
@@ -42,8 +42,12 @@ export default function WalletsPage() {
     <main className="app money-page">
       <MoneyTopbar />
       <div className="money-page-head">
-        <div><p className="money-eyebrow">กระเป๋าทั้งหมด</p><h1 className="money-page-title">กระเป๋าเงิน</h1></div>
+        <Link href={ROUTES.PENNORA_MONEY} className="money-back-link" aria-label="กลับหน้าหลักเงิน"><ArrowLeft aria-hidden="true" /> เงิน</Link>
         <button type="button" className="money-icon-btn" onClick={() => setOpen(true)} aria-label="เพิ่มกระเป๋าย่อย"><Plus aria-hidden="true" /></button>
+      </div>
+      <div>
+        <p className="money-eyebrow">กระเป๋าทั้งหมด</p>
+        <h1 className="money-page-title">กระเป๋าเงิน</h1>
       </div>
       <div className="money-wallet-list money-wallet-list--page">
         {balances.map((balance) => {

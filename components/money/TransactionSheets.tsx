@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Trash2, Pencil } from "lucide-react";
+import { AlignLeft, ArrowDownLeft, ArrowLeftRight, ArrowUpRight, CalendarDays, Repeat, Tag, Trash2, Pencil, Wallet } from "lucide-react";
 import { useMoney } from "@/components/money/MoneyProvider";
 import { ConfirmDialog, FormError, Sheet } from "@/components/money/MoneyUi";
 import { MoneyDateField, MoneySelect } from "@/components/money/MoneyControls";
@@ -347,16 +347,42 @@ function TransactionDetailSheetInner({
     <>
       <Sheet open onClose={onClose} title="รายละเอียดรายการ" eyebrow={TYPE_LABELS[transaction.type]}>
         <div className="money-detail">
-          <p className={`money-detail-amount money-detail-amount--${transaction.type}`}>
-            {amountPrefix}{formatTHB(transaction.amountSatang)}
-          </p>
+          <section className={`money-detail-hero money-detail-hero--${transaction.type}`} aria-label={`จำนวนเงิน ${formatTHB(transaction.amountSatang)}`}>
+            <span className="money-detail-hero-icon" aria-hidden="true">
+              {transaction.type === "income" ? <ArrowUpRight /> : transaction.type === "expense" ? <ArrowDownLeft /> : <ArrowLeftRight />}
+            </span>
+            <div>
+              <p className="money-detail-hero-label">จำนวนเงิน</p>
+              <p className={`money-detail-amount money-detail-amount--${transaction.type}`}>
+                {amountPrefix}{formatTHB(transaction.amountSatang)}
+              </p>
+            </div>
+          </section>
           <dl className="money-detail-list">
-            <div><dt>ประเภท</dt><dd>{TYPE_LABELS[transaction.type]}</dd></div>
-            <div><dt>วันที่</dt><dd>{formatThaiDate(transaction.occurredOn, true)}</dd></div>
-            <div><dt>กระเป๋า</dt><dd>{walletText}</dd></div>
-            {transaction.type !== "transfer" ? <div><dt>หมวดหมู่</dt><dd>{category?.name ?? "ไม่ระบุ"}</dd></div> : null}
-            {transaction.note ? <div><dt>โน้ต</dt><dd>{transaction.note}</dd></div> : null}
-            <div><dt>ที่มา</dt><dd>{ruleOrigin ? "รายการประจำ" : "บันทึกเอง"}</dd></div>
+            <div className="money-detail-row">
+              <dt><span className="money-detail-row-icon" aria-hidden="true"><CalendarDays /></span>วันที่</dt>
+              <dd>{formatThaiDate(transaction.occurredOn, true)}</dd>
+            </div>
+            <div className="money-detail-row">
+              <dt><span className="money-detail-row-icon" aria-hidden="true"><Wallet /></span>กระเป๋า</dt>
+              <dd>{walletText}</dd>
+            </div>
+            {transaction.type !== "transfer" ? (
+              <div className="money-detail-row">
+                <dt><span className="money-detail-row-icon" aria-hidden="true"><Tag /></span>หมวดหมู่</dt>
+                <dd>{category?.name ?? "ไม่ระบุ"}</dd>
+              </div>
+            ) : null}
+            <div className="money-detail-row">
+              <dt><span className="money-detail-row-icon" aria-hidden="true"><Repeat /></span>ที่มา</dt>
+              <dd>{ruleOrigin ? "รายการประจำ" : "บันทึกเอง"}</dd>
+            </div>
+            {transaction.note ? (
+              <div className="money-detail-row money-detail-row--note">
+                <dt><span className="money-detail-row-icon" aria-hidden="true"><AlignLeft /></span>โน้ต</dt>
+                <dd>{transaction.note}</dd>
+              </div>
+            ) : null}
           </dl>
           {ruleOrigin ? (
             <p className="money-note">รายการที่สร้างจากรายการประจำจะแก้ไขหรือลบไม่ได้</p>

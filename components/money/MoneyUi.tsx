@@ -39,6 +39,7 @@ export function Sheet({
   eyebrow,
   children,
   className = "",
+  hideClose = false,
 }: {
   open: boolean;
   onClose: () => void;
@@ -46,6 +47,7 @@ export function Sheet({
   eyebrow?: string;
   children: ReactNode;
   className?: string;
+  hideClose?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -90,9 +92,11 @@ export function Sheet({
               <h2 id={titleId} className="sheet-title">{title}</h2>
               {eyebrow ? <p className="sheet-eyebrow">{eyebrow}</p> : null}
             </div>
-            <button type="button" className="money-sheet-close" aria-label="ปิด" onClick={onClose}>
-              ×
-            </button>
+            {hideClose ? null : (
+              <button type="button" className="money-sheet-close" aria-label="ปิด" onClick={onClose}>
+                ×
+              </button>
+            )}
           </div>
           {children}
         </div>
@@ -125,7 +129,7 @@ export function ConfirmDialog({
   children?: ReactNode;
 }) {
   return (
-    <Sheet open={open} onClose={onCancel} title={title} className="money-sheet--confirm">
+    <Sheet open={open} onClose={onCancel} title={title} className="money-sheet--confirm" hideClose>
       <p className="money-confirm-text">{message}</p>
       {children}
       <div className="money-form-actions">

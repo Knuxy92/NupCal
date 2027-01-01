@@ -88,7 +88,6 @@ export default function SettingsPage() {
             <ChevronRight className="money-settings-chevron" aria-hidden="true" />
           </button>
         </div>
-        <p className="money-hint">แอปนี้ไม่มีปุ่มส่งออก แลกเปลี่ยน หรือสำรองข้อมูลออกจากเครื่อง และไม่เชื่อมต่อบัญชีธนาคาร</p>
         <FormError message={formError} />
       </section>
 
