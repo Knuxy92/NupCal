@@ -51,6 +51,7 @@ export default function CalorieResult({ isVisible, meal, onReset }: CalorieResul
   const mealTypeLabel = meal.type === "snack" ? "ของว่าง" : "มื้อหลัก";
   const sourceLabel = meal.imageData ? "จากรูปภาพ" : "จากข้อความ";
   const items = meal.items && meal.items.length > 0 ? meal.items : null;
+  const stackItems = items && items.length > 1 ? items : null;
   const visibleItems = items ? (expanded ? items : items.slice(0, 3)) : [];
 
   return (
@@ -63,18 +64,18 @@ export default function CalorieResult({ isVisible, meal, onReset }: CalorieResul
         <span className="result-mode-label">{sourceLabel}</span>
       </div>
 
-      <div className={`result-top${items ? " result-top--stack" : ""}`}>
+      <div className={`result-top${stackItems ? " result-top--stack" : ""}`}>
         <div
-          className={`result-thumb${items ? " result-thumb--stack" : ""}`}
-          data-kind={items ? undefined : artId}
-          style={items ? undefined : { background: getArtBackground(artId) }}
-          aria-hidden={items ? undefined : true}
+          className={`result-thumb${stackItems ? " result-thumb--stack" : ""}`}
+          data-kind={stackItems ? undefined : artId}
+          style={stackItems ? undefined : { background: getArtBackground(artId) }}
+          aria-hidden={stackItems ? undefined : true}
         >
-          {items ? (
+          {stackItems ? (
             <MealArtStack
-              items={items}
+              items={stackItems}
               size="md"
-              onActivate={items.length > 3 ? toggleExpanded : undefined}
+              onActivate={stackItems.length > 3 ? toggleExpanded : undefined}
             />
           ) : (
             <MealArt id={artId} />

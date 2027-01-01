@@ -327,6 +327,7 @@ export default function DashboardPage() {
                     type: meal.type,
                     seed: meal.id,
                   });
+                  const mealItems = meal.items && meal.items.length > 1 ? meal.items : null;
                   const href = `${ROUTES.HISTORY}?meal=${encodeURIComponent(meal.id)}`;
                   const summary = (
                     <>
@@ -345,10 +346,10 @@ export default function DashboardPage() {
                   );
                   return (
                     <li className="recent-entry" key={meal.id}>
-                      {meal.items && meal.items.length > 0 ? (
+                      {mealItems ? (
                         <div className="recent-item recent-link recent-link--stack">
                           <MealArtStack
-                            items={meal.items}
+                            items={mealItems}
                             size="sm"
                             onActivate={() => router.push(href)}
                           />

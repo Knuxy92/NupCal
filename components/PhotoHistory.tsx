@@ -279,7 +279,7 @@ export default function PhotoHistory({
                   });
                   const description = meal.description || "อาหาร";
                   const left = daysLeft(meal.createdAt);
-                  const mealItems = meal.items && meal.items.length > 0 ? meal.items : null;
+                  const mealItems = meal.items && meal.items.length > 1 ? meal.items : null;
 
                   return (
                     <article className="meal-card" key={meal.id}>
